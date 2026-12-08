@@ -14,4 +14,4 @@
 2. 打开酒馆的 **蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理**，导入刚导出的文件即可。
 
 ## 托管与更新
-本仓库仅存放自动同步的单页产物（`index.html`）与静态缓存配置（`_headers`），供 Cloudflare Pages 自动部署与即时刷新更新。
+本仓库通过 Cloudflare Workers Static Assets（`wrangler.jsonc` + `public/index.html`）自动部署，并配合 `public/_headers` 控制刷新即用最新版，同时保留日后扩展后端能力。
