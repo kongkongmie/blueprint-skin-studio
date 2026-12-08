@@ -594,27 +594,32 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
           <div class="guide-step"><span class="num">1</span><div><b>选起点、填署名（A 页）</b><p>在顶部点一套色卡起步，或点「📂 导入二改」「📋 粘贴」载入已有皮肤。填好皮肤名称和 <b>@创作者署名</b>（导出必填），选择底板骨架（空明极简 / 汐光珠光 / 利落纸卡）、圆角、字体与角标。</p></div></div>
           <div class="guide-step"><span class="num">2</span><div><b>调日夜两套色板（B 页）</b><p>每态共 8 个核心色 + 卡片不透明度，其余衍生变量由引擎自动计算。只会配日间色可点「☀️→🌙 由日间色推算夜间」，再用右边「🌗 日夜同屏」与对比度小助手检查可读性。</p></div></div>
           <div class="guide-step"><span class="num">3</span><div><b>形态改版、素材与自由贴纸（C / D / F 页）</b><p>C 页调整顶栏、导航栏、卡片形状与 TOP 卡内部排版；D 页挂背景图、横幅、图标、网络字体；F 页可直接把图片拖到右侧面板随意摆贴纸。<b>注意</b>：本地图仅作预览，正式导出 <code>.bpskin.json</code> 前请换成 <code>https://</code> 公链；想写进阶 CSS 可去 E 页并留意实时安检雷达。</p></div></div>
-          <div class="guide-step"><span class="num">4</span><div><b>导出皮肤包 &amp; 生成展示长图</b><p>点「⬇ 导出皮肤包」保存 <code>.bpskin.json</code>，到酒馆 <b>蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理</b> 导入即可。想发给别人预览，直接点「🖼️ 分享长图」即可一键导出带日夜对比和色卡的高清 PNG 长图。</p></div></div>
+          <div class="guide-step"><span class="num">4</span><div><b>导出皮肤包、导入蓝图本体实测 &amp; 分享长图</b><p>点「⬇ 导出皮肤包」保存 <code>.bpskin.json</code>，到酒馆 <b>蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理</b> 导入实测。确认效果满意后，可点「🖼️ 分享长图」一键导出带日夜对比和色卡的高清 PNG 长图。</p></div></div>
         </div>
+        <div class="note warn"><b>重要：发布前务必导入酒馆「蓝图本体」实际确认并多轮修改！</b>工坊预览只是仿真样板；请把导出的 <code>.bpskin.json</code> 装进酒馆真实蓝图预设，到实际对话里逐一检查：<b>主脑全部 5 个子页</b>、<b>各类对话美化卡</b>（10 顶栏 / 11 LOG / 12 起雾远景 / 13 思考 / 15 分支与 15b 悬浮窗 / 17 剧场 / 24 段评 / 时间线 / 成就与图鉴弹窗）、<b>日夜切换</b>、<b>不同酒馆壁纸底色</b>以及<b>手机窄屏</b>。看到穿帮、融底或手感欠佳的细节就回去反复微调几轮。</div>
         <div class="note ok">右上角「🛡 酒馆原生界面 · 零串色」是实时哨兵：每次改动都会对比皮肤开关前后酒馆原生的顶栏、正文、对白、推理块、输入框和 <code>--SmartTheme*</code> 变量，确认一丝不碰原生界面。</div>
         <div class="guide-bar">
           <button type="button" class="btn share" data-gt-go="ai">🤖 去复制 AI 制皮提示词 →</button>
           <button type="button" class="btn" data-gt-go="pitfalls">⚠️ 查看 DIY 避坑红线 →</button>
+          <button type="button" class="btn" data-dl-studio title="下载纯净单文件「蓝图皮肤工坊.html」，支持离线使用或发给 AI 做参考">📥 下载本地工坊 (.html)</button>
         </div>
       </section>
 
       <section class="guide-pane" data-gp="ai">
-        <div class="note info"><b>不会写 CSS 也能做高级皮肤</b>：把下面准备好的「完整制皮提示词」复制给 AI，再把开头【我的皮肤需求】改成你的想法，让它直接生成完整 <code>.bpskin.json</code>，回工坊点「📋 粘贴」即可看到效果。</div>
+        <div class="note info"><b>轻量调色可直接发提示词，深度 DIY 推荐下载本页 HTML 一起给 AI（不要只丢网址）</b>：如果只改配色与形态，复制下面提示词发给 AI 就能做出可用的 <code>.bpskin.json</code>；如果要写高完成度的 <code>diy</code> 排版重绘，建议下载本地 <code>蓝图皮肤工坊.html</code> 一并交给 AI 按需查阅，并在导入酒馆蓝图本体后多轮微调打磨。</div>
         <div class="guide-sec">
-          <h4>使用 AI 制皮前的 4 个准备与上手步骤</h4>
-          <div class="guide-step"><span class="num">1</span><div><b>选一个趁手的 AI</b><p>推荐 <b>Claude / Gemini / ChatGPT</b>（网页版可直接生成完整 JSON）；如果使用支持本地工程的 AI 工具（如 Claude Code、Antigravity、Codex、Cursor），它还可以直接对照本地工坊测试效果。</p></div></div>
-          <div class="guide-step"><span class="num">2</span><div><b>准备好 3～5 句风格描述（可选参考图）</b><p>写清楚你想要的氛围和关键词（如「雨夜旧书店、墨绿配暖金、复古刊物感」「薄荷冰晶、半透明柔光」「像素手账」）、日夜分别的色调偏好、皮肤名和你的 <code>@署名</code>。如果有喜欢的海报/界面截图，一并传给 AI 效果最好。</p></div></div>
-          <div class="guide-step"><span class="num">3</span><div><b>图片素材（可选，不传也能出精品）</b><p>纯靠调色 + 形态组合 + 内联小 SVG + CSS 就能做出极佳效果（比如内置「余震索引」零外链图）。若需要插画/花边/贴纸外链，请提前传到<b>公开免鉴权 HTTPS 图床</b>（如 GitHub raw 链接、Catbox 等，避免防盗链与 base64），把链接一并写进需求里。</p></div></div>
-          <div class="guide-step"><span class="num">4</span><div><b>粘贴 → 体检 → 出图微调</b><p>把 AI 给的 JSON 从工坊顶部「📋 粘贴」载入：① 看 E 页安检雷达是否 <b>0 拦截</b>、右上角是否 <b>🛡 零串色</b>；② 分别切 <b>日间 / 夜间</b>、切换 <b>深浅酒馆背景</b>，以及用 <b>手机 390</b> 宽度检查是否挤字；③ 哪里想微调，直接截图或点「🖼️ 分享长图」导图发回给 AI 修改。</p></div></div>
+          <h4>使用 AI 制皮的前置准备与 5 步实战流程</h4>
+          <div class="guide-step"><span class="num">1</span><div><b>选一个趁手的 AI 工具</b><p><b>网页版 AI</b>（Claude / Gemini / ChatGPT）可直接对话生成 JSON，也支持上传下载好的 HTML 附件参考；<b>本地工程 AI</b>（如 Claude Code、Antigravity、Codex、Cursor）还能直接检索本地工坊源码、实机跑编译并看图修改，最适合做重度 DIY 皮肤。</p></div></div>
+          <div class="guide-step"><span class="num">2</span><div><b>要不要给 AI 看工坊和蓝图本体？（关键）</b><p>① <b>推荐下载工坊单文件给 AI（不要只丢网址）</b>：大多数网页版 AI 访问网址时只抓文字版 HTML，会自动剥离 <code>&lt;script&gt;</code> 并截断近 400KB 的代码，看不到核心引擎和真实 DOM；而用浏览器 <code>Ctrl+S</code> 也容易混入临时草稿状态。直接点下面 <b>「📥 下载本地工坊 (.html)」</b> 保存纯净单文件，和提示词一起上传给 AI（或放本地工作目录，提示词会指引它按需检索 <code>BP_SKIN_CORE</code>、清洗器 <code>sanitizeAndScopeCss</code> 与真实 DOM，不要整份通读）。<br>② <b>一般不用传整份蓝图预设本体 JSON</b>：预设体积很大且多为剧情设定，提示词与工坊已覆盖同源结构；只有当工坊看着正常、导入酒馆本体却有局部偏差时，再把酒馆实机截图或 <code>F12</code> 节点样式摘录发给 AI 排查。</p></div></div>
+          <div class="guide-step"><span class="num">3</span><div><b>准备好需求描述、参考图与外链素材（可选）</b><p>写清楚 3～5 句风格关键词（如「雨夜旧书店、墨绿配暖金、复古刊物感」「薄荷冰晶、半透明柔光」）、日夜分别的色调偏好、皮肤名和你的 <code>@署名</code>，有喜欢的海报/界面截图一并传给 AI 效果更好。纯靠调色 + 形态 + 内联小 SVG + CSS 就能出精品；如需插画/贴纸外链，请提前传到<b>公开免鉴权 HTTPS 图床</b>（如 GitHub raw、Catbox 等，避免防盗链与 base64）。</p></div></div>
+          <div class="guide-step"><span class="num">4</span><div><b>先回工坊做第一道体检</b><p>把 AI 给的 JSON 从工坊顶部「📋 粘贴」载入：① 看 E 页安检雷达是否 <b>0 拦截</b>、右上角是否 <b>🛡 零串色</b>；② 分别切 <b>日间 / 夜间</b>、切换 <b>深浅酒馆背景</b>，并用 <b>手机 390</b> 宽度检查是否挤字或溢出，先在工坊修掉基础错误。</p></div></div>
+          <div class="guide-step"><span class="num">5</span><div><b>务必导入酒馆「蓝图本体」实测，多轮微调打磨</b><p>AI 第一版通常只是初稿！请导出 <code>.bpskin.json</code> 装进酒馆真实蓝图预设，在真实对话里把主脑 5 页、折叠与展开态卡片（11 LOG 双壳、12 起雾远景按钮、15b 悬浮分支、24 段评浮层、成就图鉴与手机端）全部确认一遍。把不满意或穿帮处截图 / 点「🖼️ 分享长图」导图发回给 AI，按问题定点精修 <b>2～5 轮</b>，效果会远超一把盲出。</p></div></div>
         </div>
+        <div class="note warn"><b>好皮肤都是磨出来的：千万别让 AI 生成一版就定稿！</b>工坊里 0 警告只代表语法通过，真正好看又顺手一定要导入酒馆蓝图本体实际确认，把截图与问题发回给 AI 多改几轮。</div>
         <div class="guide-bar">
           <button type="button" class="btn pri" id="b-copy-ai-prompt">📋 一键复制完整 AI 制皮提示词</button>
-          <span class="lbl" style="font-size:12px;color:var(--ui-ink3)">含：需求填空 + 完整 JSON Schema + 常用类名速查 + 全部技术避坑红线</span>
+          <button type="button" class="btn" id="b-dl-studio" data-dl-studio title="下载纯净单文件「蓝图皮肤工坊.html」，连同提示词一起发给 AI，或离线双击打开使用">📥 下载本地工坊 (.html)</button>
+          <span class="lbl" style="font-size:12px;color:var(--ui-ink3)">含：参考文件指引 + 需求填空 + Schema + 类名速查 + 全部技术避坑红线</span>
         </div>
         <pre class="guide-pre" id="ai-prompt-pre"></pre>
       </section>
@@ -3538,30 +3543,42 @@ window.BP_STARTERS = [
     '- **`:is()` 两条语法禁区**：',
     '  1. 不可把伪元素 `::before` / `::after` 写进 `:is()` 内（应把 `::before` 放在 `:is()` 之后）；',
     '  2. **同一复合选择器中不可紧挨着连写两个 `:is()`**（如 `:is(.a,.b):is(*,#x)`），工坊括号切片器会误判并报错「已拦截无效 CSS：括号不平衡」；需用逗号拆写或加空格隔开。',
-    '- **`chatCss` 顶层校验**：`chatCss` 规则必须以蓝图组件类名开头；不可写未映射的类名，也不可写以 `:is(...)` 开头直接接 `[open]` 等属性后缀的顶层选择器，否则会被报「越界选择器」。',
-    '- **选择器与媒体块**：选择器最大嵌套深度 `<= 5`；`@media` / `@supports` 内部也按此规则洗牌；禁止 `details`、`html`、`body` 词元与 `position:fixed`。',
-    '- **内联 SVG 与字数**：URL 内 `data:image/svg+xml` 长度不可超 `4096` 字符；导出/提示词正文切勿触发 `$2+` 或反引号 `` ``` `` 截断陷阱。',
-    '## 2. 双类名与三档优先级对抗',
-    '- **正文双类名**：主脑正则 11/24 等会将聊天正文 class 加上 `custom-` 前缀，因此 `chatCss` 里像 `.bpx-log` / `.bp-em` 等自定义类名**必须逗号双写 `.foo,.custom-foo`**（或在外层用双写前缀）。',
-    '- **必须压过宿主的权重档位**（推荐用无副作用的 ID 叠写如 `:is(*,#k#k#k)`）：',
-    '  - **主脑面板 `panelCss`**：宿主自带 `#fruit-heart-v6[data-skin=bpclear] ... :is(*,#_cs#_cs)`（1 ID + 1 属性 + 2 ID），DIY 规则至少需要 **3 个 ID** 才能稳压；',
-    '  - **聊天区 `chatCss`**：宿主 `REAL_HOST_CSS` 含 `#chat ... :is(*,#_a#_a#_a#_a)` 达 **5 ID** 量级，重要样式建议加 **5 ID**；',
-    '  - **iframe 卡片（10/12/15/17）**：`crisp` / `airy` 模板第 1339 行会对 `.clickable-text`、`.bv-go`、`.tb-voice`、`.quote-block`、`.hl-block` 生成 **5 ID** 规则（`#卡片ID:is(*,#_cs#_cs) :is(...):is(*,#_cs#_cs)`）。覆写这些子元素**必须写 `#卡片ID:is(*,#k#k#k#k#k) .目标类`（凑满 6 ID）**，否则按钮颜色、选项边框会被宿主默认样式顶穿。',
-    '## 3. 真实 DOM 结构暗坑',
-    '- **11 LOG 档案双壳套娃**：真实 DOM 为 `.meow-fm-ghost` 包着 `.bpx-log`，且尾部带独立节点 `.bpx-log-cat`（猫爪装饰）；不清掉 `.meow-fm-ghost` 会出现「双层套框」，不清 `.bpx-log-cat` 会露爪。窄屏（390px）需让 `.bpx-log-time` 单独占满整行（`grid-column: 1 / -1`）并给 `.bpx-log-scene-h` 配 `min-width: 0; overflow-wrap: anywhere` 防被挤压成竖条。',
-    '- **11 / 15 / Timeline 原生药丸残影**：工坊基础模板会给 `.bpx-pill` 与 `.bpx-log-sum::before` 注入 `border-radius: 999px` 与 `box-shadow: inset 0 1px 0 #ffffffb3!important`；若重做无边框文字标签，务必显式清零 `border-radius: 0!important; box-shadow: none!important; height: auto!important`，否则夜间深底会出现一条白色弧线残影。',
-    '- **12 远景雾帘叠图**：远景 `#bp-vision` 展开时有自带的 `#bv-head` 背景和 `.bv-veil` 模糊遮罩；切勿在 `.bv-veil` 上再加 `url(...)` 背景图，否则上下层会叠出重影；务必测试「起雾未擦掉」状态下的 `#bv-go` 按钮文字与底色对比度。',
-    '- **24 段评隔离开关**：`.hc-layer` / `.hc-bubble` 优先复用工坊独立变量 `--hc-solid` / `--hc-accent` / `--hc-gold` / `--hc-ink` 等，避免写死浅色/深色破坏读评浮层。',
-    '- **防串色泄露红线**：`chatCss` 与 `panelCss` 绝对不能污染酒馆原生 `#top-bar`、`p.native`、`.mes_reasoning_details` 与 `#send_form`。',
-    '## 4. 素材防拉伸与打包体积极限',
-    '- **禁止双定值拉伸位图**：任何装饰图或背景图 `background-size` 严禁同时给固定宽高（如 `180px 90px`），必须有一侧为 `auto` 或使用 `contain` / `cover`；内联 SVG 禁用 `preserveAspectRatio="none"`。',
-    '- **外链与体积**：外链图片必须用公开免鉴权 HTTPS 且建议锁定 Git commit SHA 防缓存旧图；成品 `.bpskin.json` 紧凑序列化体积尽量控制在 **`< 60 KB`（59.5 KB 内安全）**，重复出现的长 `var(--k-*)` 可在卡片根容器（避免套用双 `:is()`）重映射为短局部变量如 `--a`、`--c` 压缩体积。',
-    '- **验收必测三关**：务必把 JSON 喂给 `蓝图皮肤工坊.html` 实机编译确认 **0 警告**；分别在 **深色酒馆背景下的日间模式**（防透明卡片暗字融底）、**夜间模式** 以及 **390px 移动端宽度**（防 `.fh-seg` 分段按钮溢出）截全图逐一肉眼检查。'
+    '- **`chatCss` 顶层校验与未闭合剧场边界**：`chatCss` 规则必须以蓝图组件类名开头；不可写未映射的类名，也不可写以 `:is(...)` 开头直接接 `[open]` 等属性后缀的顶层选择器，否则报「越界选择器」。聊天区未闭合小剧场外层是无 class 的 `details`，`chatCss` 禁用 `details` 词元，仅样式化内部 `.bpx-th-t` / `.bpx-th-m` 即可。',
+    '- **选择器与变量名**：最大嵌套深度 `<= 5`；`@media` / `@supports` 同规；禁用 `html`、`body` 词元与 `position:fixed`。`tokens[mode].highlight` 在 `5c1a` 中编译为 `--k-coral` / `--k-pink`，**不存在 `--k-highlight` 变量**；引用未定义变量会让 `border-color` 等回退成 `currentColor`（夜间变刺眼白边）。',
+    '- **内联 SVG 与字数**：`data:image/svg+xml` 长度不可超 `4096` 字符；切勿触发 `$2+` 或反引号 `` ``` `` 截断陷阱。',
+    '## 2. 双类名、三档优先级与面板栅格同权',
+    '- **正文双类名**：主脑正则 11/24 等会将聊天正文 class 加上 `custom-` 前缀，因此 `chatCss` 自定义类名**必须逗号双写 `.foo,.custom-foo`**。',
+    '- **压过宿主的权重档位**（推荐叠写无副作用 ID 如 `:is(*,#k#k#k)`）：',
+    '  - **主脑面板 `panelCss`**：宿主含 `#fruit-heart-v6[data-skin=bpclear] ... :is(*,#_cs#_cs)`，DIY 规则至少需要 **3 ID**；',
+    '  - **聊天区 `chatCss`**：宿主 `REAL_HOST_CSS` 含 **5 ID**，重要规则需 **5 ID**；',
+    '  - **iframe 卡片（10/12/15/17）**：模板第 1339 行对 `.clickable-text`、`.bv-go`、`.tb-voice`、`.quote-block`、`.hl-block` 生成 **5 ID** 规则，覆写子元素**必须写 `#卡片ID:is(*,#k#k#k#k#k) .目标类`（6 ID）**。',
+    '- **面板核心卡与分段条陷阱**：首页 `.fh-core-m` 实为 `.fh-core-n` 子节点（`<strong>..</strong><small>..</small><span class="fh-core-m">..</span>`），需允许 `.fh-core-n` 换行并给 `.fh-core-m` 设 `flex: 0 0 100%` 防挤到数字旁。若把 `.fh-seg` 提权为 `inline-flex`，必须用**同等 3+ ID** 为 `.fh-sum-seg`、`.fh-inject-cats`、`.fh-inject-head .fh-seg`、`.fh-uiskin .fh-seg`、`.fh-set-blk .fh-seg`、`.fh-qrow>.fh-seg` 写回 `display: grid`（并清 `.fh-inject-cats button` 边框）。`.fh-perf-cell`（楼层减负）宿主仅在 `@media (min-width:640px)` 跨整行，窄屏需补 `grid-column: 1 / -1` 防压中线。',
+    '## 3. 真实 DOM 暗坑（LOG / 角标 / 折叠态 / 远景 / 段评）',
+    '- **11 LOG 双壳与日期**：真实 DOM 为 `.meow-fm-ghost` 包着 `.bpx-log` 且尾部带 `.bpx-log-cat`；不清 `.meow-fm-ghost` 会双框套娃，不清 `.bpx-log-cat` 会露爪。窄屏（390px）须让 `.bpx-log-time` `grid-column: 1 / -1`，并给 `.bpx-log-scene-h` 配 `min-width: 0; overflow-wrap: anywhere`。',
+    '- **全卡片角标与折叠图标**：`10/12/15/0e31` `.bpx-pill`、`11 .bpx-log-sum::before`、`7b20 .bpa-round-head::before` 默认带 `border-radius: 999px` 与 `box-shadow: inset 0 1px 0 #ffffffb3!important`，改无框微标须全部清零 `border: 0; border-radius: 0; box-shadow: none; text-shadow: none; height: auto`；`12` 远景 `.bv-fold-i::before` 在 `polishCss` 里有默认三角箭头，改用 `::after` 图标时须显式隐藏 `::before` 防叠字；`10` 静态卡 `#tb` 默认展开且仅折叠时挂 `.bpx-folded`（初始无 `aria-expanded="true"`），图标应默认 `−`、`.bpx-folded` 切 `+`。',
+    '- **12 远景、24 段评与防串色**：`12 .bv-veil` 不可再放 `url(...)` 叠图，并需实测 `#bv-go` 按钮对比度；`.hc-layer` / `.hc-bubble` 复用 `--hc-*` 独立变量；绝不污染酒馆原生 `#top-bar`、`p.native`、`.mes_reasoning_details` 与 `#send_form`。',
+    '## 4. 素材防拉伸、体积与实机三关',
+    '- **禁止双定值拉伸位图**：`background-size` 严禁同时给固定宽高，必须一侧为 `auto` 或用 `contain` / `cover`；内联 SVG 禁用 `preserveAspectRatio="none"`。',
+    '- **外链与体积**：外链用免鉴权 HTTPS 并锁 commit SHA；`.bpskin.json` 紧凑体积控制在 **`< 60 KB`（59.5 KB 内安全）**，长 `var(--k-*)` 可在卡片根重映射短局部别名（忌双 `:is()`）。',
+    '- **验收必测**：进 `蓝图皮肤工坊.html` 实机编译 **0 警告**；并在 **深底酒馆日间**、**夜间** 与 **390px 窄屏** 实查全图。'
   ].join('\n');
 
   var AI_SKIN_PROMPT = [
     '你现在是 SillyTavern「蓝图预设 · 蓝图皮肤工坊（Blueprint Skin Studio）」的资深主题设计师与前端 CSS 工程师。',
     '请根据下面【我的皮肤需求】，直接设计并输出一份**可被 `蓝图皮肤工坊` 一键导入且 0 编译警告**的 `.bpskin.json`（Schema v1）完整 JSON。',
+    '',
+    '====================================================================',
+    '零、参考文件与工作方式（给 AI 的前置说明）',
+    '====================================================================',
+    '1. 如何参考 `蓝图皮肤工坊.html`：',
+    '   - 若当前工作目录或用户附件中提供了 `蓝图皮肤工坊.html`（或参考皮肤 `.bpskin.json`），编写 `diy` CSS 前请**务必按关键词检索**其中的 `sanitizeAndScopeCss`、`REAL_HOST_CSS`、`REAL_FRAMES`、`compileSkinPack` 与具体组件类名，以真实 DOM 层级、宿主默认权重档位和清洗规则为准，切勿凭空猜测选择器。',
+    '   - `蓝图皮肤工坊.html` 文件较大，**请按需搜索 / grep 定位相关片段，不要整份通读**。若你有本地浏览器或脚本能力，请直接跑一遍工坊实机编译确认 **0 警告** 并截图核对。',
+    '2. 未附带工坊文件时：',
+    '   - 若用户只通过网页聊天发来本提示词（或只丢了工坊网址），网页抓取通常会过滤 `<script>` 并截断源码，请优先通过下文 `tokens` + `layout` + 速查表已明确列出的类名做稳妥设计，不要臆造未确认的深层 DOM 结构。',
+    '   - 若用户要求深度重绘卡片/面板结构，请明确告知用户：**不要只丢网址**，建议点击工坊使用说明里的「下载本地工坊 (.html)」按钮，把保存下的单文件 HTML 当作附件发给你按需检索。',
+    '3. 关于蓝图预设本体 JSON：',
+    '   - 本工坊已内置与「蓝图主脑」同源的编译引擎与核心卡片 DOM 模板，**通常不需要向用户索要完整的蓝图预设本体 JSON**（文件过大且含大量剧情设定）。',
+    '   - 只有当用户反馈「工坊里看着正常，但导入酒馆蓝图本体实机显示异常」时，再请用户提供酒馆实机截图或 `F12` 对应节点结构/计算样式进行定点修复。',
     '',
     '====================================================================',
     '一、【我的皮肤需求（发给 AI 前请改这里）】',
@@ -3677,7 +3694,8 @@ window.BP_STARTERS = [
     '2. 绝对不要编造无效图床链接或填入 `base64` / `data:image` 大图；如无用户提供外链，仅用配色、形态参数与合法 `diy` CSS（内联 SVG 须 `< 4096` 字符且禁 `preserveAspectRatio="none"`）。',
     '3. 压缩重复样式与局部变量，保证紧凑序列化 `.bpskin.json` 总体积 `< 60 KB`。',
     '4. 检查日间、夜间、以及透明底卡片在深黑酒馆背景下的可读性对比度（主文本与背景建议 `>= 4.5:1`）。',
-    '5. 完成后提醒用户：将 JSON 粘进工坊「粘贴」弹窗确认 **0 警告**，并切「日间 / 夜间 / 手机 420 / 暗背景」检查无误后再导出 `.bpskin.json`。'
+    '5. 完成后先引导用户：将 JSON 粘进工坊「粘贴」弹窗确认 **0 警告**，并切「日间 / 夜间 / 手机 420 / 暗背景」检查基础效果后导出 `.bpskin.json`。',
+    '6. 务必明确提醒用户：**工坊 0 警告只是初检，请一定导出 `.bpskin.json` 导入酒馆「蓝图主脑本体」实机确认全部 5 个主脑页面与真实长对话里的所有美化卡（日间 / 夜间 / 不同酒馆背景 / 手机端），把任何穿帮、挤字、对比度或视觉不满意的地方截图发回给你，按轮次持续精修 2~5 轮再定稿**。'
   ].join('\n');
 
   function fmtPitfallInline(raw) {
@@ -3766,6 +3784,41 @@ window.BP_STARTERS = [
     S.guideAuto = false;
     $('#m-help').classList.remove('on');
     try { localStorage.setItem(GUIDE_SEEN_KEY, '1'); } catch (_) {}
+  }
+
+  var dlStudioBusy = false;
+  async function downloadLocalStudio(btn) {
+    if (dlStudioBusy) return;
+    if (location.protocol === 'file:') {
+      toast('你当前打开的本身就是本地文件，直接把电脑里这份 HTML 发给 AI 即可', 'ok');
+      return;
+    }
+    dlStudioBusy = true;
+    var origText = btn ? btn.textContent : '';
+    $$('[data-dl-studio]').forEach(function (b) { b.disabled = true; });
+    if (btn) btn.textContent = '正在准备下载…';
+    try {
+      var resp = await fetch(location.href.split('#')[0], { cache: 'no-cache' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var buf = await resp.arrayBuffer();
+      var html = new TextDecoder('utf-8').decode(buf);
+      if (!/<html[\s>]/i.test(html) || html.indexOf('BP_SKIN_CORE') < 0) throw new Error('BAD_HTML');
+      var url = URL.createObjectURL(new Blob([buf], { type: 'text/html;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '蓝图皮肤工坊.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      toast('已下载「蓝图皮肤工坊.html」，可连同提示词一起发给 AI 或离线双击打开', 'ok');
+    } catch (_) {
+      toast('拉取原始文件失败（可能处于离线状态），请联网后重试', 'err');
+    } finally {
+      dlStudioBusy = false;
+      $$('[data-dl-studio]').forEach(function (b) { b.disabled = false; });
+      if (btn && origText) btn.textContent = origText;
+    }
   }
 
   /* ---------------- 事件 ---------------- */
@@ -3915,7 +3968,10 @@ window.BP_STARTERS = [
     $('#b-help').addEventListener('click', function () { openGuideModal('start', false); });
     $('#m-help').addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closeGuideModal(); });
     $('#guide-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-gt]'); if (b) setGuideTab(b.dataset.gt); });
-    $('#guide-bd').addEventListener('click', function (e) { var go = e.target.closest('[data-gt-go]'); if (go) setGuideTab(go.dataset.gtGo); });
+    $('#guide-bd').addEventListener('click', function (e) {
+      var go = e.target.closest('[data-gt-go]'); if (go) { setGuideTab(go.dataset.gtGo); return; }
+      var dl = e.target.closest('[data-dl-studio]'); if (dl) downloadLocalStudio(dl);
+    });
     $('#b-copy-ai-prompt').addEventListener('click', function () { copyText(AI_SKIN_PROMPT, '已复制 AI 制皮完整提示词（含避坑红线）'); });
     $('#b-copy-pitfalls').addEventListener('click', function () { copyText(SKIN_PITFALLS_MD, '已复制避坑红线全文'); });
     $('#b-paste').addEventListener('click', function () { $('#m-paste').classList.add('on'); setTimeout(function () { $('#paste-ta').focus(); }, 30); });
