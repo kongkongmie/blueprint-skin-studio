@@ -116,7 +116,7 @@ a{color:var(--acc);text-decoration:none}
     <div class="list" id="list"></div>
     <div class="empty" id="msg" hidden></div>
   </section>
-  <p class="foot"><a href="/gallery.html">← 回广场</a></p>
+  <p class="foot"><a href="/skins" id="lnkBack">← 回广场</a></p>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -125,6 +125,8 @@ a{color:var(--acc);text-decoration:none}
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
 var KEY = 'bss-admin';
+var BASE = '/skins';
+var viaOwner = false;     // 站主已登录蓝乐园：靠登录身份，不用口令
 
 function h(tag, props){
   var el = document.createElement(tag);
@@ -148,7 +150,8 @@ function toast(msg){
   var t = $('toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
 }
-function token(){ try { return sessionStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
+function token(){ if (viaOwner) return ''; try { return sessionStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
+function authHdr(){ var t = token(); return t ? { Authorization: 'Bearer ' + t } : {}; }
 function pad(n){ return n < 10 ? '0' + n : n; }
 function fmt(ms){
   if (!ms) return '';
@@ -158,8 +161,8 @@ function fmt(ms){
 function AuthError(msg){ this.message = msg; this.auth = true; }
 function api(path, opt){
   opt = opt || {};
-  opt.headers = Object.assign({ Authorization: 'Bearer ' + token() }, opt.headers || {});
-  return fetch(path, opt).then(function(r){
+  opt.headers = Object.assign(authHdr(), opt.headers || {});
+  return fetch(BASE + path, opt).then(function(r){
     return r.text().then(function(t){
       var j = null; try { j = JSON.parse(t); } catch(e){}
       if (r.status === 401 || r.status === 403) throw new AuthError('口令不对，或没有管理权限。');
@@ -191,7 +194,7 @@ function load(){
   $('msg').hidden = false; $('msg').textContent = '加载中…'; $('list').textContent = '';
   return api('/api/admin/skins').then(function(d){
     st.items = d.items || [];
-    $('vLogin').hidden = true; $('vMain').hidden = false; $('lnkOut').hidden = false;
+    $('vLogin').hidden = true; $('vMain').hidden = false; $('lnkOut').hidden = viaOwner;
     renderAll();
   }).catch(function(e){
     if (e && e.auth){ try { sessionStorage.removeItem(KEY); } catch(x){} showLogin(e.message); }
@@ -249,7 +252,7 @@ function row(s){
   }
   if (!gone){
     var acts = h('div', { class: 'acts' });
-    acts.appendChild(h('a', { class: 'btn sm', href: '/gallery.html?id=' + encodeURIComponent(s.id), target: '_blank', rel: 'noopener', text: '查看' }));
+    acts.appendChild(h('a', { class: 'btn sm', href: BASE + '?id=' + encodeURIComponent(s.id), target: '_blank', rel: 'noopener', text: '查看' }));
     acts.appendChild(h('button', { class: 'btn sm', type: 'button', text: s.status === 'hidden' ? '恢复公开' : '隐藏', onclick: function(e){
       setStatus(s, s.status === 'hidden' ? 'public' : 'hidden', e.currentTarget);
     } }));
@@ -281,7 +284,7 @@ function del(s, btn){
 }
 function download(s, btn){
   btn.disabled = true;
-  fetch('/api/skins/' + encodeURIComponent(s.id) + '/skin.json', { headers: { Authorization: 'Bearer ' + token() } })
+  fetch(BASE + '/api/skins/' + encodeURIComponent(s.id) + '/skin.json', { headers: authHdr() })
     .then(function(r){
       if (r.status === 401 || r.status === 403) throw new AuthError('口令不对，或没有管理权限。');
       if (!r.ok) throw new Error('下载失败（' + r.status + '）');
@@ -304,7 +307,10 @@ $('fLogin').addEventListener('submit', function(e){
 $('lnkOut').addEventListener('click', logout);
 $('btnReload').addEventListener('click', load);
 
-if (token()) load(); else showLogin();
+fetch(BASE + '/api/me').then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(d){
+  if (d && d.user && d.user.owner){ viaOwner = true; load(); $('lnkOut').hidden = true; return; }
+  if (token()) load(); else showLogin();
+});
 })();
 </script>
 </body>

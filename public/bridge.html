@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>皮肤广场 · 发表中转</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6fb;color:#222;font:15px/1.7 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+  .card{width:min(380px,90vw);background:#fff;border-radius:14px;padding:26px 24px;box-shadow:0 6px 24px rgba(30,50,90,.12);text-align:center}
+  h1{font-size:17px;margin:0 0 10px}
+  p{margin:6px 0;color:#555}
+  .who{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+  .who img{width:32px;height:32px;border-radius:50%}
+  a.btn{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:9px;background:#5865f2;color:#fff;text-decoration:none;font-weight:600}
+  .err{color:#c0392b}.ok{color:#1e8e4e}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>皮肤广场 · 发表中转</h1>
+  <p id="msg">正在确认登录状态…</p>
+  <div class="who" id="who" hidden><img id="av" alt=""><b id="nm"></b></div>
+  <a class="btn" id="login" href="#" hidden>登录 Discord 后继续</a>
+</div>
+<script>
+(function () {
+  'use strict';
+  var STUDIO = '__STUDIO_ORIGIN__';            // 由 Worker 在返回页面时替换成 env.STUDIO_ORIGIN
+  var BASE = '/skins';
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $('msg'), user = null, busy = false;
+
+  function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
+  function reply(m) { if (window.opener) window.opener.postMessage(m, STUDIO); }
+  function api(path, init) {
+    return fetch(BASE + path, init).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { status: r.status, ok: r.ok, j: j }; });
+    });
+  }
+  function errOf(r) { return (r.j && r.j.error) || ('请求失败（' + r.status + '）'); }
+
+  function showUser() {
+    if (user) {
+      $('who').hidden = false; $('av').src = user.avatarUrl; $('nm').textContent = user.name;
+      $('login').hidden = true; say('已登录，等待工坊发来的请求…');
+    } else {
+      $('who').hidden = true; $('login').hidden = false;
+      $('login').href = '/login?next=' + encodeURIComponent(BASE + '/bridge');
+      say('请先登录 Discord，登录后会回到这里，工坊会自动继续。');
+    }
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== STUDIO || ev.source !== window.opener) return;       // 只认工坊
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
+    if (d.type === 'bss-me') { reply({ type: 'bss-me', user: user }); return; }
+    if (!user) { reply({ type: 'bss-need-login', for: d.type }); return; }   // 登录后页面重载，工坊会重发
+    if (d.type === 'bss-detail') {
+      var id = String(d.id || '');
+      if (!/^[a-z2-7]{10}$/.test(id)) { reply({ type: 'bss-detail', id: id, ok: false, error: '皮肤 id 不对' }); return; }
+      Promise.all([api('/api/skins/' + id), api('/api/my')]).then(function (rs) {
+        if (!rs[0].ok) { reply({ type: 'bss-detail', id: id, ok: false, status: rs[0].status, error: errOf(rs[0]) }); return; }
+        var mine = user.owner || !!(rs[1].j && rs[1].j.items && rs[1].j.items.some(function (x) { return x.id === id; }));   // 自己发的，或站主
+        reply({ type: 'bss-detail', id: id, ok: true, data: rs[0].j, mine: mine });
+      }).catch(function () { reply({ type: 'bss-detail', id: id, ok: false, error: '网络出错了' }); });
+      return;
+    }
+    if (d.type === 'bss-publish') {
+      if (busy) return;
+      busy = true; say('正在发表…');
+      var fd = new FormData();
+      fd.set('meta', JSON.stringify(d.meta || {}));
+      if (d.skin) fd.set('skin', d.skin, 'skin.bpskin.json');
+      (d.images || []).forEach(function (im) { if (im && /^image[0-7]$/.test(im.field) && im.blob) fd.set(im.field, im.blob, im.field); });
+      var id2 = d.id ? String(d.id) : '';
+      var upd = !!id2 && /^[a-z2-7]{10}$/.test(id2);
+      api(upd ? '/api/skins/' + id2 : '/api/skins', { method: upd ? 'PUT' : 'POST', body: fd}).then(function (r) {
+        busy = false;
+        if (r.ok) {
+          reply({ type: 'bss-result', ok: true, status: r.status, data: r.j });
+          say(upd ? '已更新，可以关掉这个小窗' : '已发表，可以关掉这个小窗', 'ok');
+          setTimeout(function () { window.close(); }, 1500);
+        } else {
+          reply({ type: 'bss-result', ok: false, status: r.status, error: errOf(r), login: !!(r.j && r.j.login) });
+          say(errOf(r), 'err');
+        }
+      }).catch(function () { busy = false; reply({ type: 'bss-result', ok: false, status: 0, error: '网络出错了' }); say('网络出错了', 'err'); });
+    }
+  });
+
+  api('/api/me').then(function (r) { user = r.j && r.j.user || null; }).catch(function () { user = null; }).then(function () {
+    showUser();
+    if (window.opener) reply({ type: 'bss-ready', user: user });
+    else say('请从皮肤工坊点「发表」打开这个窗口。', 'err');
+  });
+})();
+</script>
+</body>
+</html>

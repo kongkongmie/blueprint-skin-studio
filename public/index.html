@@ -354,7 +354,13 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 .pub-sum{font-size:12px;color:var(--ui-ink2);margin-right:auto;min-width:0}
 .pub-foot-note{font-size:11.5px;color:var(--ui-ink3);line-height:1.5}
 .pub-box footer{flex-wrap:wrap}
-.modal .box.pub-box .pub-s-done,.modal .box.pub-box .pub-s-off{display:none}
+.modal .box.pub-box .pub-s-done,.modal .box.pub-box .pub-s-off,.modal .box.pub-box .pub-s-conn{display:none}
+.modal .box.pub-box[data-st=conn] .pub-s-form{display:none}
+.modal .box.pub-box[data-st=conn] .bd.pub-s-conn{display:grid}
+.modal .box.pub-box[data-st=conn] footer.pub-s-conn{display:flex}
+.pub-who{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:var(--ui-soft);border:1px solid var(--ui-line);font-size:13px}
+.pub-who img{width:24px;height:24px;border-radius:50%}
+.pub-who b{font-weight:700}
 .modal .box.pub-box[data-st=done] .pub-s-form,.modal .box.pub-box[data-st=off] .pub-s-form{display:none}
 .modal .box.pub-box[data-st=done] .bd.pub-s-done,.modal .box.pub-box[data-st=off] .bd.pub-s-off{display:grid}
 .modal .box.pub-box[data-st=done] footer.pub-s-done,.modal .box.pub-box[data-st=off] footer.pub-s-off{display:flex}
@@ -375,7 +381,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
   <header class="top">
     <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.6.5（形态 · 素材 · 自由贴纸 · 分享长图 · 同源引擎）</small></h1>
     <div class="sub">做好后在主脑「综合设置 → 外观 → 自定义皮肤工坊与管理」导入 <b>.bpskin.json</b> · 皮肤包只含数据与沙箱 CSS，不含任何脚本</div>
-    <a class="btn guide-btn gal-link" id="b-gallery" href="/gallery.html" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
+    <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
   <div class="main">
     <!-- ================= 左栏：创作控制台 ================= -->
@@ -720,6 +726,8 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
     <header><span id="m-pub-t">🚀 发表到皮肤广场</span><button class="btn sm ghost" data-close>✕</button></header>
     <div class="bd pub-bd pub-s-form">
       <div class="pub-ident"><b id="pub-name">—</b><i id="pub-author"></i><i id="pub-ver"></i><small>名称 / 署名 / 版本取自皮肤包，改名或署名请在左侧编辑器里改。<span id="pub-mode"></span></small></div>
+      <div class="pub-who" id="pub-who"><span>发布者：</span><img id="pub-who-av" alt="" hidden><b id="pub-who-nm">连接中…</b></div>
+      <div class="pub-foot-note">皮肤广场会公开显示你的 Discord 头像和显示名；皮肤署名仍按皮肤包里的作者名。发表要登录 Discord（会打开一个小窗）。</div>
       <div class="pub-f"><label for="pub-summary">一句话简介 <span id="pub-summary-c">0/80</span></label><input class="in" id="pub-summary" maxlength="80" placeholder="一句话说清这套皮肤的气质"></div>
       <div class="pub-f"><label for="pub-tags">标签（逗号分隔，最多 6 个，每个 ≤12 字）</label><input class="in" id="pub-tags" placeholder="例：极简, 夜间, 手账"></div>
       <div class="pub-f"><label for="pub-intro">详细介绍 <span id="pub-intro-c">0/2000</span></label><textarea class="in" id="pub-intro" maxlength="2000" placeholder="用法、灵感、适用场景、注意事项……（纯文本，保留换行）"></textarea></div>
@@ -732,15 +740,16 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
     <footer class="pub-s-form">
       <span class="pub-sum" id="pub-sum"></span>
       <button class="btn" data-close type="button">取消</button>
-      <button class="btn pri" id="pub-go" type="button">🚀 发表</button>
+      <button class="btn pri" id="pub-go" type="button">🚀 发表</button><button class="btn pri" id="pub-login" type="button" hidden>登录 Discord 后发表</button>
       <div class="pub-foot-note" style="flex-basis:100%">发表即同意公开展示；同名同作者不会自动覆盖，要更新请从「我的发表」进入。</div>
     </footer>
     <div class="bd pub-bd pub-s-done">
       <div class="note ok" id="pub-done-msg">已发表</div>
-      <div class="note info">下面是这套皮肤的「编辑钥匙」，这台浏览器已自动记住。换手机 / 换浏览器 / 清缓存后，到 皮肤广场 → 我的发表 → 导入编辑钥匙 粘贴它就能继续修改。请自己存一份，别发给别人。</div>
-      <div class="pub-tok" id="pub-tok"></div>
+      <div class="note info">以后登录同一个 Discord 账号，就能在『我的发表』里修改这套皮肤。</div>
     </div>
-    <footer class="pub-s-done"><button class="btn" id="pub-copytok" type="button">复制编辑钥匙</button><a class="btn pri" id="pub-see" href="/gallery.html" target="_blank" rel="noopener">去广场看看 ↗</a></footer>
+    <footer class="pub-s-done"><a class="btn pri" id="pub-see" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener">去广场看看 ↗</a></footer>
+    <div class="bd pub-bd pub-s-conn"><div class="note info">要更新已发表的皮肤，需要连接你的 Discord 账号：点下面的按钮会打开一个小窗（蓝乐园的登录中转页），连上后自动载入这套皮肤。</div><div class="note warn" id="pub-conn-err" hidden></div></div>
+    <footer class="pub-s-conn"><button class="btn" data-close type="button">取消</button><button class="btn pri" id="pub-conn-btn" type="button">连接账号并载入</button></footer>
     <div class="bd pub-bd pub-s-off"><div class="note warn">离线版不能直接发表，请到线上工坊发表。</div><div>线上工坊：<a id="pub-online" target="_blank" rel="noopener"></a></div></div>
     <footer class="pub-s-off"><button class="btn" data-close type="button">关闭</button><a class="btn pri" id="pub-online-btn" target="_blank" rel="noopener">打开线上工坊 ↗</a></footer>
   </div>
@@ -3632,24 +3641,66 @@ window.BP_STARTERS = [
   }
 
   /* ---------------- 发表到皮肤广场 ---------------- */
-  var ONLINE_ORIGIN = 'https://blueprint-skin-studio.lanleyuan.workers.dev';
+  // 皮肤广场在蓝乐园 /skins 下（与工坊不同源）。发表、登录身份都经 HOME_ORIGIN/skins/bridge 小窗 postMessage 中转。
+  // HOME_ORIGIN：线上固定为蓝乐园；本地测试时工坊开在 127.0.0.1:<端口> → 蓝乐园取 localhost:<同端口>（两个 hostname 即两个源）。
+  var ONLINE_HOME = 'https://home.lanleyuan.workers.dev';
   var IS_FILE = location.protocol === 'file:';
-  var API_BASE = IS_FILE ? ONLINE_ORIGIN : '';
-  var MY_SKINS_KEY = 'bss-my-skins';
+  var HOME_ORIGIN = (!IS_FILE && location.hostname === '127.0.0.1') ? 'http://localhost:' + (location.port || '80') : ONLINE_HOME;
+  var BASE = HOME_ORIGIN + '/skins';
+  var ONLINE = ONLINE_HOME + '/skins';       // 离线 file:// 打开时去这里
   var PUB_MAX_IMG = 8, PUB_MAX_BYTES = 5 * 1024 * 1024, PUB_MAX_H = 16000;
-  var PUB = { items: [], editId: '', token: '', epoch: 0, chain: Promise.resolve(), sig: '', busy: false, replaceIdx: -1, last: null, uid: 0 };
+  var PUB = { items: [], editId: '', epoch: 0, chain: Promise.resolve(), sig: '', busy: false, replaceIdx: -1, last: null, uid: 0 };
 
-  function myList() { try { var a = JSON.parse(localStorage.getItem(MY_SKINS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
-  function myPut(entry) {
-    var a = myList().filter(function (x) { return x && x.id !== entry.id; });
-    a.unshift(entry);
-    try { localStorage.setItem(MY_SKINS_KEY, JSON.stringify(a)); } catch (_) {}
-  }
   function fmtBytes(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function pubTags(str) {
     return String(str || '').split(/[,，、;；]+/).map(function (t) { return t.trim(); }).filter(Boolean);
   }
-  function pubHref(path) { return API_BASE + path; }
+
+  /* ---- 发表中转小窗（bridge）客户端 ---- */
+  var BR = { win: null, ready: false, user: undefined, req: null, timer: 0 };   // user: undefined 未连接 / null 未登录 / {name,avatarUrl,owner}
+  function brOpen(url) {
+    if (!url && BR.win && !BR.win.closed) { try { BR.win.focus(); } catch (_) {} return true; }
+    BR.ready = false;
+    BR.win = window.open(url || (BASE + '/bridge'), 'bss-bridge', 'width=460,height=640');
+    return !!BR.win;
+  }
+  function brSend(msg) { if (BR.win && !BR.win.closed) BR.win.postMessage(msg, HOME_ORIGIN); }
+  function brSetUser(u) {
+    BR.user = u;
+    var av = $('#pub-who-av'), nm = $('#pub-who-nm');
+    if (u) { av.hidden = false; av.src = u.avatarUrl; nm.textContent = u.name; }
+    else { av.hidden = true; nm.textContent = u === null ? '未登录' : '连接中…'; }
+    $('#pub-go').hidden = u === null;
+    $('#pub-login').hidden = u !== null;
+    var er = $('#pub-err'); if (u && /登录 Discord/.test(er.textContent)) pubShowErr('');
+  }
+  function brWatch() {
+    if (BR.timer) return;
+    BR.timer = setInterval(function () {
+      if (!BR.req) { clearInterval(BR.timer); BR.timer = 0; return; }
+      var gone = !BR.win || BR.win.closed, late = Date.now() - BR.req.t0 > 10 * 60 * 1000;
+      if (gone || late) { var r = BR.req; BR.req = null; r.reject(new Error(gone ? '登录小窗被关掉了，请重试' : '等待太久了，请重试')); }
+    }, 500);
+  }
+  // 发请求给小窗；小窗没就绪 / 没登录时先挂着，等它发来 bss-ready 再（重）发
+  function brRequest(msg) {
+    return new Promise(function (resolve, reject) {
+      if (BR.req) BR.req.reject(new Error('被新的请求取代了'));
+      BR.req = { msg: msg, resolve: resolve, reject: reject, t0: Date.now() };
+      if (BR.ready) brSend(msg);
+      brWatch();
+    });
+  }
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== HOME_ORIGIN || !BR.win || ev.source !== BR.win) return;    // 只认蓝乐园中转页
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
+    if (d.type === 'bss-ready') { BR.ready = true; brSetUser(d.user || null); if (BR.req) brSend(BR.req.msg); }
+    else if (d.type === 'bss-me') brSetUser(d.user || null);
+    else if (d.type === 'bss-need-login') { brSetUser(null); pubShowErr('请先在弹出的小窗里登录 Discord，登录后会自动继续。'); }
+    else if ((d.type === 'bss-detail' || d.type === 'bss-result') && BR.req) { var r = BR.req; BR.req = null; r.resolve(d); }
+  });
+  function pubHref(path) { return BASE + path; }
 
   // 任意图片 → WebP（不支持则 JPEG）；超 5MB 降质量 / 等比缩宽；高 > 16000px 按宽缩
   async function pubEncode(src) {
@@ -3779,13 +3830,17 @@ window.BP_STARTERS = [
   function openPublish() {
     var m = $('#m-publish');
     if (IS_FILE) {
-      $('#pub-online').textContent = ONLINE_ORIGIN; $('#pub-online').href = ONLINE_ORIGIN;
-      $('#pub-online-btn').href = ONLINE_ORIGIN;
+      $('#pub-online').textContent = ONLINE + '/studio'; $('#pub-online').href = ONLINE + '/studio';
+      $('#pub-online-btn').href = ONLINE + '/studio';
       pubState('off'); m.classList.add('on'); return;
     }
     if (!readyToShare()) return;   // 与导出同一套拦截：署名、贴纸、本地图未换公链
     if (PUB.last && !PUB.editId) { PUB.last = null; }
     pubState('form'); pubShowErr('');
+    if (!BR.win || BR.win.closed) {   // 必须在点击里同步打开，否则会被浏览器拦
+      BR.user = undefined; brSetUser(undefined);
+      if (!brOpen()) pubShowErr('浏览器拦截了登录小窗：请允许本页弹出窗口后，再点「发表」。');
+    }
     var sig = packJson();
     if (!$('#pub-summary').value && !PUB.editId) $('#pub-summary').value = Array.from(S.pack.description || '').slice(0, 80).join('');
     pubFillHead(); pubCounters();
@@ -3805,7 +3860,7 @@ window.BP_STARTERS = [
     if (PUB.items.some(function (i) { return i.state === 'loading'; })) { PUB.epoch++; shareSeq++; }
   }
   function pubResetAll() {
-    PUB.items.forEach(pubDropItem); PUB.items = []; PUB.editId = ''; PUB.token = ''; PUB.sig = '';
+    PUB.items.forEach(pubDropItem); PUB.items = []; PUB.editId = ''; PUB.sig = '';
     $('#pub-summary').value = ''; $('#pub-tags').value = ''; $('#pub-intro').value = '';
   }
 
@@ -3860,7 +3915,7 @@ window.BP_STARTERS = [
     var json = packJson();
     if (new Blob([json]).size > 256 * 1024) { pubShowErr('皮肤 JSON 超过 256 KB，广场放不下，请精简内嵌素材'); return; }
     var pack = Core.normalizeSkinPack(S.pack);
-    var fd = new FormData(), meta = { summary: m.summary, intro: m.intro, tags: m.tags, captions: PUB.items.map(function (i) { return (i.caption || '').trim().slice(0, 40); }) };
+    var meta = { summary: m.summary, intro: m.intro, tags: m.tags, captions: PUB.items.map(function (i) { return (i.caption || '').trim().slice(0, 40); }) };
     var fileIdx = 0;
     if (PUB.editId) {
       meta.images = PUB.items.map(function (it) {
@@ -3870,28 +3925,20 @@ window.BP_STARTERS = [
       });
       fileIdx = 0;
     }
-    fd.append('meta', JSON.stringify(meta));
-    fd.append('skin', new File([json], fileName(), { type: 'application/json' }));
-    PUB.items.forEach(function (it) {
-      if (it.kind !== 'new') return;
-      var ext = it.blob.type === 'image/jpeg' ? 'jpg' : it.blob.type === 'image/png' ? 'png' : 'webp';
-      fd.append('image' + (fileIdx), new File([it.blob], 'image' + fileIdx + '.' + ext, { type: it.blob.type }));
-      fileIdx++;
-    });
+    var images = [];
+    PUB.items.forEach(function (it) { if (it.kind === 'new') images.push({ field: 'image' + (fileIdx++), blob: it.blob }); });
+    if (!BR.win || BR.win.closed) {   // 还在点击调用栈里：同步重开小窗
+      if (!brOpen()) { pubShowErr('浏览器拦截了登录小窗：请允许本页弹出窗口后重试。'); return; }
+    }
     PUB.busy = true; $('#pub-go').disabled = true; $('#pub-go').textContent = PUB.editId ? '更新中…' : '发表中…';
     try {
-      var url = API_BASE + '/api/skins' + (PUB.editId ? '/' + encodeURIComponent(PUB.editId) : '');
-      var res = await fetch(url, { method: PUB.editId ? 'PUT' : 'POST', body: fd, headers: PUB.editId ? { Authorization: 'Bearer ' + PUB.token } : {} });
-      var data = null; try { data = await res.json(); } catch (_) {}
-      if (!res.ok) throw new Error((data && data.error) || ('服务器返回 ' + res.status));
-      var id, token, createdAt;
-      if (PUB.editId) { id = PUB.editId; token = PUB.token; createdAt = (data && data.createdAt) || Date.now(); }
-      else { id = data.id; token = data.editToken; createdAt = (data && data.createdAt) || Date.now(); }
-      myPut({ id: id, name: pack.name, editToken: token, createdAt: createdAt });
-      PUB.last = { id: id, token: token };
+      var res = await brRequest({ type: 'bss-publish', id: PUB.editId || '', meta: meta, skin: new Blob([json], { type: 'application/json' }), images: images });
+      var data = res.data;
+      if (!res.ok) { if (res.login || res.status === 401) brSetUser(null); throw new Error(res.error || ('服务器返回 ' + res.status)); }
+      var id = PUB.editId || data.id;
+      PUB.last = { id: id };
       $('#pub-done-msg').textContent = (PUB.editId ? '已更新「' : '已发表「') + pack.name + '」';
-      $('#pub-tok').textContent = 'BSS1.' + id + '.' + token;
-      $('#pub-see').href = pubHref('/gallery.html?id=' + encodeURIComponent(id));
+      $('#pub-see').href = pubHref('?id=' + encodeURIComponent(id));
       var wasEdit = !!PUB.editId;
       pubResetAll(); pubRenderList();
       pubState('done');
@@ -3903,43 +3950,55 @@ window.BP_STARTERS = [
     }
   }
 
-  async function pubFetchJson(path, headers) {
-    var r = await fetch(API_BASE + path, { headers: headers || {} });
-    var d = null; try { d = await r.json(); } catch (_) {}
-    if (!r.ok) throw new Error((d && d.error) || ('服务器返回 ' + r.status));
-    return d;
-  }
-  async function pubLoadSkinJson(id) {
-    var r = await fetch(API_BASE + '/api/skins/' + encodeURIComponent(id) + '/skin.json');
+  async function pubLoadSkinFrom(url) {
+    var r = await fetch(url);                      // 跨源 GET（接口放开了 CORS，不带凭据）
     if (!r.ok) { var d = null; try { d = await r.json(); } catch (_) {} throw new Error((d && d.error) || ('服务器返回 ' + r.status)); }
-    var text = (await r.text()).replace(/^﻿/, '');
+    var text = (await r.text()).replace(/^\uFEFF/, '');
     if (!loadPackQuiet(text)) throw new Error('皮肤文件载入失败');
   }
   function loadPackQuiet(text) { return importText(text, '广场'); }
+  // ?edit=<id>：必须点一下才能开登录小窗（浏览器拦截非点击弹窗），所以先停在「连接账号」页
+  function pubConnErr(msg) { var e = $('#pub-conn-err'); e.textContent = msg || ''; e.hidden = !msg; }
+  async function pubEditConnect(editId) {
+    if (!brOpen()) { pubConnErr('浏览器拦截了小窗：请允许本页弹出窗口后再点一次。'); return; }
+    pubConnErr('');
+    $('#pub-conn-btn').disabled = true;
+    try {
+      var res = await brRequest({ type: 'bss-detail', id: editId });
+      if (!res.ok) throw new Error(res.error || '没有找到这个皮肤');
+      if (!res.mine) throw new Error('这套皮肤不是当前登录的 Discord 账号发表的，不能修改。');
+      var detail = res.data;
+      await pubLoadSkinFrom(HOME_ORIGIN + detail.skinUrl);
+      pubResetAll();
+      PUB.editId = editId;
+      $('#pub-summary').value = detail.summary || ''; $('#pub-tags').value = (detail.tags || []).join('，'); $('#pub-intro').value = detail.intro || '';
+      PUB.items = (detail.images || []).map(function (im) {
+        return pubNewItem({ kind: 'keep', key: im.key, url: HOME_ORIGIN + im.url, w: im.w, h: im.h, caption: im.caption || '' });
+      });
+      openPublish();
+    } catch (e) { pubConnErr('载入失败：' + (e && e.message || e)); }
+    finally { $('#pub-conn-btn').disabled = false; }
+  }
   async function bootFromUrl() {
     var q = new URLSearchParams(location.search), skinId = q.get('skin'), editId = q.get('edit');
     try {
+      if (IS_FILE) return;
       if (editId) {
-        var mine = myList().filter(function (x) { return x && x.id === editId; })[0];
-        if (!mine || !mine.editToken) { toast('这台浏览器里没有这套皮肤的编辑钥匙：请到 皮肤广场 → 我的发表 → 导入编辑钥匙', 'err'); return; }
-        var detail = await pubFetchJson('/api/skins/' + encodeURIComponent(editId), { Authorization: 'Bearer ' + mine.editToken });
-        await pubLoadSkinJson(editId);
-        pubResetAll();
-        PUB.editId = editId; PUB.token = mine.editToken;
-        $('#pub-summary').value = detail.summary || ''; $('#pub-tags').value = (detail.tags || []).join('，'); $('#pub-intro').value = detail.intro || '';
-        PUB.items = (detail.images || []).map(function (im) {
-          return pubNewItem({ kind: 'keep', key: im.key, url: im.url, w: im.w, h: im.h, caption: im.caption || '' });
-        });
-        openPublish();
+        if (!/^[a-z2-7]{10}$/.test(editId)) { toast('?edit= 的皮肤 id 不对', 'err'); return; }
+        pubState('conn'); pubConnErr(''); $('#m-publish').classList.add('on');
+        $('#pub-conn-btn').onclick = function () { pubEditConnect(editId); };
       } else if (skinId) {
-        await pubLoadSkinJson(skinId);
+        await pubLoadSkinFrom(BASE + '/api/skins/' + encodeURIComponent(skinId) + '/skin.json');
         var nm = S.pack.name;
         toast('已载入广场皮肤「' + nm + '」，可以二改了', 'ok');
       }
     } catch (e) { toast('载入广场皮肤失败：' + (e && e.message || e), 'err'); }
   }
   function bindPublish() {
-    var gl = $('#b-gallery'); gl.href = IS_FILE ? ONLINE_ORIGIN + '/gallery.html' : '/gallery.html';
+    var gl = $('#b-gallery'); gl.href = BASE;
+    $('#pub-login').addEventListener('click', function () {
+      if (!brOpen(BASE.replace(/\/skins$/, '') + '/login?next=' + encodeURIComponent('/skins/bridge'))) pubShowErr('浏览器拦截了登录小窗：请允许本页弹出窗口后重试。');
+    });
     $('#b-publish').addEventListener('click', openPublish);
     $('#m-publish').addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closePublish(); });
     $('#pub-summary').addEventListener('input', pubCounters);
@@ -3952,7 +4011,6 @@ window.BP_STARTERS = [
       if (PUB.items.length + 2 > PUB_MAX_IMG) { toast('图片位不够，先删掉几张再生成', 'err'); return; }
       pubAddAuto('day'); pubAddAuto('night');
     });
-    $('#pub-copytok').addEventListener('click', function () { copyText($('#pub-tok').textContent, '已复制编辑钥匙'); });
     $('#pub-imgs').addEventListener('input', function (e) {
       var c = e.target.closest('[data-cap]'); if (!c) return;
       var it = PUB.items.filter(function (x) { return String(x.id) === c.dataset.cap; })[0]; if (it) it.caption = c.value;

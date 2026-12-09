@@ -36,10 +36,11 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Authorization,Content-Type',
   'Access-Control-Expose-Headers': 'Content-Disposition',
   'Access-Control-Max-Age': '86400',
+  'Cross-Origin-Resource-Policy': 'cross-origin',   // 工坊在另一个源，要能显示图片缩略图、读 skin.json
 };
 
 class HttpError extends Error {
-  constructor(status, msg) { super(msg); this.status = status; }
+  constructor(status, msg, extra) { super(msg); this.status = status; this.extra = extra; }
 }
 const bad = (msg) => new HttpError(400, msg);
 
@@ -50,28 +51,85 @@ function json(obj, status = 200, extra = {}) {
   });
 }
 
+const PREFIX = '/skins';                       // 挂在蓝乐园 /skins 下，见 docs/接入蓝乐园.md
+// 工坊域名 / 蓝乐园域名来自 env（wrangler.jsonc 的 vars；本地用 --var 覆盖）
+const DEFAULT_STUDIO = 'https://blueprint-skin-studio.lanleyuan.workers.dev';
+const DEFAULT_HOME = 'https://home.lanleyuan.workers.dev';
+const PAGES = { '': '/gallery.html', '/': '/gallery.html', '/bridge': '/bridge.html', '/bridge/': '/bridge.html', '/admin': '/admin.html', '/admin/': '/admin.html' };
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.discordapp.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+
+// 工坊域名上除 / 和 /index.html 以外的路径都跳去蓝乐园（GET/HEAD 301，其余 308）
+export function studioRedirect(url, method, env) {
+  const home = (env.HOME_ORIGIN || DEFAULT_HOME).replace(/\/+$/, '');
+  const p = url.pathname;
+  let to;
+  if (p === '/gallery.html' || p === '/gallery') to = PREFIX;
+  else if (p === '/admin.html' || p === '/admin') to = PREFIX + '/admin';
+  else if (p === PREFIX || p.startsWith(PREFIX + '/')) to = p;
+  else to = PREFIX + p;
+  const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
+  return new Response(null, { status, headers: { Location: home + to + url.search } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const p = url.pathname;
-    if (!(p.startsWith('/api/') || p === '/api' || p.startsWith('/f/'))) {
-      return env.ASSETS.fetch(request);
+    const full = url.pathname;
+    if (url.origin === (env.STUDIO_ORIGIN || DEFAULT_STUDIO)) {
+      if (full === '/' || full === '/index.html') return servePage(request, env, url, '/index.html');
+      return studioRedirect(url, request.method, env);
     }
+    if (full !== PREFIX && !full.startsWith(PREFIX + '/')) return notFound();
+    const p = full.slice(PREFIX.length);          // '' | '/' | '/studio' | '/api/...' | '/f/...'
+    if (p === '/studio' || p === '/studio/') {
+      return new Response(null, { status: 302, headers: { Location: (env.STUDIO_ORIGIN || DEFAULT_STUDIO).replace(/\/+$/, '') + '/' + url.search, 'Cache-Control': 'no-store' } });
+    }
+    if (Object.prototype.hasOwnProperty.call(PAGES, p)) return servePage(request, env, url, PAGES[p]);
+    if (!(p.startsWith('/api/') || p === '/api' || p.startsWith('/f/'))) return notFound();
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (p.startsWith('/f/')) return await serveFile(request, env, decodeURIComponent(p.slice(3)));
       return await route(request, env, url, p);
     } catch (e) {
-      if (e instanceof HttpError) return json({ error: e.message }, e.status);
+      if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
       console.error('worker error', e && e.stack || e);
       return json({ error: '服务器出错了，请稍后再试' }, 500);
     }
   },
 };
 
+function notFound() {
+  return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+async function servePage(request, env, url, file) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  const res = await env.ASSETS.fetch(new Request(new URL(file, url), request));
+  const h = new Headers(res.headers);
+  h.set('Cache-Control', 'public, max-age=0, must-revalidate');
+  if (file === '/bridge.html' && res.ok) {       // 中转页只认工坊域名：把它写进页面
+    h.delete('Content-Length'); h.delete('ETag');
+    const origin = (env.STUDIO_ORIGIN || DEFAULT_STUDIO).replace(/\/+$/, '');
+    return new Response(request.method === 'HEAD' ? null : (await res.text()).replace('__STUDIO_ORIGIN__', origin), { status: res.status, headers: withSecurity(h, file) });
+  }
+  return new Response(res.body, { status: res.status, headers: withSecurity(h, file) });
+}
+// 蓝乐园同源的页面加 CSP；中转页要让跨源 opener 不断
+function withSecurity(h, file) {
+  if (file !== '/index.html') {
+    h.set('Content-Security-Policy', CSP);
+    h.set('X-Content-Type-Options', 'nosniff');
+    h.set('Cross-Origin-Resource-Policy', 'same-origin');
+    if (file === '/bridge.html') h.set('Cross-Origin-Opener-Policy', 'unsafe-none');
+  }
+  return h;
+}
+
 async function route(request, env, url, p) {
   const m = request.method;
   if (p === '/api/health') return json({ ok: true });
+  if (p === '/api/me') return getMe(request, env);
+  if (p === '/api/my') return mySkins(request, env);
   if (p === '/api/skins') {
     if (m === 'GET') return listSkins(env, url);
     if (m === 'POST') return createSkin(request, env);
@@ -80,7 +138,7 @@ async function route(request, env, url, p) {
   if (p === '/api/admin/skins' && m === 'GET') return adminList(request, env, url);
   let r;
   if ((r = p.match(/^\/api\/admin\/skins\/([a-z2-7]{10})\/status$/)) && m === 'POST') return adminStatus(request, env, r[1]);
-  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|report|verify))?$/))) {
+  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|report))?$/))) {
     const id = r[1], sub = r[2];
     if (!sub) {
       if (m === 'GET') return getSkin(request, env, id);
@@ -88,8 +146,6 @@ async function route(request, env, url, p) {
       if (m === 'DELETE') return deleteSkin(request, env, id);
     } else if (sub === 'report') {
       if (m === 'POST') return reportSkin(request, env, id);
-    } else if (sub === 'verify') {
-      if (m === 'GET') return verifyKey(request, env, id);
     } else if (m === 'GET') {
       return downloadSkin(request, env, id, sub === 'download');
     }
@@ -130,36 +186,101 @@ async function rateAdd(env, ip, kind) {
   await env.DB.prepare('INSERT INTO rate (ip_hash, kind, ts) VALUES (?,?,?)').bind(ip, kind, Date.now()).run();
 }
 
+/* ---------------- 蓝乐园身份头 ---------------- */
+function b64urlDecode(str) {
+  const s = str.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(s + '='.repeat((4 - (s.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+// 定长比较，不因第一个不同字节提前返回
+function safeEqual(a, b) {
+  const x = enc.encode(a), y = enc.encode(b);
+  if (x.length !== y.length) return false;
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
+}
+const userCache = new WeakMap();
+// 验证 X-BSS-User / X-BSS-Sig，返回 { id, username, name, avatar, owner } 或 null（伪造、过期、没配 secret 都当未登录）
+function currentUser(request, env) {
+  if (!userCache.has(request)) userCache.set(request, verifyUser(request, env).catch(() => null));
+  return userCache.get(request);
+}
+async function verifyUser(request, env) {
+  const secret = env.BSS_PROXY_SECRET;
+  const payload = request.headers.get('X-BSS-User'), sig = request.headers.get('X-BSS-Sig');
+  if (!secret || !payload || !sig) return null;
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const expect = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(payload))));
+  if (!safeEqual(expect, sig)) return null;
+  const u = JSON.parse(new TextDecoder().decode(b64urlDecode(payload)));
+  if (!u || typeof u !== 'object' || !(Number(u.exp) * 1000 > Date.now())) return null;
+  if (typeof u.id !== 'string' || !u.id) return null;
+  return {
+    id: u.id, username: str(u.username), name: typeof u.name === 'string' && u.name ? u.name : null,
+    avatar: typeof u.avatar === 'string' && u.avatar ? u.avatar : null, owner: u.owner === true,
+  };
+}
+function avatarUrl(id, hash) {
+  if (hash) return `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=128`;
+  let n = 0;
+  try { n = Number((BigInt(id) >> 22n) % 6n); } catch { /* id 不是数字时用 0 */ }
+  return `https://cdn.discordapp.com/embed/avatars/${n}.png`;
+}
+function publicUser(u) {
+  return { name: u.name || u.username, username: u.username, avatarUrl: avatarUrl(u.id, u.avatar), owner: u.owner };
+}
+async function getMe(request, env) {
+  const u = await currentUser(request, env);
+  return json({ user: u ? publicUser(u) : null });
+}
+async function requireUser(request, env) {
+  const u = await currentUser(request, env);
+  if (!u) throw new HttpError(401, '请先登录 Discord 再发表', { login: true });
+  return u;
+}
+async function mySkins(request, env) {
+  const u = await requireUser(request, env);
+  const { results } = await env.DB.prepare("SELECT * FROM skins WHERE owner_id=? AND status!='deleted' ORDER BY created_at DESC, id DESC LIMIT 200").bind(u.id).all();
+  return json({ items: results.map((r) => toSkin(r, true)) });
+}
+
 function bearer(request) {
   const h = request.headers.get('Authorization') || '';
   const m = h.match(/^Bearer\s+(.+)$/i);
   return m ? m[1].trim() : '';
 }
-async function isAdmin(request, env) {
+async function isAdminToken(request, env) {
   const t = bearer(request);
   if (!t || !env.ADMIN_TOKEN) return false;
-  return (await sha256(t)) === (await sha256(env.ADMIN_TOKEN));
+  return safeEqual(await sha256(t), await sha256(env.ADMIN_TOKEN));
 }
-// 返回 'admin' | 'owner' | null
+// 站主登录或 ADMIN_TOKEN
+async function isAdmin(request, env) {
+  const u = await currentUser(request, env);
+  if (u && u.owner) return true;
+  return isAdminToken(request, env);
+}
+// 返回 'admin' | 'owner' | null：站主 / ADMIN_TOKEN → admin；登录用户 id == owner_id → owner（owner_id 为空的旧皮肤只有 admin 能管）
 async function authOf(request, env, row) {
-  const t = bearer(request);
-  if (!t) return null;
   if (await isAdmin(request, env)) return 'admin';
-  if (row && (await sha256(t)) === row.edit_hash) return 'owner';
+  const u = await currentUser(request, env);
+  if (u && row && row.owner_id && row.owner_id === u.id) return 'owner';
   return null;
 }
 
 /* ---------------- 序列化 ---------------- */
 function parseJson(s, d) { try { return JSON.parse(s); } catch { return d; } }
 function toSkin(row, card) {
-  const imgs = parseJson(row.images, []).map((i) => ({ key: i.key, url: '/f/' + i.key, w: i.w || 0, h: i.h || 0, caption: i.caption || '' }));
+  const imgs = parseJson(row.images, []).map((i) => ({ key: i.key, url: PREFIX + '/f/' + i.key, w: i.w || 0, h: i.h || 0, caption: i.caption || '' }));
   const o = {
     id: row.id, name: row.name, author: row.author, summary: row.summary, intro: row.intro,
     tags: parseJson(row.tags, []),
     cover: imgs[0] ? imgs[0].url : null,
     images: imgs,
-    skinUrl: '/f/' + row.skin_key, skinBytes: row.skin_bytes, skinVersion: row.skin_version,
+    skinUrl: PREFIX + '/f/' + row.skin_key, skinBytes: row.skin_bytes, skinVersion: row.skin_version,
     downloads: row.downloads, status: row.status, createdAt: row.created_at, updatedAt: row.updated_at,
+    publisher: row.owner_id ? { name: row.owner_name || row.owner_username || '', avatarUrl: avatarUrl(row.owner_id, row.owner_avatar) } : null,
   };
   if (card) { delete o.intro; delete o.images; o.imageCount = imgs.length; }
   if (row.report_count !== undefined) o.reportCount = row.report_count;
@@ -353,17 +474,9 @@ async function downloadSkin(request, env, id, count) {
   return new Response(obj.body, { headers });
 }
 
-// 换设备导入「编辑钥匙」时核对：令牌对得上才收进「我的发表」
-async function verifyKey(request, env, id) {
-  const row = await loadRow(env, id);
-  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤（可能已删除）');
-  const role = await authOf(request, env, row);
-  if (!role) throw new HttpError(403, '编辑钥匙不对');
-  return json({ ok: true, role, id: row.id, name: row.name, createdAt: row.created_at });
-}
-
 /* ---------------- 发表 ---------------- */
 async function createSkin(request, env) {
+  const user = await requireUser(request, env);
   const ip = await ipHash(request, env);
   await rateCheck(env, ip, 'post', LIM.postPerDay);
   const { fd, meta } = await readForm(request);
@@ -389,7 +502,6 @@ async function createSkin(request, env) {
   if (total > LIM.imgTotal) throw new HttpError(413, '图片合计太大了（≤ 20 MB）');
 
   const id = randId(10);
-  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const skinKey = `skins/${id}/${randHex8()}.json`;
   const images = files.map((f) => ({ key: `img/${id}/${randHex8()}.${f.ext}`, w: f.w, h: f.h, caption: f.caption }));
   const written = [];
@@ -402,15 +514,15 @@ async function createSkin(request, env) {
     }
     const now = Date.now();
     await env.DB.prepare(
-      `INSERT INTO skins (id,name,author,summary,intro,tags,images,skin_key,skin_bytes,skin_version,edit_hash,downloads,status,ip_hash,created_at,updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,0,'public',?,?,?)`
-    ).bind(id, pack.name, pack.author, summary, intro, JSON.stringify(tags), JSON.stringify(images), skinKey, pack.bytes, pack.version, await sha256(token), ip, now, now).run();
+      `INSERT INTO skins (id,name,author,summary,intro,tags,images,skin_key,skin_bytes,skin_version,edit_hash,downloads,status,ip_hash,created_at,updated_at,owner_id,owner_name,owner_username,owner_avatar)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,0,'public',?,?,?,?,?,?,?)`
+    ).bind(id, pack.name, pack.author, summary, intro, JSON.stringify(tags), JSON.stringify(images), skinKey, pack.bytes, pack.version, '', ip, now, now, user.id, user.name, user.username, user.avatar).run();
   } catch (e) {
     await Promise.allSettled(written.map((k) => store(env).delete(k)));
     throw e;
   }
   await rateAdd(env, ip, 'post');
-  return json({ id, editToken: token, url: '/gallery.html?id=' + id }, 201);
+  return json({ id, url: PREFIX + '?id=' + id }, 201);
 }
 
 /* ---------------- 更新 / 删除 ---------------- */
@@ -418,7 +530,7 @@ async function updateSkin(request, env, id) {
   const row = await loadRow(env, id);
   if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
   const who = await authOf(request, env, row);
-  if (!who) throw new HttpError(403, '编辑令牌不对，无权修改');
+  if (!who) throw new HttpError(403, '只能修改自己发表的皮肤（请登录发表时用的 Discord 账号）');
   const ip = await ipHash(request, env);
   if (who !== 'admin') await rateCheck(env, ip, 'put', LIM.putPerDay);
 
@@ -480,14 +592,17 @@ async function updateSkin(request, env, id) {
       written.push(skinKey);
       skinBytes = pack.bytes; skinVersion = pack.version; name = pack.name; author = pack.author;
     }
+    const me = await currentUser(request, env);
+    const isOwnerUser = !!(me && row.owner_id && me.id === row.owner_id);
     await env.DB.prepare(
-      `UPDATE skins SET name=?,author=?,summary=?,intro=?,tags=?,images=?,skin_key=?,skin_bytes=?,skin_version=?,updated_at=? WHERE id=?`
+      `UPDATE skins SET name=?,author=?,summary=?,intro=?,tags=?,images=?,skin_key=?,skin_bytes=?,skin_version=?,updated_at=?,owner_name=?,owner_username=?,owner_avatar=? WHERE id=?`
     ).bind(
       name, author,
       summary !== undefined ? summary : row.summary,
       intro !== undefined ? intro : row.intro,
       tags !== undefined ? JSON.stringify(tags) : row.tags,
-      JSON.stringify(finalImgs), skinKey, skinBytes, skinVersion, Date.now(), id
+      JSON.stringify(finalImgs), skinKey, skinBytes, skinVersion, Date.now(),
+      isOwnerUser ? me.name : row.owner_name, isOwnerUser ? me.username : row.owner_username, isOwnerUser ? me.avatar : row.owner_avatar, id
     ).run();
   } catch (e) {
     await Promise.allSettled(written.map((k) => store(env).delete(k)));
@@ -505,8 +620,8 @@ async function updateSkin(request, env, id) {
 async function deleteSkin(request, env, id) {
   const row = await loadRow(env, id);
   if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
-  if (!(await authOf(request, env, row))) throw new HttpError(403, '编辑令牌不对，无权删除');
-  await env.DB.prepare("UPDATE skins SET status='deleted', updated_at=? WHERE id=?").bind(Date.now(), id).run();
+  if (!(await authOf(request, env, row))) throw new HttpError(403, '只能删除自己发表的皮肤（请登录发表时用的 Discord 账号）');
+  await env.DB.prepare("UPDATE skins SET status='deleted', updated_at=?, owner_name=NULL, owner_username=NULL, owner_avatar=NULL WHERE id=?").bind(Date.now(), id).run();
   const keys = [row.skin_key, ...parseJson(row.images, []).map((i) => i.key)];
   await Promise.allSettled(keys.map((k) => store(env).delete(k)));
   return json({ ok: true });
@@ -529,7 +644,7 @@ async function reportSkin(request, env, id) {
 }
 
 async function requireAdmin(request, env) {
-  if (!(await isAdmin(request, env))) throw new HttpError(403, '需要管理员令牌');
+  if (!(await isAdmin(request, env))) throw new HttpError(403, '需要站主登录或管理员令牌');
 }
 
 async function adminList(request, env, url) {

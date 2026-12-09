@@ -14,22 +14,22 @@
 2. 打开酒馆的 **蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理**，导入刚导出的文件即可。
 
 ## 托管与更新
-本仓库部署在 Cloudflare Workers：`public/` 是静态资源（工坊 `index.html`、皮肤广场 `gallery.html`），`src/worker.js` 处理 `/api/*` 与 `/f/*`（D1 存元数据、KV 存皮肤包和图片；都在免费档内，不用绑卡）。接口约定见 `docs/API.md`，管理员操作见 `scripts/admin.md`。
+本仓库部署在 Cloudflare Workers：工坊 `index.html` 在自己域名根路径；皮肤广场 `gallery.html`、管理页 `admin.html`、发表中转页 `bridge.html` 和接口挂在蓝乐园 `https://home.lanleyuan.workers.dev/skins` 下（蓝乐园 Worker 经 Service Binding 转发并签身份头）。`src/worker.js` 按 `/skins` 前缀路由；`STUDIO_ORIGIN` / `HOME_ORIGIN` 在 `wrangler.jsonc` 的 vars 里；secret 另需 `BSS_PROXY_SECRET`（与蓝乐园同一个）。D1 存元数据、KV 存皮肤包和图片（免费档）。约定见 `docs/接入蓝乐园.md`、`docs/API.md`；管理员操作见 `scripts/admin.md`（路径需加 `/skins`）。
 
 ### 首次部署
 1. `npx wrangler d1 create bss-db`，把输出的 `database_id` 填进 `wrangler.jsonc` 的 `REPLACE_WITH_D1_ID`。
 2. `npx wrangler d1 migrations apply bss-db --remote`
 3. `npx wrangler kv namespace create bss-files`，把输出的 `id` 填进 `wrangler.jsonc` 的 `REPLACE_WITH_KV_ID`。
-4. `npx wrangler secret put ADMIN_TOKEN`（管理员口令），`npx wrangler secret put IP_SALT`（任意长随机串，用于 IP 哈希）。
+4. `npx wrangler secret put ADMIN_TOKEN`（管理员口令），`npx wrangler secret put IP_SALT`（任意长随机串，用于 IP 哈希），`npx wrangler secret put BSS_PROXY_SECRET`（与蓝乐园一致）。
 5. 推 GitHub 触发自动部署，或手动 `npx wrangler deploy`。
 
 ### 本地开发与冒烟测试
 ```
 npx wrangler d1 migrations apply bss-db --local
-npx wrangler dev --local --var ADMIN_TOKEN:test-admin
-node scripts/smoke.mjs            # 另开终端
+npx wrangler dev --local --var BSS_PROXY_SECRET:test-proxy --var ADMIN_TOKEN:test-admin --var STUDIO_ORIGIN:http://127.0.0.1:8787 --var HOME_ORIGIN:http://localhost:8787
+node scripts/smoke.mjs            # 另开终端；脚本自己签身份头
 ```
 `.wrangler/` 与 `node_modules/` 已在 `.gitignore`。
 
 ### 日常更新
-改完 `public/index.html` 等推到 GitHub 即自动部署；`public/_headers` 让页面刷新即用最新版。新增迁移文件放 `migrations/`，再对 `--remote` 执行一次 apply。
+改完 `public/index.html` 等推到 GitHub 即自动部署；`public/_headers` 让页面刷新即用最新版。新增迁移文件放 `migrations/`，再对 `--remote` 执行一次 apply（本次需要 `0002_owner.sql`）。工坊在 `127.0.0.1:8787`、蓝乐园侧在 `localhost:8787`，两个 hostname 即两个源，浏览器回归见 `docs/shots/v2-*.png`。
