@@ -329,14 +329,53 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 @media (max-width:380px){
   .tb-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* ---- 发表到皮肤广场 ---- */
+.gal-link{flex:none;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.modal .box.pub-box{width:min(760px,100%);max-height:96dvh}
+.pub-bd{padding:12px 16px}
+.pub-ident{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--ui-soft);border:1px solid var(--ui-line)}
+.pub-ident b{font:700 15px var(--ui-serif)}
+.pub-ident i{font-style:normal;color:var(--ui-ink2);font-size:12.5px}
+.pub-ident small{flex-basis:100%;color:var(--ui-ink3);font-size:11.5px}
+.pub-f{display:grid;gap:4px}
+.pub-f>label{font-size:12px;color:var(--ui-ink2);display:flex;justify-content:space-between;gap:8px}
+.pub-f textarea.in{height:auto;min-height:110px;padding:8px 10px;resize:vertical;line-height:1.55}
+.pub-imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
+.pub-card{display:grid;grid-template-rows:auto auto auto;gap:6px;border:1px solid var(--ui-line);border-radius:10px;padding:8px;background:#fff;min-width:0}
+.pub-card.cov{border-color:var(--ui-acc)}
+.pub-th{position:relative;height:150px;border-radius:7px;background:#ecebe6 center top/cover no-repeat;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ui-ink2);text-align:center;padding:4px}
+.pub-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.pub-th .tag{position:absolute;left:4px;top:4px;background:#35557fdd;color:#fff;font-size:10.5px;padding:1px 6px;border-radius:6px;z-index:1}
+.pub-th .share-spin{margin-right:6px}
+.pub-card .in{height:28px;font-size:12px}
+.pub-acts{display:flex;flex-wrap:wrap;gap:4px}
+.pub-acts .btn.sm{flex:1 1 auto;justify-content:center;padding:0 6px}
+.pub-addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pub-sum{font-size:12px;color:var(--ui-ink2);margin-right:auto;min-width:0}
+.pub-foot-note{font-size:11.5px;color:var(--ui-ink3);line-height:1.5}
+.pub-box footer{flex-wrap:wrap}
+.modal .box.pub-box .pub-s-done,.modal .box.pub-box .pub-s-off{display:none}
+.modal .box.pub-box[data-st=done] .pub-s-form,.modal .box.pub-box[data-st=off] .pub-s-form{display:none}
+.modal .box.pub-box[data-st=done] .bd.pub-s-done,.modal .box.pub-box[data-st=off] .bd.pub-s-off{display:grid}
+.modal .box.pub-box[data-st=done] footer.pub-s-done,.modal .box.pub-box[data-st=off] footer.pub-s-off{display:flex}
+.pub-box [hidden]{display:none!important}
+.pub-tok{font:12px var(--ui-mono);word-break:break-all;background:var(--ui-soft);border:1px dashed var(--ui-line2);border-radius:8px;padding:6px 8px}
+@media (max-width:560px){
+  .pub-bd{padding:10px 12px}
+  .pub-imgs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pub-th{height:120px}
+  .modal .box.pub-box[data-st=form] footer.pub-s-form{flex-direction:column;align-items:stretch}
+  .modal .box footer .btn{justify-content:center}
+  .gal-link{order:3}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.6.4（形态 · 素材 · 自由贴纸 · 分享长图 · 同源引擎）</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.6.5（形态 · 素材 · 自由贴纸 · 分享长图 · 同源引擎）</small></h1>
     <div class="sub">做好后在主脑「综合设置 → 外观 → 自定义皮肤工坊与管理」导入 <b>.bpskin.json</b> · 皮肤包只含数据与沙箱 CSS，不含任何脚本</div>
-    <button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
+    <a class="btn guide-btn gal-link" id="b-gallery" href="/gallery.html" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
   <div class="main">
     <!-- ================= 左栏：创作控制台 ================= -->
@@ -352,7 +391,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
           <button class="btn ghost" id="b-help" title="使用说明 · AI 制皮提示词 · 避坑红线">？</button>
           <input type="file" id="f-file" accept=".json,.bpskin.json,application/json" hidden>
         </div>
-        <div class="tb-row tb-export"><button class="btn pri big" id="b-export">⬇ 导出皮肤包</button><button class="btn share big" id="b-share" title="把当前设计直接输出成展示长图（PNG），方便发给别人看">🖼️ 分享长图</button><a class="studio-jump" href="#preview-tools">看预览 ↓</a></div>
+        <div class="tb-row tb-export"><button class="btn pri big" id="b-export">⬇ 导出皮肤包</button><button class="btn share big" id="b-share" title="把当前设计直接输出成展示长图（PNG），方便发给别人看">🖼️ 分享长图</button><button class="btn share big" id="b-publish" title="把当前皮肤连同日/夜长图发表到皮肤广场">🚀 发表到广场</button><a class="studio-jump" href="#preview-tools">看预览 ↓</a></div>
       </div>
       <nav class="tabs" id="tabs">
         <button class="tab on" data-tab="a">A · 署名</button>
@@ -674,6 +713,36 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
       <button class="btn" id="b-share-copy" disabled>📋 复制图片</button>
       <button class="btn pri" id="b-share-dl" disabled>⬇ 保存长图 (.png)</button>
     </footer>
+  </div>
+</div>
+<div class="modal" id="m-publish" role="dialog" aria-modal="true" aria-labelledby="m-pub-t">
+  <div class="box pub-box" id="pub-box" data-st="form">
+    <header><span id="m-pub-t">🚀 发表到皮肤广场</span><button class="btn sm ghost" data-close>✕</button></header>
+    <div class="bd pub-bd pub-s-form">
+      <div class="pub-ident"><b id="pub-name">—</b><i id="pub-author"></i><i id="pub-ver"></i><small>名称 / 署名 / 版本取自皮肤包，改名或署名请在左侧编辑器里改。<span id="pub-mode"></span></small></div>
+      <div class="pub-f"><label for="pub-summary">一句话简介 <span id="pub-summary-c">0/80</span></label><input class="in" id="pub-summary" maxlength="80" placeholder="一句话说清这套皮肤的气质"></div>
+      <div class="pub-f"><label for="pub-tags">标签（逗号分隔，最多 6 个，每个 ≤12 字）</label><input class="in" id="pub-tags" placeholder="例：极简, 夜间, 手账"></div>
+      <div class="pub-f"><label for="pub-intro">详细介绍 <span id="pub-intro-c">0/2000</span></label><textarea class="in" id="pub-intro" maxlength="2000" placeholder="用法、灵感、适用场景、注意事项……（纯文本，保留换行）"></textarea></div>
+      <div class="pub-f"><label>展示图片（第一张是封面，最多 8 张）<span id="pub-imgcount">0/8</span></label>
+        <div class="pub-imgs" id="pub-imgs"></div>
+        <div class="pub-addrow"><button class="btn sm" id="pub-add" type="button">＋ 添加图片</button><button class="btn sm" id="pub-regen-all" type="button" title="用当前皮肤重新生成日间 / 夜间长图并加入列表">↻ 重新生成日/夜长图</button><input type="file" id="pub-file" accept="image/*" multiple hidden><input type="file" id="pub-file-one" accept="image/*" hidden></div>
+      </div>
+      <div class="note warn" id="pub-err" hidden></div>
+    </div>
+    <footer class="pub-s-form">
+      <span class="pub-sum" id="pub-sum"></span>
+      <button class="btn" data-close type="button">取消</button>
+      <button class="btn pri" id="pub-go" type="button">🚀 发表</button>
+      <div class="pub-foot-note" style="flex-basis:100%">发表即同意公开展示；同名同作者不会自动覆盖，要更新请从「我的发表」进入。</div>
+    </footer>
+    <div class="bd pub-bd pub-s-done">
+      <div class="note ok" id="pub-done-msg">已发表</div>
+      <div class="note info">编辑令牌只存在这台设备的浏览器里，换设备或清理浏览器数据后就无法再修改，请自行备份。</div>
+      <div class="pub-tok" id="pub-tok"></div>
+    </div>
+    <footer class="pub-s-done"><button class="btn" id="pub-copytok" type="button">复制编辑令牌</button><a class="btn pri" id="pub-see" href="/gallery.html" target="_blank" rel="noopener">去广场看看 ↗</a></footer>
+    <div class="bd pub-bd pub-s-off"><div class="note warn">离线版不能直接发表，请到线上工坊发表。</div><div>线上工坊：<a id="pub-online" target="_blank" rel="noopener"></a></div></div>
+    <footer class="pub-s-off"><button class="btn" data-close type="button">关闭</button><a class="btn pri" id="pub-online-btn" target="_blank" rel="noopener">打开线上工坊 ↗</a></footer>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -2300,6 +2369,7 @@ window.BP_STARTERS = [
     }
     var stgMeta = doc.getElementById('stg-skin-meta');
     if (stgMeta) stgMeta.textContent = '· 当前预览：' + dispName + ' ' + dispAuthor + (raw.description ? ' — ' + raw.description : '');
+    syncStageCredit(doc, dispName, a);
     var mb = doc.querySelector('.fh-theme,[data-act="mode"]'); if (mb) mb.title = st.mode === 'night' ? '切换日间' : '切换夜间';
     doc.getElementById('fruit-heart-v6').setAttribute('data-theme', st.mode);
     doc.querySelector('.bpa-round').setAttribute('data-bpa-theme', st.mode);
@@ -2312,6 +2382,28 @@ window.BP_STARTERS = [
     if (!opts || !opts.skipFrames) Array.prototype.forEach.call(doc.querySelectorAll('iframe[data-tid]'), function (f) { applyFrame(st, f); });
     renderStageStickers(st, opts && opts.skipEditMode);
     if (!opts || !opts.skipSentinel) checkSentinel();
+  }
+  // 与蓝图主脑 V1.6.5.1 syncSkinCredit 同源：头部右下角「皮肤 名字 @作者」，主脑署名固定 @KKM
+  var STAGE_CREDIT_CSS = '#fruit-heart-v6 .fh-skin-credit{right:30px;bottom:4px;z-index:6;align-items:baseline;gap:4px;max-width:min(60%,280px);font:10px/1.3 var(--font-sans,system-ui);letter-spacing:.02em;color:inherit;white-space:nowrap;pointer-events:auto;cursor:default}' +
+    '#fruit-heart-v6 .fh-skin-credit i{font-style:normal}#fruit-heart-v6 .fh-skin-credit b{font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}#fruit-heart-v6 .fh-skin-credit span{overflow:hidden;text-overflow:ellipsis;min-width:0}';
+  function syncStageCredit(doc, name, author) {
+    var head = doc.querySelector('#fruit-heart-v6 .fh-header'); if (!head) return;
+    if (!doc.getElementById('bp-skin-credit-css')) {
+      var cs = doc.createElement('style'); cs.id = 'bp-skin-credit-css'; cs.textContent = STAGE_CREDIT_CSS;
+      (doc.head || doc.documentElement).appendChild(cs);
+    }
+    var el = head.querySelector(':scope>.fh-skin-credit');
+    if (!el) {
+      el = doc.createElement('span'); el.className = 'fh-skin-credit';
+      el.appendChild(doc.createElement('i')); el.appendChild(doc.createElement('b')); el.appendChild(doc.createElement('span'));
+      el.firstChild.textContent = '皮肤';
+      head.appendChild(el);
+    }
+    if (doc.defaultView.getComputedStyle(head).position === 'static') head.style.position = 'relative';
+    el.children[1].textContent = name;
+    el.children[2].textContent = author ? '@' + author : '@（待署名）';
+    el.title = author ? '当前皮肤「' + name + '」由 @' + author + ' 制作' : '当前皮肤「' + name + '」';
+    [['display', 'inline-flex'], ['visibility', 'visible'], ['opacity', '.68'], ['position', 'absolute'], ['transform', 'none'], ['clip-path', 'none']].forEach(function (kv) { el.style.setProperty(kv[0], kv[1], 'important'); });
   }
   function applyAllStages() { applyStage(STAGES.day); applyStage(STAGES.night); }
 
@@ -3314,15 +3406,19 @@ window.BP_STARTERS = [
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
   }
-  async function generateShareImage() {
+  // ex（可选）：{ opts, onStep } —— 无界面模式（发表弹窗用）：不碰分享弹窗，返回 { blob, w, h }；失败抛错
+  async function generateShareImage(ex) {
     var seq = ++shareSeq;
-    var opts = clone(shareOpts);
+    var opts = clone(ex ? ex.opts : shareOpts);
     if (!opts.cover && !opts.panel && !opts.chat) opts.chat = true;
-    if (!shareUrl) $('#share-img').hidden = true;
-    shareUiSync();
-    shareSetBusy(true, '准备皮肤与资源…');
-    $('#share-warn').hidden = true;
-    $('#share-meta').textContent = '渲染中…';
+    var step = function (t) { if (ex) { if (ex.onStep) ex.onStep(t); } else shareSetBusy(true, t); };
+    if (!ex) {
+      if (!shareUrl) $('#share-img').hidden = true;
+      shareUiSync();
+      $('#share-warn').hidden = true;
+      $('#share-meta').textContent = '渲染中…';
+    }
+    step('准备皮肤与资源…');
 
     var cache = new Map();
     var stats = { failedUrls: new Set() };
@@ -3338,7 +3434,7 @@ window.BP_STARTERS = [
       if (opts.panel || opts.chat) {
         for (var i = 0; i < modes.length; i++) {
           if (seq !== shareSeq) return;
-          shareSetBusy(true, '正在渲染' + (modes[i] === 'day' ? '日间' : '夜间') + '界面（' + (i + 1) + '/' + modes.length + '）…');
+          step('正在渲染' + (modes[i] === 'day' ? '日间' : '夜间') + '界面（' + (i + 1) + '/' + modes.length + '）…');
           var colRes = await captureStageMode(modes[i], colW, opts, sc, cache, stats, seq);
           if (!colRes || seq !== shareSeq) return;
           if (colRes.transparentBody) {
@@ -3353,11 +3449,11 @@ window.BP_STARTERS = [
       var coverCv = null;
       if (opts.cover) {
         if (seq !== shareSeq) return;
-        shareSetBusy(true, '正在生成封面名片与色卡…');
+        step('正在生成封面名片与色卡…');
         coverCv = await renderCoverCanvas(previewPack(), compiled, innerW, opts, sc);
       }
       if (seq !== shareSeq) return;
-      shareSetBusy(true, '正在合成高清长图…');
+      step('正在合成高清长图…');
 
       var coverH = coverCv ? Math.round(coverCv.height / sc) : 0;
       var colContentH = function (c) {
@@ -3466,12 +3562,13 @@ window.BP_STARTERS = [
       ctx.font = '500 ' + px(11) + 'px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('蓝图皮肤工坊 V1.6.4 生成 · 导入方式：蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理', outW / 2, px(footY));
+      ctx.fillText('蓝图皮肤工坊 V1.6.5 生成 · 导入方式：蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理', outW / 2, px(footY));
 
       var blob = await new Promise(function (resolve, reject) {
         out.toBlob(function (b) { if (b) resolve(b); else reject(new Error('画布导出 PNG 失败')); }, 'image/png');
       });
       if (seq !== shareSeq) return;
+      if (ex) return { blob: blob, w: outW, h: outH };
 
       if (shareUrl) URL.revokeObjectURL(shareUrl);
       shareBlob = blob;
@@ -3491,12 +3588,13 @@ window.BP_STARTERS = [
         warnEl.hidden = false;
       }
     } catch (e) {
+      if (ex) throw e;
       if (seq !== shareSeq) return;
       $('#share-meta').textContent = '生成失败';
       shareHasResult(false);
       toast('生成长图失败：' + (e && e.message ? e.message : e), 'err');
     } finally {
-      if (seq === shareSeq) shareSetBusy(false);
+      if (!ex && seq === shareSeq) shareSetBusy(false);
     }
   }
   function openShareModal() {
@@ -3531,6 +3629,346 @@ window.BP_STARTERS = [
     } catch (_) {
       toast('当前页面权限不允许写入图片剪贴板，请点「保存长图」或右键上方预览图复制', 'err');
     }
+  }
+
+  /* ---------------- 发表到皮肤广场 ---------------- */
+  var ONLINE_ORIGIN = 'https://blueprint-skin-studio.lanleyuan.workers.dev';
+  var IS_FILE = location.protocol === 'file:';
+  var API_BASE = IS_FILE ? ONLINE_ORIGIN : '';
+  var MY_SKINS_KEY = 'bss-my-skins';
+  var PUB_MAX_IMG = 8, PUB_MAX_BYTES = 5 * 1024 * 1024, PUB_MAX_H = 16000;
+  var PUB = { items: [], editId: '', token: '', epoch: 0, chain: Promise.resolve(), sig: '', busy: false, replaceIdx: -1, last: null, uid: 0 };
+
+  function myList() { try { var a = JSON.parse(localStorage.getItem(MY_SKINS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function myPut(entry) {
+    var a = myList().filter(function (x) { return x && x.id !== entry.id; });
+    a.unshift(entry);
+    try { localStorage.setItem(MY_SKINS_KEY, JSON.stringify(a)); } catch (_) {}
+  }
+  function fmtBytes(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function pubTags(str) {
+    return String(str || '').split(/[,，、;；]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+  function pubHref(path) { return API_BASE + path; }
+
+  // 任意图片 → WebP（不支持则 JPEG）；超 5MB 降质量 / 等比缩宽；高 > 16000px 按宽缩
+  async function pubEncode(src) {
+    var bmp;
+    if (window.createImageBitmap) { try { bmp = await createImageBitmap(src); } catch (_) { bmp = null; } }
+    if (!bmp) {
+      bmp = await new Promise(function (resolve, reject) {
+        var u = URL.createObjectURL(src), im = new Image();
+        im.onload = function () { URL.revokeObjectURL(u); resolve(im); };
+        im.onerror = function () { URL.revokeObjectURL(u); reject(new Error('这张图读不了')); };
+        im.src = u;
+      });
+    }
+    var w0 = bmp.width, h0 = bmp.height;
+    var k = h0 > PUB_MAX_H ? PUB_MAX_H / h0 : 1;
+    var mime = 'image/webp', q = 0.86;
+    for (var tries = 0; tries < 12; tries++) {
+      var cw = Math.max(1, Math.round(w0 * k)), ch = Math.max(1, Math.round(h0 * k));
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      var cx = cv.getContext('2d');
+      if (mime === 'image/jpeg') { cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch); }
+      cx.drawImage(bmp, 0, 0, cw, ch);
+      var blob = await new Promise(function (r) { cv.toBlob(r, mime, q); });
+      if (!blob) throw new Error('图片转码失败');
+      if (mime === 'image/webp' && blob.type !== 'image/webp') { mime = 'image/jpeg'; q = 0.88; continue; }
+      if (blob.size <= PUB_MAX_BYTES) { if (bmp.close) bmp.close(); return { blob: blob, w: cw, h: ch }; }
+      if (q > 0.6) q -= 0.13; else k *= 0.8;
+    }
+    throw new Error('这张图压不到 5 MB 以内');
+  }
+
+  function pubSetItemImage(it, res) {
+    if (it.url && it.kind === 'new') URL.revokeObjectURL(it.url);
+    it.kind = 'new'; it.blob = res.blob; it.w = res.w; it.h = res.h; it.key = '';
+    it.url = URL.createObjectURL(res.blob); it.state = 'ready'; it.err = '';
+  }
+  function pubDropItem(it) { if (it.kind === 'new' && it.url) URL.revokeObjectURL(it.url); }
+
+  function pubGenOpts(which) {
+    return { layout: which, bgMode: 'auto', width: 420, scale: 1.5, cover: true, panel: true, panelPages: false, chat: true, expand: true, chrome: false, lite: S.lite };
+  }
+  // 复用分享长图管线：generateShareImage({opts}) 无界面模式
+  function pubGen(it) {
+    var epoch = PUB.epoch;
+    it.state = 'loading'; it.err = ''; it.step = '排队中…'; pubRenderList();
+    PUB.chain = PUB.chain.then(async function () {
+      if (epoch !== PUB.epoch) { it.state = 'err'; it.err = '已取消，点「重新生成」'; return; }
+      try {
+        var r = await generateShareImage({ opts: pubGenOpts(it.auto), onStep: function (t) { it.step = t; pubUpdateStep(it); } });
+        if (epoch !== PUB.epoch) { it.state = 'err'; it.err = '已取消，点「重新生成」'; return; }
+        if (!r) throw new Error('生成被中断');
+        it.step = '压缩为 WebP…'; pubUpdateStep(it);
+        var enc = await pubEncode(r.blob);
+        if (!PUB.items.includes(it)) return;
+        pubSetItemImage(it, enc);
+      } catch (e) { it.state = 'err'; it.err = '生成失败：' + (e && e.message || e); }
+      pubRenderList();
+    });
+    return PUB.chain;
+  }
+  function pubNewItem(o) { return Object.assign({ id: ++PUB.uid, kind: 'new', auto: '', caption: '', state: 'ready', url: '', blob: null, key: '', w: 0, h: 0, err: '', step: '' }, o); }
+  function pubAddAuto(which) {
+    if (PUB.items.length >= PUB_MAX_IMG) { toast('最多 ' + PUB_MAX_IMG + ' 张图', 'err'); return null; }
+    var it = pubNewItem({ auto: which, caption: which === 'day' ? '日间' : '夜间', state: 'loading' });
+    PUB.items.push(it); pubGen(it); return it;
+  }
+
+  function pubUpdateStep(it) {
+    var el = document.querySelector('#pub-imgs [data-cid="' + it.id + '"] .pub-step');
+    if (el) el.textContent = it.step;
+  }
+  function pubRenderList() {
+    var box = $('#pub-imgs'); if (!box) return;
+    var ae = document.activeElement, focus = null;
+    if (ae && ae.dataset && ae.dataset.cap != null && box.contains(ae)) focus = { id: ae.dataset.cap, s: ae.selectionStart, e: ae.selectionEnd };
+    var n = PUB.items.length;
+    box.innerHTML = PUB.items.map(function (it, i) {
+      var th;
+      if (it.state === 'loading') th = '<span class="share-spin"></span><span class="pub-step">' + esc(it.step || '生成中…') + '</span>';
+      else if (it.state === 'err') th = '<span>' + esc(it.err || '失败') + '</span>';
+      else th = '<img alt="" src="' + esc(it.url) + '">';
+      var tag = i === 0 ? '<span class="tag">封面</span>' : (it.kind === 'keep' ? '<span class="tag">已发表</span>' : '');
+      return '<div class="pub-card' + (i === 0 ? ' cov' : '') + '" data-cid="' + it.id + '">' +
+        '<div class="pub-th">' + tag + th + '</div>' +
+        '<input class="in" data-cap="' + it.id + '" maxlength="40" placeholder="图片说明（≤40 字，可空）" value="' + esc(it.caption) + '">' +
+        '<div class="pub-acts">' +
+        '<button class="btn sm" data-pa="up" title="上移"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="btn sm" data-pa="down" title="下移"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+        (it.auto ? '<button class="btn sm" data-pa="regen" title="按当前皮肤重新生成"' + (it.state === 'loading' ? ' disabled' : '') + '>↻ 重生成</button>' : '') +
+        '<button class="btn sm" data-pa="rep" title="替换为本地图片">替换</button>' +
+        '<button class="btn sm" data-pa="del" title="删除">删除</button></div></div>';
+    }).join('');
+    $('#pub-imgcount').textContent = n + '/' + PUB_MAX_IMG;
+    $('#pub-add').disabled = n >= PUB_MAX_IMG;
+    if (focus) {
+      var f = box.querySelector('[data-cap="' + focus.id + '"]');
+      if (f) { f.focus(); try { f.setSelectionRange(focus.s, focus.e); } catch (_) {} }
+    }
+    pubUpdateSum();
+  }
+  function pubTotalBytes() { return PUB.items.reduce(function (s, it) { return s + (it.kind === 'new' && it.blob ? it.blob.size : 0); }, 0); }
+  function pubUpdateSum() {
+    var keep = PUB.items.filter(function (i) { return i.kind === 'keep'; }).length;
+    var skinB = 0; try { skinB = new Blob([packJson()]).size; } catch (_) {}
+    var t = pubTotalBytes();
+    $('#pub-sum').textContent = '皮肤 ' + fmtBytes(skinB) + ' · 新图 ' + fmtBytes(t) + (keep ? ' · 保留已发表图 ' + keep + ' 张' : '') + '（上限 20 MB）';
+    var loading = PUB.items.some(function (i) { return i.state === 'loading'; });
+    $('#pub-go').disabled = PUB.busy || loading;
+  }
+  function pubShowErr(msg) { var el = $('#pub-err'); el.textContent = msg || ''; el.hidden = !msg; }
+  function pubState(st) { $('#pub-box').dataset.st = st; }
+
+  function pubFillHead() {
+    var p = previewPack();
+    $('#pub-name').textContent = p.name;
+    $('#pub-author').textContent = '@' + String(p.author).replace(/^@+/, '');
+    $('#pub-ver').textContent = '· v' + (p.version || '1.0.0');
+    $('#pub-mode').textContent = PUB.editId ? ' 当前为「更新已发表」模式。' : '';
+    $('#pub-go').textContent = PUB.editId ? '💾 更新' : '🚀 发表';
+    $('#m-pub-t').textContent = PUB.editId ? '🚀 更新已发表的皮肤' : '🚀 发表到皮肤广场';
+    $('#pub-regen-all').hidden = !PUB.editId;
+  }
+  function pubCounters() {
+    $('#pub-summary-c').textContent = Array.from($('#pub-summary').value).length + '/80';
+    $('#pub-intro-c').textContent = Array.from($('#pub-intro').value).length + '/2000';
+  }
+  function openPublish() {
+    var m = $('#m-publish');
+    if (IS_FILE) {
+      $('#pub-online').textContent = ONLINE_ORIGIN; $('#pub-online').href = ONLINE_ORIGIN;
+      $('#pub-online-btn').href = ONLINE_ORIGIN;
+      pubState('off'); m.classList.add('on'); return;
+    }
+    if (!readyToShare()) return;   // 与导出同一套拦截：署名、贴纸、本地图未换公链
+    if (PUB.last && !PUB.editId) { PUB.last = null; }
+    pubState('form'); pubShowErr('');
+    var sig = packJson();
+    if (!$('#pub-summary').value && !PUB.editId) $('#pub-summary').value = Array.from(S.pack.description || '').slice(0, 80).join('');
+    pubFillHead(); pubCounters();
+    var sigChanged = PUB.sig && PUB.sig !== sig;
+    PUB.sig = sig;
+    m.classList.add('on');
+    if (!PUB.editId && !PUB.items.length) { pubAddAuto('day'); pubAddAuto('night'); }
+    else {
+      PUB.items.forEach(function (it) {
+        if (it.auto && (it.state !== 'ready' || (sigChanged && it.kind === 'new'))) pubGen(it);
+      });
+    }
+    pubRenderList();
+  }
+  function closePublish() {
+    $('#m-publish').classList.remove('on');
+    if (PUB.items.some(function (i) { return i.state === 'loading'; })) { PUB.epoch++; shareSeq++; }
+  }
+  function pubResetAll() {
+    PUB.items.forEach(pubDropItem); PUB.items = []; PUB.editId = ''; PUB.token = ''; PUB.sig = '';
+    $('#pub-summary').value = ''; $('#pub-tags').value = ''; $('#pub-intro').value = '';
+  }
+
+  async function pubAddFiles(files, replaceIdx) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    var errs = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], target;
+      if (replaceIdx >= 0 && PUB.items[replaceIdx]) target = PUB.items[replaceIdx];
+      else {
+        if (PUB.items.length >= PUB_MAX_IMG) { errs.push('最多 ' + PUB_MAX_IMG + ' 张，多余的没加'); break; }
+        target = pubNewItem({ caption: '', state: 'loading', step: '转码中…' });
+        PUB.items.push(target); pubRenderList();
+      }
+      try {
+        if (!/^image\//.test(f.type)) throw new Error('「' + f.name + '」不是图片');
+        var enc = await pubEncode(f);
+        target.auto = '';
+        pubSetItemImage(target, enc);
+        if (!target.caption && replaceIdx < 0) target.caption = '';
+      } catch (e) {
+        errs.push(e.message || String(e));
+        if (replaceIdx < 0) { PUB.items = PUB.items.filter(function (x) { return x !== target; }); }
+        else target.state = 'ready';
+      }
+      pubRenderList();
+      if (replaceIdx >= 0) break;
+    }
+    if (errs.length) toast(errs[0], 'err');
+  }
+
+  function pubMeta() {
+    var summary = $('#pub-summary').value.trim(), intro = $('#pub-intro').value, tags = pubTags($('#pub-tags').value);
+    if (Array.from(summary).length > 80) return { err: '一句话简介最多 80 字' };
+    if (Array.from(intro).length > 2000) return { err: '详细介绍最多 2000 字' };
+    if (tags.length > 6) return { err: '标签最多 6 个' };
+    var long = tags.filter(function (t) { return Array.from(t).length > 12; })[0];
+    if (long) return { err: '标签「' + long + '」超过 12 字' };
+    if (!PUB.items.length) return { err: '至少要有 1 张图片' };
+    if (PUB.items.length > PUB_MAX_IMG) return { err: '最多 ' + PUB_MAX_IMG + ' 张图片' };
+    if (PUB.items.some(function (i) { return i.state !== 'ready'; })) return { err: '还有图片没生成好，请稍等或删掉失败的图' };
+    if (pubTotalBytes() > 20 * 1048576) return { err: '新图合计超过 20 MB，请删掉几张' };
+    return { summary: summary, intro: intro, tags: tags };
+  }
+  async function pubSubmit() {
+    if (PUB.busy) return;
+    pubShowErr('');
+    if (!readyToShare()) { closePublish(); return; }
+    var m = pubMeta();
+    if (m.err) { pubShowErr(m.err); return; }
+    var json = packJson();
+    if (new Blob([json]).size > 256 * 1024) { pubShowErr('皮肤 JSON 超过 256 KB，广场放不下，请精简内嵌素材'); return; }
+    var pack = Core.normalizeSkinPack(S.pack);
+    var fd = new FormData(), meta = { summary: m.summary, intro: m.intro, tags: m.tags, captions: PUB.items.map(function (i) { return (i.caption || '').trim().slice(0, 40); }) };
+    var fileIdx = 0;
+    if (PUB.editId) {
+      meta.images = PUB.items.map(function (it) {
+        var cap = (it.caption || '').trim().slice(0, 40);
+        if (it.kind === 'keep') return { keep: it.key, caption: cap };
+        return { file: 'image' + (fileIdx++), caption: cap };
+      });
+      fileIdx = 0;
+    }
+    fd.append('meta', JSON.stringify(meta));
+    fd.append('skin', new File([json], fileName(), { type: 'application/json' }));
+    PUB.items.forEach(function (it) {
+      if (it.kind !== 'new') return;
+      var ext = it.blob.type === 'image/jpeg' ? 'jpg' : it.blob.type === 'image/png' ? 'png' : 'webp';
+      fd.append('image' + (fileIdx), new File([it.blob], 'image' + fileIdx + '.' + ext, { type: it.blob.type }));
+      fileIdx++;
+    });
+    PUB.busy = true; $('#pub-go').disabled = true; $('#pub-go').textContent = PUB.editId ? '更新中…' : '发表中…';
+    try {
+      var url = API_BASE + '/api/skins' + (PUB.editId ? '/' + encodeURIComponent(PUB.editId) : '');
+      var res = await fetch(url, { method: PUB.editId ? 'PUT' : 'POST', body: fd, headers: PUB.editId ? { Authorization: 'Bearer ' + PUB.token } : {} });
+      var data = null; try { data = await res.json(); } catch (_) {}
+      if (!res.ok) throw new Error((data && data.error) || ('服务器返回 ' + res.status));
+      var id, token, createdAt;
+      if (PUB.editId) { id = PUB.editId; token = PUB.token; createdAt = (data && data.createdAt) || Date.now(); }
+      else { id = data.id; token = data.editToken; createdAt = (data && data.createdAt) || Date.now(); }
+      myPut({ id: id, name: pack.name, editToken: token, createdAt: createdAt });
+      PUB.last = { id: id, token: token };
+      $('#pub-done-msg').textContent = (PUB.editId ? '已更新「' : '已发表「') + pack.name + '」';
+      $('#pub-tok').textContent = token;
+      $('#pub-see').href = pubHref('/gallery.html?id=' + encodeURIComponent(id));
+      var wasEdit = !!PUB.editId;
+      pubResetAll(); pubRenderList();
+      pubState('done');
+      if (wasEdit) history.replaceState(null, '', location.pathname);
+    } catch (e) {
+      pubShowErr('发表失败：' + (e && e.message || e));
+    } finally {
+      PUB.busy = false; $('#pub-go').textContent = PUB.editId ? '💾 更新' : '🚀 发表'; pubUpdateSum();
+    }
+  }
+
+  async function pubFetchJson(path, headers) {
+    var r = await fetch(API_BASE + path, { headers: headers || {} });
+    var d = null; try { d = await r.json(); } catch (_) {}
+    if (!r.ok) throw new Error((d && d.error) || ('服务器返回 ' + r.status));
+    return d;
+  }
+  async function pubLoadSkinJson(id) {
+    var r = await fetch(API_BASE + '/api/skins/' + encodeURIComponent(id) + '/skin.json');
+    if (!r.ok) { var d = null; try { d = await r.json(); } catch (_) {} throw new Error((d && d.error) || ('服务器返回 ' + r.status)); }
+    var text = (await r.text()).replace(/^﻿/, '');
+    if (!loadPackQuiet(text)) throw new Error('皮肤文件载入失败');
+  }
+  function loadPackQuiet(text) { return importText(text, '广场'); }
+  async function bootFromUrl() {
+    var q = new URLSearchParams(location.search), skinId = q.get('skin'), editId = q.get('edit');
+    try {
+      if (editId) {
+        var mine = myList().filter(function (x) { return x && x.id === editId; })[0];
+        if (!mine || !mine.editToken) { toast('这台设备上没有这个皮肤的编辑令牌，不能更新', 'err'); return; }
+        var detail = await pubFetchJson('/api/skins/' + encodeURIComponent(editId), { Authorization: 'Bearer ' + mine.editToken });
+        await pubLoadSkinJson(editId);
+        pubResetAll();
+        PUB.editId = editId; PUB.token = mine.editToken;
+        $('#pub-summary').value = detail.summary || ''; $('#pub-tags').value = (detail.tags || []).join('，'); $('#pub-intro').value = detail.intro || '';
+        PUB.items = (detail.images || []).map(function (im) {
+          return pubNewItem({ kind: 'keep', key: im.key, url: im.url, w: im.w, h: im.h, caption: im.caption || '' });
+        });
+        openPublish();
+      } else if (skinId) {
+        await pubLoadSkinJson(skinId);
+        var nm = S.pack.name;
+        toast('已载入广场皮肤「' + nm + '」，可以二改了', 'ok');
+      }
+    } catch (e) { toast('载入广场皮肤失败：' + (e && e.message || e), 'err'); }
+  }
+  function bindPublish() {
+    var gl = $('#b-gallery'); gl.href = IS_FILE ? ONLINE_ORIGIN + '/gallery.html' : '/gallery.html';
+    $('#b-publish').addEventListener('click', openPublish);
+    $('#m-publish').addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closePublish(); });
+    $('#pub-summary').addEventListener('input', pubCounters);
+    $('#pub-intro').addEventListener('input', pubCounters);
+    $('#pub-go').addEventListener('click', pubSubmit);
+    $('#pub-add').addEventListener('click', function () { $('#pub-file').click(); });
+    $('#pub-file').addEventListener('change', function (e) { var fs = e.target.files; pubAddFiles(fs, -1); e.target.value = ''; });
+    $('#pub-file-one').addEventListener('change', function (e) { var fs = e.target.files, i = PUB.replaceIdx; PUB.replaceIdx = -1; pubAddFiles(fs, i); e.target.value = ''; });
+    $('#pub-regen-all').addEventListener('click', function () {
+      if (PUB.items.length + 2 > PUB_MAX_IMG) { toast('图片位不够，先删掉几张再生成', 'err'); return; }
+      pubAddAuto('day'); pubAddAuto('night');
+    });
+    $('#pub-copytok').addEventListener('click', function () { if (PUB.last) copyText(PUB.last.token, '已复制编辑令牌'); else copyText($('#pub-tok').textContent, '已复制编辑令牌'); });
+    $('#pub-imgs').addEventListener('input', function (e) {
+      var c = e.target.closest('[data-cap]'); if (!c) return;
+      var it = PUB.items.filter(function (x) { return String(x.id) === c.dataset.cap; })[0]; if (it) it.caption = c.value;
+    });
+    $('#pub-imgs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pa]'); if (!b) return;
+      var cid = b.closest('[data-cid]').dataset.cid;
+      var i = PUB.items.findIndex(function (x) { return String(x.id) === cid; }); if (i < 0) return;
+      var act = b.dataset.pa, it = PUB.items[i];
+      if (act === 'up' && i > 0) { PUB.items.splice(i - 1, 0, PUB.items.splice(i, 1)[0]); }
+      else if (act === 'down' && i < PUB.items.length - 1) { PUB.items.splice(i + 1, 0, PUB.items.splice(i, 1)[0]); }
+      else if (act === 'del') { pubDropItem(it); PUB.items.splice(i, 1); }
+      else if (act === 'regen') { pubGen(it); return; }
+      else if (act === 'rep') { PUB.replaceIdx = i; $('#pub-file-one').click(); return; }
+      pubRenderList();
+    });
   }
 
   /* ---------------- 使用说明与 AI 提示词 ---------------- */
@@ -3922,6 +4360,7 @@ window.BP_STARTERS = [
     $('#b-copyout').addEventListener('click', function () { copyText($('#out').textContent, '已复制编译结果'); });
     $('#b-export').addEventListener('click', doExport);
     $('#b-share').addEventListener('click', openShareModal);
+    bindPublish();
     $('#b-stage-share').addEventListener('click', openShareModal);
     $('#m-share').addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target.closest('[data-close]')) closeShareModal(); });
     $('#share-opts').addEventListener('click', function (e) {
@@ -3983,7 +4422,7 @@ window.BP_STARTERS = [
       if (importText(v, '粘贴')) { $('#m-paste').classList.remove('on'); $('#paste-ta').value = ''; }
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); }
+      if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); if ($('#m-publish').classList.contains('on')) closePublish(); }
       var tag = (e.target.tagName || '').toLowerCase();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); undo(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doExport(); }
@@ -4029,6 +4468,7 @@ window.BP_STARTERS = [
     try { seenGuide = localStorage.getItem(GUIDE_SEEN_KEY) === '1'; } catch (_) {}
     if (!seenGuide) openGuideModal('start', true);
     if (restored) toast('已恢复上次没导出的草稿');
+    bootFromUrl();
   }
   boot();
 })();

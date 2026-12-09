@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>皮肤广场 · 蓝图皮肤工坊</title>
+<style>
+:root{
+  --bg:#f2f0eb;--card:#ffffff;--soft:#f8f7f4;--ink:#22252a;--ink2:#5a5f68;--ink3:#8b9098;
+  --line:#e2ded6;--line2:#d3cec4;--acc:#35557f;--acc2:#264369;--acc-soft:#35557f14;
+  --warn:#9a6412;--warn-bg:#fff5dc;--red:#c23b33;--red-bg:#fdeceb;--ph:#e9e6df;
+  --top:#1f2a3a;--r:12px;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+  --mono:"SF Mono","Cascadia Mono",Consolas,"Liberation Mono","Microsoft YaHei UI",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14181e;--card:#1c222b;--soft:#181d25;--ink:#e4e7ec;--ink2:#a6adb8;--ink3:#7b838f;
+    --line:#2b333f;--line2:#3a4452;--acc:#7da3d6;--acc2:#a3c0e6;--acc-soft:#7da3d61f;
+    --warn:#e0b25a;--warn-bg:#2d2616;--red:#ee7b73;--red-bg:#33201f;--ph:#232a34;--top:#0f1724;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc);text-decoration:none}
+[hidden]{display:none!important}
+
+.top{background:var(--top);color:#eef2f7;border-bottom:1px solid #0f1724}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.top h1{margin:0;font:700 17px/1.2 var(--serif);letter-spacing:.08em;white-space:nowrap}
+.top .sp{flex:1}
+.top a{color:#dbe4f0;font-size:12.5px;padding:5px 10px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff14;white-space:nowrap}
+.top a:hover{background:#ffffff2a;border-color:#ffffff66}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+.how{font-size:12px;color:var(--ink3);margin:0 0 12px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--acc);background:var(--acc-soft)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--acc2)}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0f1724}}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{border-color:var(--red);background:var(--red-bg)}
+.btn.ghost{background:transparent}
+
+/* 列表工具条 */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:0 14px;height:32px;font-size:13px;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#0f1724}}
+.search{flex:1;min-width:140px;height:34px;border:1px solid var(--line2);border-radius:9px;background:var(--card);padding:0 11px;outline:none}
+.search:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line2);background:var(--card);border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--ink2)}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);font-weight:600}
+
+/* 卡片 */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;color:inherit;transition:border-color .15s,box-shadow .15s;min-width:0}
+.card:hover{border-color:var(--acc);box-shadow:0 6px 18px -12px var(--acc)}
+.cover{aspect-ratio:3/4;background:var(--ph);overflow:hidden}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.cb{padding:9px 11px 11px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cb b{font:600 14px/1.35 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb .au{font-size:12px;color:var(--ink3)}
+.cb .sm{font-size:12.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;word-break:break-all}
+.cb .meta{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--ink3);min-width:0}
+.cb .meta .tg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb .meta .dl{flex:none;font-family:var(--mono)}
+.empty,.msg{text-align:center;color:var(--ink3);padding:48px 12px;font-size:13px}
+.more{display:flex;justify-content:center;margin-top:18px}
+
+/* 详情 */
+.detail{max-width:720px;margin:0 auto}
+.backrow{margin-bottom:10px}
+.dh h2{margin:0 0 4px;font:700 22px/1.3 var(--serif);word-break:break-all}
+.dh .au{color:var(--ink2);font-size:13.5px}
+.dh .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tag{font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);background:var(--card)}
+.dh .times{margin-top:8px;font-size:12px;color:var(--ink3)}
+.dh .times span+span::before{content:" · "}
+.sum{margin:14px 0 0;color:var(--ink2);white-space:pre-wrap;word-break:break-word}
+.intro{margin:12px 0 0;white-space:pre-wrap;word-break:break-word;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.acts .btn{height:38px}
+.acts .gap{flex:1}
+.note{font-size:12px;color:var(--ink3);margin:6px 0 0}
+.note.warn{color:var(--warn);background:var(--warn-bg);padding:6px 10px;border-radius:8px}
+.shots{margin-top:18px;display:flex;flex-direction:column;gap:16px}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--ph);min-height:80px}
+.shot figcaption{font-size:12.5px;color:var(--ink2);margin-top:5px;text-align:center}
+
+/* 我的发表 */
+.mine{display:grid;gap:8px;max-width:720px;margin:0 auto}
+.mine h2{margin:0 0 4px;font:700 18px var(--serif)}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{color:var(--ink3);font-size:12px}
+.row .btn{height:30px;font-size:12.5px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:88vw}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <h1>皮肤广场</h1><span class="sp"></span>
+  <a href="/" id="lnkMine">我的发表</a>
+  <a href="/">← 回工坊</a>
+</div></header>
+<main class="wrap">
+  <section id="vList">
+    <p class="how">下载后到 酒馆 → 蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理 导入。</p>
+    <div class="bar">
+      <div class="seg" id="sortSeg"><button data-s="new" class="on">最新</button><button data-s="hot">最热</button></div>
+      <input class="search" id="q" type="search" placeholder="搜索皮肤名、作者、标签" enterkeyhint="search">
+    </div>
+    <div class="chips" id="chips" hidden></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="listMsg" hidden></div>
+    <div class="more"><button class="btn" id="moreBtn" hidden>加载更多</button></div>
+  </section>
+
+  <section id="vDetail" class="detail" hidden></section>
+  <section id="vMine" hidden></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var LS_KEY = 'bss-my-skins';
+
+function h(tag, props){
+  var el = document.createElement(tag);
+  if (props) for (var k in props){
+    var v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.slice(0,2) === 'on') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (var i = 2; i < arguments.length; i++){
+    var c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)){ c.forEach(function(x){ el.appendChild(x); }); continue; }
+    el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return el;
+}
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+function mySkins(){
+  try { var a = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function setMySkins(a){ try { localStorage.setItem(LS_KEY, JSON.stringify(a)); } catch(e){} }
+function fmtDate(ms){
+  if (!ms) return '';
+  var d = new Date(ms), p = function(n){ return n < 10 ? '0' + n : n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function api(path, opt){
+  return fetch(path, opt).then(function(r){
+    return r.text().then(function(t){
+      var j = null; try { j = JSON.parse(t); } catch(e){}
+      if (!r.ok) throw new Error((j && j.error) || ('请求失败（' + r.status + '）'));
+      return j;
+    });
+  });
+}
+
+/* ---------- 列表 ---------- */
+var st = { sort: 'new', q: '', tag: '', next: null, loading: false, seq: 0, tags: {} };
+
+function card(s){
+  var cover = h('div', { class: 'cover' });
+  if (s.cover) cover.appendChild(h('img', { src: s.cover, alt: '', loading: 'lazy', decoding: 'async' }));
+  var tg = (s.tags || []).map(function(t){ return '#' + t; }).join(' ');
+  return h('a', { class: 'card', href: '/gallery.html?id=' + s.id, onclick: function(e){
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); go('?id=' + s.id);
+    } },
+    cover,
+    h('div', { class: 'cb' },
+      h('b', { text: s.name, title: s.name }),
+      h('span', { class: 'au', text: '@' + s.author }),
+      h('span', { class: 'sm', text: s.summary || '' }),
+      h('div', { class: 'meta' }, h('span', { class: 'tg', text: tg }), h('span', { class: 'dl', text: '⬇ ' + (s.downloads || 0) }))
+    ));
+}
+function renderChips(){
+  var box = $('chips'); box.textContent = '';
+  var names = Object.keys(st.tags);
+  if (st.tag && names.indexOf(st.tag) < 0) names.unshift(st.tag);
+  names = names.slice(0, 14);
+  box.hidden = !names.length;
+  names.forEach(function(t){
+    box.appendChild(h('button', { class: 'chip' + (t === st.tag ? ' on' : ''), type: 'button', text: (t === st.tag ? '× ' : '#') + t, onclick: function(){
+      st.tag = (st.tag === t) ? '' : t; loadList(true);
+    } }));
+  });
+}
+function loadList(reset){
+  if (st.loading && !reset) return;
+  var seq = ++st.seq; st.loading = true;
+  if (reset){ st.next = null; $('grid').textContent = ''; $('listMsg').hidden = false; $('listMsg').textContent = '加载中…'; $('moreBtn').hidden = true; }
+  var u = '/api/skins?sort=' + st.sort + '&limit=24';
+  if (st.q) u += '&q=' + encodeURIComponent(st.q);
+  if (st.tag) u += '&tag=' + encodeURIComponent(st.tag);
+  if (!reset && st.next) u += '&cursor=' + encodeURIComponent(st.next);
+  api(u).then(function(d){
+    if (seq !== st.seq) return;
+    st.loading = false;
+    var g = $('grid');
+    d.items.forEach(function(s){
+      g.appendChild(card(s));
+      (s.tags || []).forEach(function(t){ st.tags[t] = (st.tags[t] || 0) + 1; });
+    });
+    st.next = d.next;
+    $('moreBtn').hidden = !d.next;
+    $('moreBtn').disabled = false;
+    var none = !g.children.length;
+    $('listMsg').hidden = !none;
+    if (none) $('listMsg').textContent = (st.q || st.tag) ? '没有找到符合条件的皮肤。' : '广场还是空的，去工坊发表第一个皮肤吧。';
+    renderChips();
+  }).catch(function(e){
+    if (seq !== st.seq) return;
+    st.loading = false;
+    $('listMsg').hidden = false; $('listMsg').textContent = '加载失败：' + e.message;
+    $('moreBtn').disabled = false;
+  });
+}
+
+/* ---------- 详情 ---------- */
+function showDetail(id){
+  var box = $('vDetail'); box.textContent = '';
+  box.appendChild(h('div', { class: 'msg', text: '加载中…' }));
+  var mine = mySkins().filter(function(m){ return m && m.id === id; })[0];
+  var opt = mine && mine.editToken ? { headers: { Authorization: 'Bearer ' + mine.editToken } } : undefined;
+  api('/api/skins/' + encodeURIComponent(id), opt).then(function(s){
+    if (location.search.indexOf('id=' + id) < 0) return;
+    document.title = s.name + ' · 皮肤广场';
+    box.textContent = '';
+    box.appendChild(h('div', { class: 'backrow' }, h('button', { class: 'btn ghost', type: 'button', onclick: back, text: '← 返回列表' })));
+    var head = h('div', { class: 'dh' },
+      h('h2', { text: s.name }),
+      h('div', { class: 'au', text: '@' + s.author + (s.skinVersion ? '　v' + s.skinVersion : '') }));
+    if (s.tags && s.tags.length) head.appendChild(h('div', { class: 'tags' }, s.tags.map(function(t){ return h('span', { class: 'tag', text: '#' + t }); })));
+    var times = h('div', { class: 'times' }, h('span', { text: '发表 ' + fmtDate(s.createdAt) }));
+    if (s.updatedAt - s.createdAt > 60000) times.appendChild(h('span', { text: '更新 ' + fmtDate(s.updatedAt) }));
+    times.appendChild(h('span', { text: '下载 ' + (s.downloads || 0) }));
+    head.appendChild(times);
+    box.appendChild(head);
+    if (s.status === 'hidden') box.appendChild(h('p', { class: 'note warn', text: '这个皮肤已被隐藏，只有你自己看得到。' }));
+    if (s.summary) box.appendChild(h('p', { class: 'sum', text: s.summary }));
+    if (s.intro) box.appendChild(h('div', { class: 'intro', text: s.intro }));
+
+    var acts = h('div', { class: 'acts' },
+      h('a', { class: 'btn pri', href: '/api/skins/' + s.id + '/download', text: '⬇ 下载皮肤包' }),
+      h('a', { class: 'btn', href: '/?skin=' + s.id, text: '✏️ 在工坊里打开二改' }));
+    if (mine){
+      acts.appendChild(h('a', { class: 'btn', href: '/?edit=' + s.id, text: '编辑' }));
+      acts.appendChild(h('button', { class: 'btn danger', type: 'button', text: '删除', onclick: function(){ doDelete(s, mine); } }));
+    }
+    acts.appendChild(h('span', { class: 'gap' }));
+    acts.appendChild(h('button', { class: 'btn ghost', type: 'button', text: '举报', onclick: function(){ doReport(s); } }));
+    box.appendChild(acts);
+    box.appendChild(h('p', { class: 'note', text: '下载后到 酒馆 → 蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理 导入。' }));
+
+    var shots = h('div', { class: 'shots' });
+    (s.images || []).forEach(function(im){
+      var img = h('img', { src: im.url, alt: im.caption || s.name, loading: 'lazy', decoding: 'async' });
+      if (im.w && im.h){ img.setAttribute('width', im.w); img.setAttribute('height', im.h); }
+      shots.appendChild(h('figure', { class: 'shot' }, img, im.caption ? h('figcaption', { text: im.caption }) : null));
+    });
+    box.appendChild(shots);
+  }).catch(function(e){
+    box.textContent = '';
+    box.appendChild(h('div', { class: 'backrow' }, h('button', { class: 'btn ghost', type: 'button', onclick: back, text: '← 返回列表' })));
+    box.appendChild(h('div', { class: 'msg', text: e.message }));
+  });
+}
+function doReport(s){
+  var reason = prompt('请简述举报「' + s.name + '」的理由（200 字以内）：');
+  if (reason == null) return;
+  reason = reason.trim();
+  if (!reason) return toast('理由不能为空');
+  api('/api/skins/' + s.id + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: reason }) })
+    .then(function(){ toast('已收到举报，谢谢'); })
+    .catch(function(e){ toast(e.message); });
+}
+function doDelete(s, mine){
+  if (!confirm('确定删除「' + s.name + '」吗？删除后无法恢复。')) return;
+  api('/api/skins/' + s.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + mine.editToken } }).then(function(){
+    setMySkins(mySkins().filter(function(m){ return m.id !== s.id; }));
+    toast('已删除');
+    st.seq++; loadList(true);
+    go('?', true);
+  }).catch(function(e){ toast(e.message); });
+}
+
+/* ---------- 我的发表 ---------- */
+function showMine(){
+  var box = $('vMine'); box.textContent = '';
+  var list = mySkins();
+  var wrap = h('div', { class: 'mine' },
+    h('div', { class: 'backrow' }, h('button', { class: 'btn ghost', type: 'button', onclick: back, text: '← 返回列表' })),
+    h('h2', { text: '我的发表' }));
+  if (!list.length) wrap.appendChild(h('div', { class: 'empty', text: '这台设备上还没有发表过皮肤。（发表记录和编辑令牌只存在本浏览器里，清除浏览器数据会丢。）' }));
+  list.slice().reverse().forEach(function(m){
+    wrap.appendChild(h('div', { class: 'row' },
+      h('div', { class: 'nm' }, h('b', { text: m.name || m.id }), h('small', { text: fmtDate(m.createdAt) })),
+      h('a', { class: 'btn', href: '/gallery.html?id=' + m.id, text: '查看' }),
+      h('a', { class: 'btn', href: '/?edit=' + m.id, text: '编辑' })));
+  });
+  box.appendChild(wrap);
+}
+
+/* ---------- 路由 ---------- */
+var listScroll = 0, cameFromList = false;
+function go(search, replace){
+  if (!replace && !$('vList').hidden) listScroll = window.scrollY;
+  cameFromList = true;
+  history[replace ? 'replaceState' : 'pushState'](null, '', '/gallery.html' + (search === '?' ? '' : search));
+  render();
+}
+function back(){
+  if (cameFromList && history.length > 1) history.back();
+  else { history.replaceState(null, '', '/gallery.html'); render(); }
+}
+var listLoaded = false;
+function render(){
+  var p = new URLSearchParams(location.search);
+  var id = p.get('id'), mine = p.get('my');
+  $('vList').hidden = !!(id || mine);
+  $('vDetail').hidden = !id;
+  $('vMine').hidden = !mine || !!id;
+  if (id){ window.scrollTo(0, 0); showDetail(id); return; }
+  document.title = '皮肤广场 · 蓝图皮肤工坊';
+  if (mine){ window.scrollTo(0, 0); showMine(); return; }
+  if (!listLoaded){ listLoaded = true; loadList(true); }
+  else window.scrollTo(0, listScroll);
+}
+$('lnkMine').addEventListener('click', function(e){ e.preventDefault(); go('?my=1'); });
+window.addEventListener('popstate', render);
+
+$('sortSeg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  st.sort = b.getAttribute('data-s');
+  Array.prototype.forEach.call($('sortSeg').children, function(x){ x.classList.toggle('on', x === b); });
+  loadList(true);
+});
+var qTimer;
+$('q').addEventListener('input', function(){
+  clearTimeout(qTimer);
+  qTimer = setTimeout(function(){ st.q = $('q').value.trim(); loadList(true); }, 350);
+});
+$('moreBtn').addEventListener('click', function(){ this.disabled = true; loadList(false); });
+
+render();
+})();
+</script>
+</body>
+</html>

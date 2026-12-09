@@ -1,0 +1,546 @@
+// 蓝图皮肤工坊 · 皮肤广场后端（Cloudflare Workers + D1 + R2）。接口约定见 docs/API.md。
+
+const LIM = {
+  skinBytes: 256 * 1024,
+  imgBytes: 5 * 1024 * 1024,
+  imgTotal: 20 * 1024 * 1024,
+  bodyMax: 28 * 1024 * 1024,
+  summary: 80, intro: 2000, tags: 6, tagLen: 12, caption: 40,
+  nameLen: 60, authorLen: 40, reason: 200,
+  maxImgs: 8,
+  postPerDay: 6, putPerDay: 30, reportPerDay: 12,
+};
+const DAY = 86400000;
+const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization,Content-Type',
+  'Access-Control-Expose-Headers': 'Content-Disposition',
+  'Access-Control-Max-Age': '86400',
+};
+
+class HttpError extends Error {
+  constructor(status, msg) { super(msg); this.status = status; }
+}
+const bad = (msg) => new HttpError(400, msg);
+
+function json(obj, status = 200, extra = {}) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS, ...extra },
+  });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+    if (!(p.startsWith('/api/') || p === '/api' || p.startsWith('/f/'))) {
+      return env.ASSETS.fetch(request);
+    }
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    try {
+      if (p.startsWith('/f/')) return await serveFile(request, env, decodeURIComponent(p.slice(3)));
+      return await route(request, env, url, p);
+    } catch (e) {
+      if (e instanceof HttpError) return json({ error: e.message }, e.status);
+      console.error('worker error', e && e.stack || e);
+      return json({ error: '服务器出错了，请稍后再试' }, 500);
+    }
+  },
+};
+
+async function route(request, env, url, p) {
+  const m = request.method;
+  if (p === '/api/health') return json({ ok: true });
+  if (p === '/api/skins') {
+    if (m === 'GET') return listSkins(env, url);
+    if (m === 'POST') return createSkin(request, env);
+    throw new HttpError(405, '不支持的请求方法');
+  }
+  if (p === '/api/admin/skins' && m === 'GET') return adminList(request, env, url);
+  let r;
+  if ((r = p.match(/^\/api\/admin\/skins\/([a-z2-7]{10})\/status$/)) && m === 'POST') return adminStatus(request, env, r[1]);
+  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|report))?$/))) {
+    const id = r[1], sub = r[2];
+    if (!sub) {
+      if (m === 'GET') return getSkin(request, env, id);
+      if (m === 'PUT') return updateSkin(request, env, id);
+      if (m === 'DELETE') return deleteSkin(request, env, id);
+    } else if (sub === 'report') {
+      if (m === 'POST') return reportSkin(request, env, id);
+    } else if (m === 'GET') {
+      return downloadSkin(request, env, id, sub === 'download');
+    }
+    throw new HttpError(405, '不支持的请求方法');
+  }
+  throw new HttpError(404, '接口不存在');
+}
+
+/* ---------------- 工具 ---------------- */
+const enc = new TextEncoder();
+function hex(buf) { return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
+function b64url(bytes) {
+  let s = ''; for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function randId(n) {
+  const a = crypto.getRandomValues(new Uint8Array(n));
+  return [...a].map((b) => B32[b & 31]).join('');
+}
+function randHex8() { return hex(crypto.getRandomValues(new Uint8Array(4))); }
+const len = (s) => [...s].length;
+function clip(s, n) { return [...s].slice(0, n).join(''); }
+function str(v) { return typeof v === 'string' ? v : ''; }
+
+async function ipHash(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'local';
+  return sha256((env.IP_SALT || 'bss-dev-salt') + '|' + ip);
+}
+
+async function rateCheck(env, ip, kind, max) {
+  const since = Date.now() - DAY;
+  await env.DB.prepare('DELETE FROM rate WHERE ts < ?').bind(since).run();
+  const row = await env.DB.prepare('SELECT COUNT(*) AS c FROM rate WHERE ip_hash=? AND kind=? AND ts>=?').bind(ip, kind, since).first();
+  if ((row && row.c || 0) >= max) throw new HttpError(429, '操作太频繁了，请 24 小时后再试');
+}
+async function rateAdd(env, ip, kind) {
+  await env.DB.prepare('INSERT INTO rate (ip_hash, kind, ts) VALUES (?,?,?)').bind(ip, kind, Date.now()).run();
+}
+
+function bearer(request) {
+  const h = request.headers.get('Authorization') || '';
+  const m = h.match(/^Bearer\s+(.+)$/i);
+  return m ? m[1].trim() : '';
+}
+async function isAdmin(request, env) {
+  const t = bearer(request);
+  if (!t || !env.ADMIN_TOKEN) return false;
+  return (await sha256(t)) === (await sha256(env.ADMIN_TOKEN));
+}
+// 返回 'admin' | 'owner' | null
+async function authOf(request, env, row) {
+  const t = bearer(request);
+  if (!t) return null;
+  if (await isAdmin(request, env)) return 'admin';
+  if (row && (await sha256(t)) === row.edit_hash) return 'owner';
+  return null;
+}
+
+/* ---------------- 序列化 ---------------- */
+function parseJson(s, d) { try { return JSON.parse(s); } catch { return d; } }
+function toSkin(row, card) {
+  const imgs = parseJson(row.images, []).map((i) => ({ key: i.key, url: '/f/' + i.key, w: i.w || 0, h: i.h || 0, caption: i.caption || '' }));
+  const o = {
+    id: row.id, name: row.name, author: row.author, summary: row.summary, intro: row.intro,
+    tags: parseJson(row.tags, []),
+    cover: imgs[0] ? imgs[0].url : null,
+    images: imgs,
+    skinUrl: '/f/' + row.skin_key, skinBytes: row.skin_bytes, skinVersion: row.skin_version,
+    downloads: row.downloads, status: row.status, createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+  if (card) { delete o.intro; delete o.images; o.imageCount = imgs.length; }
+  if (row.report_count !== undefined) o.reportCount = row.report_count;
+  return o;
+}
+
+/* ---------------- 图片头解析 ---------------- */
+function sniffImage(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const n = u8.length;
+  const ascii = (o, l) => String.fromCharCode(...u8.subarray(o, o + l));
+  try {
+    if (n >= 24 && u8[0] === 0x89 && ascii(1, 3) === 'PNG') {
+      return { type: 'image/png', ext: 'png', w: dv.getUint32(16), h: dv.getUint32(20) };
+    }
+    if (n >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
+      let w = 0, h = 0;
+      const fmt = ascii(12, 4);
+      try {
+        if (fmt === 'VP8X') {
+          w = 1 + (u8[24] | (u8[25] << 8) | (u8[26] << 16));
+          h = 1 + (u8[27] | (u8[28] << 8) | (u8[29] << 16));
+        } else if (fmt === 'VP8L') {
+          const b = dv.getUint32(21, true);
+          w = (b & 0x3fff) + 1; h = ((b >> 14) & 0x3fff) + 1;
+        } else if (fmt === 'VP8 ') {
+          w = dv.getUint16(26, true) & 0x3fff; h = dv.getUint16(28, true) & 0x3fff;
+        }
+      } catch { w = h = 0; }
+      return { type: 'image/webp', ext: 'webp', w, h };
+    }
+    if (n >= 4 && u8[0] === 0xff && u8[1] === 0xd8 && u8[2] === 0xff) {
+      let w = 0, h = 0, o = 2;
+      while (o + 9 < n) {
+        if (u8[o] !== 0xff) { o++; continue; }
+        const mk = u8[o + 1];
+        if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7) || mk === 0xff) { o += mk === 0xff ? 1 : 2; continue; }
+        const l = dv.getUint16(o + 2);
+        if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) {
+          h = dv.getUint16(o + 5); w = dv.getUint16(o + 7); break;
+        }
+        o += 2 + l;
+      }
+      return { type: 'image/jpeg', ext: 'jpg', w, h };
+    }
+  } catch { /* 解析失败 */ }
+  return null;
+}
+
+/* ---------------- 请求体解析 / 校验 ---------------- */
+async function readForm(request) {
+  const cl = Number(request.headers.get('Content-Length') || 0);
+  if (cl > LIM.bodyMax) throw new HttpError(413, '上传内容太大了（合计需 ≤ 20 MB 图片 + 256 KB 皮肤包）');
+  const ct = request.headers.get('Content-Type') || '';
+  if (!/multipart\/form-data/i.test(ct)) throw bad('请求格式不对，需要 multipart/form-data');
+  let fd;
+  try { fd = await request.formData(); } catch { throw bad('请求体解析失败'); }
+  let meta = {};
+  const raw = fd.get('meta');
+  if (raw != null) {
+    try { meta = JSON.parse(typeof raw === 'string' ? raw : await raw.text()); } catch { throw bad('meta 不是合法 JSON'); }
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) throw bad('meta 格式不对');
+  }
+  return { fd, meta };
+}
+
+async function readSkinPack(fd) {
+  const f = fd.get('skin');
+  if (f == null) return null;
+  let text, bytes;
+  if (typeof f === 'string') { text = f; bytes = enc.encode(f).length; } else { bytes = f.size; if (bytes > LIM.skinBytes) throw new HttpError(413, '皮肤包太大了（需 ≤ 256 KB）'); text = await f.text(); }
+  if (bytes > LIM.skinBytes) throw new HttpError(413, '皮肤包太大了（需 ≤ 256 KB）');
+  let pack;
+  try { pack = JSON.parse(text); } catch { throw bad('皮肤包不是合法的 JSON'); }
+  if (!pack || typeof pack !== 'object' || pack.kind !== 'blueprint-skin') throw bad('这不是蓝图皮肤包（kind 须为 blueprint-skin）');
+  const name = str(pack.name).trim();
+  const author = str(pack.author).trim().replace(/^[@＠\s]+/, '').trim();
+  if (!name) throw bad('皮肤包里没有名字（name）');
+  if (!author) throw bad('皮肤包里没有作者（author）');
+  if (len(name) > LIM.nameLen) throw bad('皮肤名太长了（≤ ' + LIM.nameLen + ' 字）');
+  if (len(author) > LIM.authorLen) throw bad('作者名太长了（≤ ' + LIM.authorLen + ' 字）');
+  return {
+    text, bytes, name, author,
+    version: clip(str(pack.version == null ? '' : String(pack.version)).trim(), 32),
+    description: str(pack.description).trim(),
+  };
+}
+
+function checkText(meta, key, max, label) {
+  if (meta[key] === undefined) return undefined;
+  if (typeof meta[key] !== 'string') throw bad(label + '格式不对');
+  const v = meta[key].replace(/\r\n?/g, '\n').trim();
+  if (len(v) > max) throw bad(label + '太长了（≤ ' + max + ' 字）');
+  return v;
+}
+function checkTags(meta) {
+  if (meta.tags === undefined) return undefined;
+  if (!Array.isArray(meta.tags)) throw bad('标签格式不对');
+  const out = [];
+  for (const t of meta.tags) {
+    const s = str(t).trim().replace(/^#/, '').trim();
+    if (!s) continue;
+    if (len(s) > LIM.tagLen) throw bad('标签「' + clip(s, 6) + '…」太长了（每个 ≤ ' + LIM.tagLen + ' 字）');
+    if (!out.includes(s)) out.push(s);
+  }
+  if (out.length > LIM.tags) throw bad('标签最多 ' + LIM.tags + ' 个');
+  return out;
+}
+function checkCaption(c) {
+  const s = str(c).trim();
+  if (len(s) > LIM.caption) throw bad('图片说明太长了（≤ ' + LIM.caption + ' 字）');
+  return s;
+}
+
+async function readImageFile(fd, field, idx) {
+  const f = fd.get(field);
+  if (!f || typeof f === 'string') throw bad('找不到图片 ' + field);
+  if (f.size > LIM.imgBytes) throw new HttpError(413, '第 ' + (idx + 1) + ' 张图片太大了（单张 ≤ 5 MB）');
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const info = sniffImage(buf);
+  if (!info) throw bad('第 ' + (idx + 1) + ' 张图片格式不支持（只收 png / webp / jpeg）');
+  return { buf, ...info };
+}
+
+/* ---------------- 列表 / 详情 ---------------- */
+function escLike(s) { return s.replace(/[\\%_]/g, (c) => '\\' + c); }
+
+async function listSkins(env, url) {
+  const sort = url.searchParams.get('sort') === 'hot' ? 'hot' : 'new';
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 50);
+  const tag = (url.searchParams.get('tag') || '').trim().slice(0, 24);
+  let limit = parseInt(url.searchParams.get('limit') || '24', 10);
+  if (!(limit > 0)) limit = 24;
+  limit = Math.min(limit, 50);
+  const cursor = url.searchParams.get('cursor') || '';
+
+  const where = ["status='public'"]; const args = [];
+  if (q) {
+    const l = '%' + escLike(q) + '%';
+    where.push("(name LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')");
+    args.push(l, l, l, l);
+  }
+  if (tag) { where.push("tags LIKE ? ESCAPE '\\'"); args.push('%' + escLike(JSON.stringify(tag)) + '%'); }
+  if (cursor) {
+    let c;
+    try { c = JSON.parse(atob(cursor.replace(/-/g, '+').replace(/_/g, '/'))); } catch { throw bad('cursor 无效'); }
+    if (sort === 'hot') {
+      if (!Array.isArray(c) || c.length !== 3) throw bad('cursor 无效');
+      where.push('(downloads, created_at, id) < (?,?,?)'); args.push(Number(c[0]), Number(c[1]), String(c[2]));
+    } else {
+      if (!Array.isArray(c) || c.length !== 2) throw bad('cursor 无效');
+      where.push('(created_at, id) < (?,?)'); args.push(Number(c[0]), String(c[1]));
+    }
+  }
+  const order = sort === 'hot' ? 'downloads DESC, created_at DESC, id DESC' : 'created_at DESC, id DESC';
+  const { results } = await env.DB.prepare(`SELECT * FROM skins WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ?`).bind(...args, limit + 1).all();
+  let next = null;
+  const rows = results.slice(0, limit);
+  if (results.length > limit) {
+    const last = rows[rows.length - 1];
+    const c = sort === 'hot' ? [last.downloads, last.created_at, last.id] : [last.created_at, last.id];
+    next = btoa(JSON.stringify(c)).replace(/\+/g, '-').replace(/\//g, '_');
+  }
+  return json({ items: rows.map((r) => toSkin(r, true)), next });
+}
+
+async function loadRow(env, id) {
+  return env.DB.prepare('SELECT * FROM skins WHERE id=?').bind(id).first();
+}
+
+async function getSkin(request, env, id) {
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
+  if (row.status !== 'public' && !(await authOf(request, env, row))) throw new HttpError(404, '没有找到这个皮肤');
+  return json(toSkin(row, false));
+}
+
+async function downloadSkin(request, env, id, count) {
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
+  if (row.status !== 'public' && !(await authOf(request, env, row))) throw new HttpError(404, '没有找到这个皮肤');
+  const obj = await env.FILES.get(row.skin_key);
+  if (!obj) throw new HttpError(404, '皮肤文件丢失了');
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS };
+  if (count) {
+    const clean = (s) => s.replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').trim();
+    const fname = `蓝图皮肤-${clean(row.name)} @${clean(row.author)}.bpskin.json`;
+    headers['Content-Disposition'] = `attachment; filename="skin.bpskin.json"; filename*=UTF-8''${encodeURIComponent(fname).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`;
+    await env.DB.prepare('UPDATE skins SET downloads = downloads + 1 WHERE id=?').bind(id).run();
+  }
+  return new Response(obj.body, { headers });
+}
+
+/* ---------------- 发表 ---------------- */
+async function createSkin(request, env) {
+  const ip = await ipHash(request, env);
+  await rateCheck(env, ip, 'post', LIM.postPerDay);
+  const { fd, meta } = await readForm(request);
+  const pack = await readSkinPack(fd);
+  if (!pack) throw bad('缺少皮肤包文件（skin）');
+
+  const summary = checkText(meta, 'summary', LIM.summary, '简介') ?? clip(pack.description, LIM.summary);
+  const intro = checkText(meta, 'intro', LIM.intro, '详细介绍') ?? '';
+  const tags = checkTags(meta) ?? [];
+  const captions = Array.isArray(meta.captions) ? meta.captions : [];
+
+  const files = [];
+  let total = 0;
+  for (let i = 0; i < LIM.maxImgs; i++) {
+    if (!fd.get('image' + i)) { if (fd.get('image' + (i + 1))) throw bad('图片编号不连续'); break; }
+    const im = await readImageFile(fd, 'image' + i, i);
+    total += im.buf.length;
+    im.caption = checkCaption(captions[i]);
+    files.push(im);
+  }
+  if (fd.get('image' + LIM.maxImgs)) throw bad('图片最多 ' + LIM.maxImgs + ' 张');
+  if (!files.length) throw bad('至少要上传 1 张展示图');
+  if (total > LIM.imgTotal) throw new HttpError(413, '图片合计太大了（≤ 20 MB）');
+
+  const id = randId(10);
+  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const skinKey = `skins/${id}/${randHex8()}.json`;
+  const images = files.map((f) => ({ key: `img/${id}/${randHex8()}.${f.ext}`, w: f.w, h: f.h, caption: f.caption }));
+  const written = [];
+  try {
+    await env.FILES.put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
+    written.push(skinKey);
+    for (let i = 0; i < files.length; i++) {
+      await env.FILES.put(images[i].key, files[i].buf, { httpMetadata: { contentType: files[i].type } });
+      written.push(images[i].key);
+    }
+    const now = Date.now();
+    await env.DB.prepare(
+      `INSERT INTO skins (id,name,author,summary,intro,tags,images,skin_key,skin_bytes,skin_version,edit_hash,downloads,status,ip_hash,created_at,updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,0,'public',?,?,?)`
+    ).bind(id, pack.name, pack.author, summary, intro, JSON.stringify(tags), JSON.stringify(images), skinKey, pack.bytes, pack.version, await sha256(token), ip, now, now).run();
+  } catch (e) {
+    await Promise.allSettled(written.map((k) => env.FILES.delete(k)));
+    throw e;
+  }
+  await rateAdd(env, ip, 'post');
+  return json({ id, editToken: token, url: '/gallery.html?id=' + id }, 201);
+}
+
+/* ---------------- 更新 / 删除 ---------------- */
+async function updateSkin(request, env, id) {
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
+  const who = await authOf(request, env, row);
+  if (!who) throw new HttpError(403, '编辑令牌不对，无权修改');
+  const ip = await ipHash(request, env);
+  if (who !== 'admin') await rateCheck(env, ip, 'put', LIM.putPerDay);
+
+  const { fd, meta } = await readForm(request);
+  const pack = await readSkinPack(fd);
+  const old = parseJson(row.images, []);
+  const oldByKey = new Map(old.map((i) => [i.key, i]));
+
+  const summary = checkText(meta, 'summary', LIM.summary, '简介');
+  const intro = checkText(meta, 'intro', LIM.intro, '详细介绍');
+  const tags = checkTags(meta);
+
+  // 最终图片顺序
+  let plan; // [{keep:oldImg, caption} | {file:im, caption}]
+  if (meta.images === undefined) {
+    plan = old.map((i) => ({ keep: i, caption: i.caption || '' }));
+  } else {
+    if (!Array.isArray(meta.images)) throw bad('images 格式不对');
+    plan = [];
+    const usedKeep = new Set(), usedFile = new Set();
+    for (let i = 0; i < meta.images.length; i++) {
+      const it = meta.images[i];
+      if (!it || typeof it !== 'object') throw bad('images 格式不对');
+      const cap = it.caption === undefined ? undefined : checkCaption(it.caption);
+      if (typeof it.keep === 'string') {
+        const o = oldByKey.get(it.keep);
+        if (!o) throw bad('要保留的图片不属于这个皮肤');
+        if (usedKeep.has(it.keep)) throw bad('同一张图片重复了');
+        usedKeep.add(it.keep);
+        plan.push({ keep: o, caption: cap === undefined ? (o.caption || '') : cap });
+      } else if (typeof it.file === 'string' && /^image[0-7]$/.test(it.file)) {
+        if (usedFile.has(it.file)) throw bad('同一张图片重复了');
+        usedFile.add(it.file);
+        plan.push({ file: it.file, caption: cap || '' });
+      } else throw bad('images 里每项需要 keep 或 file');
+    }
+  }
+  if (plan.length < 1) throw bad('至少要保留 1 张展示图');
+  if (plan.length > LIM.maxImgs) throw bad('图片最多 ' + LIM.maxImgs + ' 张');
+  let total = 0;
+  const written = [];
+  const finalImgs = [];
+  try {
+    for (let i = 0; i < plan.length; i++) {
+      const it = plan[i];
+      if (it.keep) { finalImgs.push({ key: it.keep.key, w: it.keep.w || 0, h: it.keep.h || 0, caption: it.caption }); continue; }
+      const im = await readImageFile(fd, it.file, i);
+      total += im.buf.length;
+      if (total > LIM.imgTotal) throw new HttpError(413, '图片合计太大了（≤ 20 MB）');
+      const key = `img/${id}/${randHex8()}.${im.ext}`;
+      await env.FILES.put(key, im.buf, { httpMetadata: { contentType: im.type } });
+      written.push(key);
+      finalImgs.push({ key, w: im.w, h: im.h, caption: it.caption });
+    }
+    let skinKey = row.skin_key, skinBytes = row.skin_bytes, skinVersion = row.skin_version, name = row.name, author = row.author;
+    if (pack) {
+      skinKey = `skins/${id}/${randHex8()}.json`;
+      await env.FILES.put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
+      written.push(skinKey);
+      skinBytes = pack.bytes; skinVersion = pack.version; name = pack.name; author = pack.author;
+    }
+    await env.DB.prepare(
+      `UPDATE skins SET name=?,author=?,summary=?,intro=?,tags=?,images=?,skin_key=?,skin_bytes=?,skin_version=?,updated_at=? WHERE id=?`
+    ).bind(
+      name, author,
+      summary !== undefined ? summary : row.summary,
+      intro !== undefined ? intro : row.intro,
+      tags !== undefined ? JSON.stringify(tags) : row.tags,
+      JSON.stringify(finalImgs), skinKey, skinBytes, skinVersion, Date.now(), id
+    ).run();
+  } catch (e) {
+    await Promise.allSettled(written.map((k) => env.FILES.delete(k)));
+    throw e;
+  }
+  // 清理不再使用的旧对象
+  const keepKeys = new Set(finalImgs.map((i) => i.key));
+  const trash = old.map((i) => i.key).filter((k) => !keepKeys.has(k));
+  if (pack) trash.push(row.skin_key);
+  await Promise.allSettled(trash.map((k) => env.FILES.delete(k)));
+  if (who !== 'admin') await rateAdd(env, ip, 'put');
+  return json(toSkin(await loadRow(env, id), false));
+}
+
+async function deleteSkin(request, env, id) {
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
+  if (!(await authOf(request, env, row))) throw new HttpError(403, '编辑令牌不对，无权删除');
+  await env.DB.prepare("UPDATE skins SET status='deleted', updated_at=? WHERE id=?").bind(Date.now(), id).run();
+  const keys = [row.skin_key, ...parseJson(row.images, []).map((i) => i.key)];
+  await Promise.allSettled(keys.map((k) => env.FILES.delete(k)));
+  return json({ ok: true });
+}
+
+/* ---------------- 举报 / 管理 ---------------- */
+async function reportSkin(request, env, id) {
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
+  let body;
+  try { body = await request.json(); } catch { throw bad('请求体需要是 JSON'); }
+  const reason = str(body && body.reason).trim();
+  if (!reason) throw bad('请填写举报理由');
+  if (len(reason) > LIM.reason) throw bad('理由太长了（≤ ' + LIM.reason + ' 字）');
+  const ip = await ipHash(request, env);
+  await rateCheck(env, ip, 'report', LIM.reportPerDay);
+  await env.DB.prepare('INSERT INTO reports (skin_id, reason, ip_hash, created_at) VALUES (?,?,?,?)').bind(id, reason, ip, Date.now()).run();
+  await rateAdd(env, ip, 'report');
+  return json({ ok: true });
+}
+
+async function requireAdmin(request, env) {
+  if (!(await isAdmin(request, env))) throw new HttpError(403, '需要管理员令牌');
+}
+
+async function adminList(request, env, url) {
+  await requireAdmin(request, env);
+  const st = url.searchParams.get('status') || '';
+  const where = ['1=1']; const args = [];
+  if (['public', 'hidden', 'deleted'].includes(st)) { where.push('status=?'); args.push(st); }
+  const { results } = await env.DB.prepare(
+    `SELECT s.*, (SELECT COUNT(*) FROM reports r WHERE r.skin_id = s.id) AS report_count
+     FROM skins s WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 200`
+  ).bind(...args).all();
+  const { results: reps } = await env.DB.prepare(
+    'SELECT skin_id, reason, created_at FROM reports ORDER BY created_at DESC LIMIT 300'
+  ).all();
+  const by = {};
+  for (const r of reps) (by[r.skin_id] ||= []).push({ reason: r.reason, createdAt: r.created_at });
+  return json({ items: results.map((r) => ({ ...toSkin(r, true), reports: by[r.id] || [] })) });
+}
+
+async function adminStatus(request, env, id) {
+  await requireAdmin(request, env);
+  let body;
+  try { body = await request.json(); } catch { throw bad('请求体需要是 JSON'); }
+  if (!body || !['public', 'hidden'].includes(body.status)) throw bad("status 只能是 'public' 或 'hidden'");
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
+  await env.DB.prepare('UPDATE skins SET status=?, updated_at=? WHERE id=?').bind(body.status, Date.now(), id).run();
+  return json(toSkin(await loadRow(env, id), true));
+}
+
+/* ---------------- 文件 ---------------- */
+async function serveFile(request, env, key) {
+  if (!/^(skins|img)\/[a-z2-7]{10}\/[0-9a-f]{8}\.(json|png|webp|jpg)$/.test(key)) throw new HttpError(404, '文件不存在');
+  if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, '不支持的请求方法');
+  const obj = await env.FILES.get(key);
+  if (!obj) throw new HttpError(404, '文件不存在');
+  const h = new Headers(CORS);
+  h.set('Content-Type', (obj.httpMetadata && obj.httpMetadata.contentType) || 'application/octet-stream');
+  h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  h.set('X-Content-Type-Options', 'nosniff');
+  if (obj.etag) h.set('ETag', obj.httpEtag || '"' + obj.etag + '"');
+  return new Response(request.method === 'HEAD' ? null : obj.body, { headers: h });
+}
