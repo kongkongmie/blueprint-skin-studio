@@ -108,6 +108,10 @@ a{color:var(--acc);text-decoration:none}
 .row .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .nm small{color:var(--ink3);font-size:12px}
 .row .btn{height:30px;font-size:12.5px}
+.keys{display:grid;gap:8px;background:var(--card);border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px}
+.keys p{margin:0;color:var(--ink2);font-size:13px;line-height:1.6}
+.keys textarea{width:100%;min-height:84px;box-sizing:border-box;font:12px/1.5 ui-monospace,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;resize:vertical}
+.keys .acts{display:flex;flex-wrap:wrap;gap:8px}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:88vw}
 .toast.on{opacity:.95}
@@ -276,6 +280,7 @@ function showDetail(id){
     if (mine){
       acts.appendChild(h('a', { class: 'btn', href: '/?edit=' + s.id, text: '编辑' }));
       acts.appendChild(h('button', { class: 'btn danger', type: 'button', text: '删除', onclick: function(){ doDelete(s, mine); } }));
+      acts.appendChild(h('button', { class: 'btn ghost', type: 'button', text: '复制编辑钥匙', onclick: function(){ copyText(keyOf(mine), '已复制编辑钥匙'); } }));
     }
     acts.appendChild(h('span', { class: 'gap' }));
     acts.appendChild(h('button', { class: 'btn ghost', type: 'button', text: '举报', onclick: function(){ doReport(s); } }));
@@ -314,6 +319,38 @@ function doDelete(s, mine){
   }).catch(function(e){ toast(e.message); });
 }
 
+/* ---------- 编辑钥匙：BSS1.<id>.<editToken> ---------- */
+function keyOf(m){ return 'BSS1.' + m.id + '.' + m.editToken; }
+function allKeys(){ return mySkins().map(function(m){ return keyOf(m) + '  # ' + (m.name || ''); }).join('\n'); }
+function copyText(text, ok){
+  var done = function(){ toast(ok); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  function fallback(){ var t = h('textarea', {}); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('复制失败，请手动选中复制'); } t.remove(); }
+}
+function downloadKeys(){
+  var text = '蓝图皮肤广场 · 我的编辑钥匙（' + fmtDate(Date.now()) + '）\n导入：皮肤广场 → 我的发表 → 粘贴 → 导入编辑钥匙。别发给别人。\n\n' + allKeys() + '\n';
+  var a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })), download: '蓝图皮肤广场-编辑钥匙.txt' });
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function importKeys(text, btn){
+  var re = /BSS1\.([a-z2-7]{10})\.([A-Za-z0-9_-]{20,})/g, m, found = [], seen = {};
+  while ((m = re.exec(text || ''))) if (!seen[m[1]]) { seen[m[1]] = 1; found.push({ id: m[1], editToken: m[2] }); }
+  if (!found.length) return toast('没认出钥匙：应该是 BSS1. 开头的一长串');
+  btn.disabled = true;
+  var ok = 0, bad = [];
+  Promise.all(found.map(function(k){
+    return api('/api/skins/' + k.id + '/verify', { headers: { Authorization: 'Bearer ' + k.editToken } }).then(function(r){
+      var list = mySkins().filter(function(x){ return x.id !== k.id; });
+      list.push({ id: k.id, name: r.name, editToken: k.editToken, createdAt: r.createdAt || Date.now() });
+      setMySkins(list); ok++;
+    }).catch(function(e){ bad.push(k.id + '：' + e.message); });
+  })).then(function(){
+    btn.disabled = false;
+    toast(ok ? ('已导入 ' + ok + ' 把钥匙' + (bad.length ? '，' + bad.length + ' 把无效' : '')) : ('导入失败：' + bad.join('；')));
+    if (ok) showMine();
+  });
+}
+
 /* ---------- 我的发表 ---------- */
 function showMine(){
   var box = $('vMine'); box.textContent = '';
@@ -321,12 +358,22 @@ function showMine(){
   var wrap = h('div', { class: 'mine' },
     h('div', { class: 'backrow' }, h('button', { class: 'btn ghost', type: 'button', onclick: back, text: '← 返回列表' })),
     h('h2', { text: '我的发表' }));
-  if (!list.length) wrap.appendChild(h('div', { class: 'empty', text: '这台设备上还没有发表过皮肤。（发表记录和编辑令牌只存在本浏览器里，清除浏览器数据会丢。）' }));
+  if (!list.length) wrap.appendChild(h('div', { class: 'empty', text: '这台浏览器里还没有你的皮肤。在别的设备发表过的话，把编辑钥匙粘贴到上面导入。' }));
+  var ta = h('textarea', { placeholder: '把编辑钥匙粘贴到这里（BSS1. 开头，一行一个，可以一次贴多个）', spellcheck: 'false' });
+  var keys = h('div', { class: 'keys' },
+    h('p', { text: '编辑钥匙 = 修改 / 删除自己皮肤的凭证，只存在这台浏览器里。换手机、换浏览器或清缓存前，先点「下载备份 .txt」或「复制全部钥匙」存好；到新设备上粘贴进来就能接着改。别把钥匙发给别人。' }),
+    ta,
+    h('div', { class: 'acts' },
+      h('button', { class: 'btn pri', type: 'button', text: '导入编辑钥匙', onclick: function(){ importKeys(ta.value, this); } }),
+      list.length ? h('button', { class: 'btn', type: 'button', text: '复制全部钥匙', onclick: function(){ copyText(allKeys(), '已复制 ' + mySkins().length + ' 把钥匙'); } }) : null,
+      list.length ? h('button', { class: 'btn', type: 'button', text: '下载备份 .txt', onclick: downloadKeys }) : null));
+  wrap.appendChild(keys);
   list.slice().reverse().forEach(function(m){
     wrap.appendChild(h('div', { class: 'row' },
       h('div', { class: 'nm' }, h('b', { text: m.name || m.id }), h('small', { text: fmtDate(m.createdAt) })),
       h('a', { class: 'btn', href: '/gallery.html?id=' + m.id, text: '查看' }),
-      h('a', { class: 'btn', href: '/?edit=' + m.id, text: '编辑' })));
+      h('a', { class: 'btn', href: '/?edit=' + m.id, text: '编辑' }),
+      h('button', { class: 'btn ghost', type: 'button', text: '复制钥匙', onclick: function(){ copyText(keyOf(m), '已复制「' + (m.name || m.id) + '」的编辑钥匙'); } })));
   });
   box.appendChild(wrap);
 }

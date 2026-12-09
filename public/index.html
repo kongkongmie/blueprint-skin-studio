@@ -737,10 +737,10 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
     </footer>
     <div class="bd pub-bd pub-s-done">
       <div class="note ok" id="pub-done-msg">已发表</div>
-      <div class="note info">编辑令牌只存在这台设备的浏览器里，换设备或清理浏览器数据后就无法再修改，请自行备份。</div>
+      <div class="note info">下面是这套皮肤的「编辑钥匙」，这台浏览器已自动记住。换手机 / 换浏览器 / 清缓存后，到 皮肤广场 → 我的发表 → 导入编辑钥匙 粘贴它就能继续修改。请自己存一份，别发给别人。</div>
       <div class="pub-tok" id="pub-tok"></div>
     </div>
-    <footer class="pub-s-done"><button class="btn" id="pub-copytok" type="button">复制编辑令牌</button><a class="btn pri" id="pub-see" href="/gallery.html" target="_blank" rel="noopener">去广场看看 ↗</a></footer>
+    <footer class="pub-s-done"><button class="btn" id="pub-copytok" type="button">复制编辑钥匙</button><a class="btn pri" id="pub-see" href="/gallery.html" target="_blank" rel="noopener">去广场看看 ↗</a></footer>
     <div class="bd pub-bd pub-s-off"><div class="note warn">离线版不能直接发表，请到线上工坊发表。</div><div>线上工坊：<a id="pub-online" target="_blank" rel="noopener"></a></div></div>
     <footer class="pub-s-off"><button class="btn" data-close type="button">关闭</button><a class="btn pri" id="pub-online-btn" target="_blank" rel="noopener">打开线上工坊 ↗</a></footer>
   </div>
@@ -3890,7 +3890,7 @@ window.BP_STARTERS = [
       myPut({ id: id, name: pack.name, editToken: token, createdAt: createdAt });
       PUB.last = { id: id, token: token };
       $('#pub-done-msg').textContent = (PUB.editId ? '已更新「' : '已发表「') + pack.name + '」';
-      $('#pub-tok').textContent = token;
+      $('#pub-tok').textContent = 'BSS1.' + id + '.' + token;
       $('#pub-see').href = pubHref('/gallery.html?id=' + encodeURIComponent(id));
       var wasEdit = !!PUB.editId;
       pubResetAll(); pubRenderList();
@@ -3921,7 +3921,7 @@ window.BP_STARTERS = [
     try {
       if (editId) {
         var mine = myList().filter(function (x) { return x && x.id === editId; })[0];
-        if (!mine || !mine.editToken) { toast('这台设备上没有这个皮肤的编辑令牌，不能更新', 'err'); return; }
+        if (!mine || !mine.editToken) { toast('这台浏览器里没有这套皮肤的编辑钥匙：请到 皮肤广场 → 我的发表 → 导入编辑钥匙', 'err'); return; }
         var detail = await pubFetchJson('/api/skins/' + encodeURIComponent(editId), { Authorization: 'Bearer ' + mine.editToken });
         await pubLoadSkinJson(editId);
         pubResetAll();
@@ -3952,7 +3952,7 @@ window.BP_STARTERS = [
       if (PUB.items.length + 2 > PUB_MAX_IMG) { toast('图片位不够，先删掉几张再生成', 'err'); return; }
       pubAddAuto('day'); pubAddAuto('night');
     });
-    $('#pub-copytok').addEventListener('click', function () { if (PUB.last) copyText(PUB.last.token, '已复制编辑令牌'); else copyText($('#pub-tok').textContent, '已复制编辑令牌'); });
+    $('#pub-copytok').addEventListener('click', function () { copyText($('#pub-tok').textContent, '已复制编辑钥匙'); });
     $('#pub-imgs').addEventListener('input', function (e) {
       var c = e.target.closest('[data-cap]'); if (!c) return;
       var it = PUB.items.filter(function (x) { return String(x.id) === c.dataset.cap; })[0]; if (it) it.caption = c.value;

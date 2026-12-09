@@ -80,7 +80,7 @@ async function route(request, env, url, p) {
   if (p === '/api/admin/skins' && m === 'GET') return adminList(request, env, url);
   let r;
   if ((r = p.match(/^\/api\/admin\/skins\/([a-z2-7]{10})\/status$/)) && m === 'POST') return adminStatus(request, env, r[1]);
-  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|report))?$/))) {
+  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|report|verify))?$/))) {
     const id = r[1], sub = r[2];
     if (!sub) {
       if (m === 'GET') return getSkin(request, env, id);
@@ -88,6 +88,8 @@ async function route(request, env, url, p) {
       if (m === 'DELETE') return deleteSkin(request, env, id);
     } else if (sub === 'report') {
       if (m === 'POST') return reportSkin(request, env, id);
+    } else if (sub === 'verify') {
+      if (m === 'GET') return verifyKey(request, env, id);
     } else if (m === 'GET') {
       return downloadSkin(request, env, id, sub === 'download');
     }
@@ -349,6 +351,15 @@ async function downloadSkin(request, env, id, count) {
     await env.DB.prepare('UPDATE skins SET downloads = downloads + 1 WHERE id=?').bind(id).run();
   }
   return new Response(obj.body, { headers });
+}
+
+// 换设备导入「编辑钥匙」时核对：令牌对得上才收进「我的发表」
+async function verifyKey(request, env, id) {
+  const row = await loadRow(env, id);
+  if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤（可能已删除）');
+  const role = await authOf(request, env, row);
+  if (!role) throw new HttpError(403, '编辑钥匙不对');
+  return json({ ok: true, role, id: row.id, name: row.name, createdAt: row.created_at });
 }
 
 /* ---------------- 发表 ---------------- */

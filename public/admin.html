@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>管理 · 皮肤广场</title>
+<style>
+:root{
+  --bg:#f2f0eb;--card:#ffffff;--soft:#f8f7f4;--ink:#22252a;--ink2:#5a5f68;--ink3:#8b9098;
+  --line:#e2ded6;--line2:#d3cec4;--acc:#35557f;--acc2:#264369;--acc-soft:#35557f14;
+  --warn:#9a6412;--warn-bg:#fff5dc;--red:#c23b33;--red-bg:#fdeceb;--ok:#2f7a4a;--ok-bg:#e6f4ea;--ph:#e9e6df;
+  --top:#1f2a3a;--r:12px;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+  --mono:"SF Mono","Cascadia Mono",Consolas,"Liberation Mono","Microsoft YaHei UI",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14181e;--card:#1c222b;--soft:#181d25;--ink:#e4e7ec;--ink2:#a6adb8;--ink3:#7b838f;
+    --line:#2b333f;--line2:#3a4452;--acc:#7da3d6;--acc2:#a3c0e6;--acc-soft:#7da3d61f;
+    --warn:#e0b25a;--warn-bg:#2d2616;--red:#ee7b73;--red-bg:#33201f;--ok:#7fcf9a;--ok-bg:#17281e;--ph:#232a34;--top:#0f1724;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc);text-decoration:none}
+[hidden]{display:none!important}
+
+.top{background:var(--top);color:#eef2f7;border-bottom:1px solid #0f1724}
+.top-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.top h1{margin:0;font:700 17px/1.2 var(--serif);letter-spacing:.08em;white-space:nowrap}
+.top .sp{flex:1}
+.top .lk{color:#dbe4f0;font-size:12.5px;padding:5px 10px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff14;white-space:nowrap;cursor:pointer}
+.top .lk:hover{background:#ffffff2a;border-color:#ffffff66}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--card);font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--acc);background:var(--acc-soft)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--acc2)}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0f1724}}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{border-color:var(--red);background:var(--red-bg)}
+.btn.sm{height:30px;font-size:12.5px;padding:0 10px}
+
+.login{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.login h2{margin:0 0 4px;font:700 18px var(--serif)}
+.login p{margin:0 0 12px;color:var(--ink3);font-size:12.5px}
+.login form{display:flex;gap:8px}
+.inp{flex:1;min-width:0;height:34px;border:1px solid var(--line2);border-radius:9px;background:var(--card);padding:0 11px;outline:none}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.err{margin:10px 0 0;font-size:12.5px;color:var(--red);background:var(--red-bg);padding:6px 10px;border-radius:8px}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:0 12px;height:32px;font-size:13px;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#0f1724}}
+.total{margin-left:auto;font-size:12.5px;color:var(--ink3)}
+
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.item.gone{opacity:.7}
+.main{display:flex;gap:12px;min-width:0}
+.thumb{flex:none;width:72px;height:96px;border-radius:8px;overflow:hidden;background:var(--ph);border:1px solid var(--line)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.info .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.info .nm b{font:600 15px/1.35 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.info .au{font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info .meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--ink3)}
+.badge{flex:none;font-size:11.5px;padding:0 8px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);line-height:20px}
+.badge.public{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.badge.hidden{color:var(--warn);background:var(--warn-bg);border-color:transparent}
+.badge.deleted{color:var(--red);background:var(--red-bg);border-color:transparent}
+.rep{font-size:12px;color:var(--red)}
+.rep button{border:0;background:none;padding:0;color:var(--red);font-size:12px;text-decoration:underline}
+.reps{margin:0;padding:8px 10px;list-style:none;background:var(--soft);border:1px solid var(--line);border-radius:8px;display:grid;gap:6px;font-size:12.5px}
+.reps li{word-break:break-word}
+.reps small{display:block;color:var(--ink3);font-size:11.5px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.empty{text-align:center;color:var(--ink3);padding:48px 12px;font-size:13px}
+.foot{margin-top:28px;text-align:center;font-size:12px;color:var(--ink3)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:88vw}
+.toast.on{opacity:.95}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <h1>皮肤管理</h1><span class="sp"></span>
+  <a class="lk" id="lnkOut" hidden>退出</a>
+</div></header>
+<main class="wrap">
+  <section class="login" id="vLogin">
+    <h2>管理员口令</h2>
+    <p>口令只存在本标签页里，关掉就忘。</p>
+    <form id="fLogin">
+      <input class="inp" id="tok" type="password" placeholder="ADMIN_TOKEN" autocomplete="off" aria-label="管理员口令">
+      <button class="btn pri" type="submit">登录</button>
+    </form>
+    <div class="err" id="loginErr" hidden></div>
+  </section>
+
+  <section id="vMain" hidden>
+    <div class="bar">
+      <div class="seg" id="seg"></div>
+      <button class="btn sm" id="btnReload" type="button">刷新</button>
+      <span class="total" id="total"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="msg" hidden></div>
+  </section>
+  <p class="foot"><a href="/gallery.html">← 回广场</a></p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var KEY = 'bss-admin';
+
+function h(tag, props){
+  var el = document.createElement(tag);
+  if (props) for (var k in props){
+    var v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.slice(0,2) === 'on') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (var i = 2; i < arguments.length; i++){
+    var c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)){ c.forEach(function(x){ el.appendChild(x); }); continue; }
+    el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return el;
+}
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+function token(){ try { return sessionStorage.getItem(KEY) || ''; } catch(e){ return ''; } }
+function pad(n){ return n < 10 ? '0' + n : n; }
+function fmt(ms){
+  if (!ms) return '';
+  var d = new Date(ms);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function AuthError(msg){ this.message = msg; this.auth = true; }
+function api(path, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({ Authorization: 'Bearer ' + token() }, opt.headers || {});
+  return fetch(path, opt).then(function(r){
+    return r.text().then(function(t){
+      var j = null; try { j = JSON.parse(t); } catch(e){}
+      if (r.status === 401 || r.status === 403) throw new AuthError('口令不对，或没有管理权限。');
+      if (!r.ok) throw new Error((j && j.error) || ('请求失败（' + r.status + '）'));
+      return j;
+    });
+  });
+}
+
+var FILTERS = [['all', '全部'], ['public', '公开'], ['hidden', '已隐藏'], ['deleted', '已删除'], ['reported', '只看被举报']];
+var STATUS_TXT = { public: '公开', hidden: '已隐藏', deleted: '已删除' };
+var st = { filter: 'all', items: [], open: {} };
+
+function showLogin(msg){
+  $('vLogin').hidden = false; $('vMain').hidden = true; $('lnkOut').hidden = true;
+  $('loginErr').hidden = !msg; $('loginErr').textContent = msg || '';
+}
+function logout(){
+  try { sessionStorage.removeItem(KEY); } catch(e){}
+  st.items = []; $('tok').value = '';
+  showLogin();
+}
+function handleErr(e){
+  if (e && e.auth){ try { sessionStorage.removeItem(KEY); } catch(x){} showLogin(e.message); }
+  else toast((e && e.message) || '出错了');
+}
+
+function load(){
+  $('msg').hidden = false; $('msg').textContent = '加载中…'; $('list').textContent = '';
+  return api('/api/admin/skins').then(function(d){
+    st.items = d.items || [];
+    $('vLogin').hidden = true; $('vMain').hidden = false; $('lnkOut').hidden = false;
+    renderAll();
+  }).catch(function(e){
+    if (e && e.auth){ try { sessionStorage.removeItem(KEY); } catch(x){} showLogin(e.message); }
+    else { $('vLogin').hidden = true; $('vMain').hidden = false; $('lnkOut').hidden = false; $('msg').hidden = false; $('msg').textContent = '加载失败：' + e.message; }
+  });
+}
+
+function visible(s){
+  if (st.filter === 'all') return true;
+  if (st.filter === 'reported') return (s.reportCount || 0) > 0;
+  return s.status === st.filter;
+}
+function renderSeg(){
+  var seg = $('seg'); seg.textContent = '';
+  FILTERS.forEach(function(f){
+    seg.appendChild(h('button', { type: 'button', class: f[0] === st.filter ? 'on' : '', text: f[1], 'data-f': f[0], onclick: function(){
+      st.filter = f[0]; renderAll();
+    } }));
+  });
+}
+function renderAll(){
+  renderSeg();
+  var items = st.items.filter(visible).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); });
+  var box = $('list'); box.textContent = '';
+  items.forEach(function(s){ box.appendChild(row(s)); });
+  $('total').textContent = '共 ' + items.length + ' 条' + (st.filter === 'all' ? '' : '（总计 ' + st.items.length + '）');
+  $('msg').hidden = !!items.length;
+  if (!items.length) $('msg').textContent = '这里没有符合条件的皮肤。';
+}
+
+function row(s){
+  var gone = s.status === 'deleted';
+  var thumb = h('div', { class: 'thumb' });
+  if (s.cover && !gone) thumb.appendChild(h('img', { src: s.cover, alt: '', loading: 'lazy', decoding: 'async' }));
+  var meta = h('div', { class: 'meta' },
+    h('span', { text: '⬇ ' + (s.downloads || 0) }),
+    h('span', { text: '发表 ' + fmt(s.createdAt) }),
+    (s.updatedAt - s.createdAt > 60000) ? h('span', { text: '更新 ' + fmt(s.updatedAt) }) : null);
+  var info = h('div', { class: 'info' },
+    h('div', { class: 'nm' }, h('b', { text: s.name, title: s.name }), h('span', { class: 'badge ' + s.status, text: STATUS_TXT[s.status] || s.status })),
+    h('div', { class: 'au', text: '@' + s.author }),
+    meta);
+  var n = s.reportCount || 0;
+  if (n){
+    info.appendChild(h('div', { class: 'rep' }, h('button', { type: 'button', class: 'repbtn', text: '被举报 ' + n + ' 次 ' + (st.open[s.id] ? '▲' : '▼'), onclick: function(){
+      st.open[s.id] = !st.open[s.id];
+      var nr = row(s); el.parentNode.replaceChild(nr, el); el = nr;
+    } })));
+  }
+  var el = h('div', { class: 'item' + (gone ? ' gone' : ''), 'data-id': s.id }, h('div', { class: 'main' }, thumb, info));
+  if (n && st.open[s.id]){
+    el.appendChild(h('ul', { class: 'reps' }, (s.reports || []).map(function(r){
+      return h('li', null, h('span', { text: r.reason }), h('small', { text: fmt(r.createdAt) }));
+    })));
+  }
+  if (!gone){
+    var acts = h('div', { class: 'acts' });
+    acts.appendChild(h('a', { class: 'btn sm', href: '/gallery.html?id=' + encodeURIComponent(s.id), target: '_blank', rel: 'noopener', text: '查看' }));
+    acts.appendChild(h('button', { class: 'btn sm', type: 'button', text: s.status === 'hidden' ? '恢复公开' : '隐藏', onclick: function(e){
+      setStatus(s, s.status === 'hidden' ? 'public' : 'hidden', e.currentTarget);
+    } }));
+    acts.appendChild(h('button', { class: 'btn sm', type: 'button', text: '下载皮肤包', onclick: function(e){ download(s, e.currentTarget); } }));
+    acts.appendChild(h('button', { class: 'btn sm danger', type: 'button', text: '删除', onclick: function(e){ del(s, e.currentTarget); } }));
+    el.appendChild(acts);
+  }
+  return el;
+}
+function replaceItem(s, patch){
+  for (var i = 0; i < st.items.length; i++) if (st.items[i].id === s.id){ Object.assign(st.items[i], patch); }
+  renderAll();
+}
+
+function setStatus(s, to, btn){
+  btn.disabled = true;
+  api('/api/admin/skins/' + encodeURIComponent(s.id) + '/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: to }) })
+    .then(function(r){
+      replaceItem(s, { status: to, updatedAt: (r && r.updatedAt) || Date.now() });
+      toast(to === 'hidden' ? '已隐藏' : '已恢复公开');
+    }).catch(function(e){ btn.disabled = false; handleErr(e); });
+}
+function del(s, btn){
+  if (!confirm('确定删除「' + s.name + '」（@' + s.author + '）吗？\n删除后皮肤包和图片都会被清掉，不可恢复。')) return;
+  btn.disabled = true;
+  api('/api/skins/' + encodeURIComponent(s.id), { method: 'DELETE' })
+    .then(function(){ replaceItem(s, { status: 'deleted', cover: null, updatedAt: Date.now() }); toast('已删除'); })
+    .catch(function(e){ btn.disabled = false; handleErr(e); });
+}
+function download(s, btn){
+  btn.disabled = true;
+  fetch('/api/skins/' + encodeURIComponent(s.id) + '/skin.json', { headers: { Authorization: 'Bearer ' + token() } })
+    .then(function(r){
+      if (r.status === 401 || r.status === 403) throw new AuthError('口令不对，或没有管理权限。');
+      if (!r.ok) throw new Error('下载失败（' + r.status + '）');
+      return r.blob();
+    }).then(function(b){
+      var a = h('a', { href: URL.createObjectURL(b), download: ('蓝图皮肤-' + s.name + ' @' + s.author + '.bpskin.json').replace(/[\\\/:*?"<>|\r\n]/g, '_') });
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      btn.disabled = false;
+    }).catch(function(e){ btn.disabled = false; handleErr(e); });
+}
+
+$('fLogin').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = $('tok').value.trim();
+  if (!v){ showLogin('请输入口令。'); return; }
+  try { sessionStorage.setItem(KEY, v); } catch(x){}
+  load();
+});
+$('lnkOut').addEventListener('click', logout);
+$('btnReload').addEventListener('click', load);
+
+if (token()) load(); else showLogin();
+})();
+</script>
+</body>
+</html>

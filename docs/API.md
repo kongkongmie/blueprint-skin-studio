@@ -27,6 +27,7 @@
 | POST | `/api/skins` | multipart：`meta`(JSON `{summary,intro,tags,captions:[]}`)、`skin`(文件)、`image0..image7`(文件，按序)。返回 `{ id, editToken, url: "/gallery.html?id=<id>" }` |
 | PUT | `/api/skins/:id` | `Authorization: Bearer <editToken 或 ADMIN_TOKEN>`。multipart：`meta`(JSON，同上，另加 `images: [{keep:"<key>"}\|{file:"image3"}]` 决定最终顺序，含 caption)、可选 `skin`、可选 `imageN`。返回新 Skin |
 | DELETE | `/api/skins/:id` | 同上鉴权。软删：status=deleted，存储里的文件删掉 |
+| GET | `/api/skins/:id/verify` | 同上鉴权。核对编辑钥匙：`{ ok, role: 'owner'\|'admin', id, name, createdAt }`，不对 403 |
 | POST | `/api/skins/:id/report` | `{ reason }` ≤ 200 字，记入 reports 表 |
 | GET | `/api/admin/skins?status=` | 管理员：全部列表（含 hidden/deleted、举报数） |
 | POST | `/api/admin/skins/:id/status` | 管理员：`{ status: 'public'\|'hidden' }` |
@@ -42,5 +43,6 @@
 
 ## 前端约定
 - `localStorage['bss-my-skins']` = `[{ id, name, editToken, createdAt }]`，工坊和广场页共用（同源）。
+- 「编辑钥匙」= `BSS1.<id>.<editToken>`：发表成功页显示；广场「我的发表」可复制 / 下载备份 / 粘贴导入（导入前走 verify）。
 - 工坊 `/?skin=<id>`：拉 `/api/skins/<id>/skin.json` 载入编辑器二改；`/?edit=<id>`：载入并以「更新已发表」模式打开发表弹窗（令牌从 `bss-my-skins` 取）。
 - 离线（`file://`）打开的工坊：发表按钮提示去线上 `ONLINE_ORIGIN`（`https://blueprint-skin-studio.lanleyuan.workers.dev`）发表。
