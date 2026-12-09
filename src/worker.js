@@ -1,4 +1,22 @@
-// 蓝图皮肤工坊 · 皮肤广场后端（Cloudflare Workers + D1 + R2）。接口约定见 docs/API.md。
+// 蓝图皮肤工坊 · 皮肤广场后端（Cloudflare Workers + D1 + KV）。接口约定见 docs/API.md。
+
+// 文件存储：现在用 KV（免费档不用绑卡，1 GB ≈ 1000 套皮肤；超额只会停写，不扣费）。
+// 这里包成 R2 的 get/put/delete 样子，以后迁到 R2 只要把 store() 改成直接返回 env.FILES_R2。
+function store(env) {
+  const kv = env.FILES;
+  return {
+    async get(key) {
+      const r = await kv.getWithMetadata(key, { type: 'stream' });
+      if (!r || r.value === null) return null;
+      return { body: r.value, httpMetadata: { contentType: r.metadata && r.metadata.ct } };
+    },
+    put(key, value, opts) {
+      const ct = opts && opts.httpMetadata && opts.httpMetadata.contentType;
+      return kv.put(key, value, { metadata: { ct: ct || 'application/octet-stream' } });
+    },
+    delete(key) { return kv.delete(key); },
+  };
+}
 
 const LIM = {
   skinBytes: 256 * 1024,
@@ -321,7 +339,7 @@ async function downloadSkin(request, env, id, count) {
   const row = await loadRow(env, id);
   if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
   if (row.status !== 'public' && !(await authOf(request, env, row))) throw new HttpError(404, '没有找到这个皮肤');
-  const obj = await env.FILES.get(row.skin_key);
+  const obj = await store(env).get(row.skin_key);
   if (!obj) throw new HttpError(404, '皮肤文件丢失了');
   const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS };
   if (count) {
@@ -365,10 +383,10 @@ async function createSkin(request, env) {
   const images = files.map((f) => ({ key: `img/${id}/${randHex8()}.${f.ext}`, w: f.w, h: f.h, caption: f.caption }));
   const written = [];
   try {
-    await env.FILES.put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
+    await store(env).put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
     written.push(skinKey);
     for (let i = 0; i < files.length; i++) {
-      await env.FILES.put(images[i].key, files[i].buf, { httpMetadata: { contentType: files[i].type } });
+      await store(env).put(images[i].key, files[i].buf, { httpMetadata: { contentType: files[i].type } });
       written.push(images[i].key);
     }
     const now = Date.now();
@@ -377,7 +395,7 @@ async function createSkin(request, env) {
        VALUES (?,?,?,?,?,?,?,?,?,?,?,0,'public',?,?,?)`
     ).bind(id, pack.name, pack.author, summary, intro, JSON.stringify(tags), JSON.stringify(images), skinKey, pack.bytes, pack.version, await sha256(token), ip, now, now).run();
   } catch (e) {
-    await Promise.allSettled(written.map((k) => env.FILES.delete(k)));
+    await Promise.allSettled(written.map((k) => store(env).delete(k)));
     throw e;
   }
   await rateAdd(env, ip, 'post');
@@ -440,14 +458,14 @@ async function updateSkin(request, env, id) {
       total += im.buf.length;
       if (total > LIM.imgTotal) throw new HttpError(413, '图片合计太大了（≤ 20 MB）');
       const key = `img/${id}/${randHex8()}.${im.ext}`;
-      await env.FILES.put(key, im.buf, { httpMetadata: { contentType: im.type } });
+      await store(env).put(key, im.buf, { httpMetadata: { contentType: im.type } });
       written.push(key);
       finalImgs.push({ key, w: im.w, h: im.h, caption: it.caption });
     }
     let skinKey = row.skin_key, skinBytes = row.skin_bytes, skinVersion = row.skin_version, name = row.name, author = row.author;
     if (pack) {
       skinKey = `skins/${id}/${randHex8()}.json`;
-      await env.FILES.put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
+      await store(env).put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
       written.push(skinKey);
       skinBytes = pack.bytes; skinVersion = pack.version; name = pack.name; author = pack.author;
     }
@@ -461,14 +479,14 @@ async function updateSkin(request, env, id) {
       JSON.stringify(finalImgs), skinKey, skinBytes, skinVersion, Date.now(), id
     ).run();
   } catch (e) {
-    await Promise.allSettled(written.map((k) => env.FILES.delete(k)));
+    await Promise.allSettled(written.map((k) => store(env).delete(k)));
     throw e;
   }
   // 清理不再使用的旧对象
   const keepKeys = new Set(finalImgs.map((i) => i.key));
   const trash = old.map((i) => i.key).filter((k) => !keepKeys.has(k));
   if (pack) trash.push(row.skin_key);
-  await Promise.allSettled(trash.map((k) => env.FILES.delete(k)));
+  await Promise.allSettled(trash.map((k) => store(env).delete(k)));
   if (who !== 'admin') await rateAdd(env, ip, 'put');
   return json(toSkin(await loadRow(env, id), false));
 }
@@ -479,7 +497,7 @@ async function deleteSkin(request, env, id) {
   if (!(await authOf(request, env, row))) throw new HttpError(403, '编辑令牌不对，无权删除');
   await env.DB.prepare("UPDATE skins SET status='deleted', updated_at=? WHERE id=?").bind(Date.now(), id).run();
   const keys = [row.skin_key, ...parseJson(row.images, []).map((i) => i.key)];
-  await Promise.allSettled(keys.map((k) => env.FILES.delete(k)));
+  await Promise.allSettled(keys.map((k) => store(env).delete(k)));
   return json({ ok: true });
 }
 
@@ -535,7 +553,7 @@ async function adminStatus(request, env, id) {
 async function serveFile(request, env, key) {
   if (!/^(skins|img)\/[a-z2-7]{10}\/[0-9a-f]{8}\.(json|png|webp|jpg)$/.test(key)) throw new HttpError(404, '文件不存在');
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, '不支持的请求方法');
-  const obj = await env.FILES.get(key);
+  const obj = await store(env).get(key);
   if (!obj) throw new HttpError(404, '文件不存在');
   const h = new Headers(CORS);
   h.set('Content-Type', (obj.httpMetadata && obj.httpMetadata.contentType) || 'application/octet-stream');

@@ -65,11 +65,11 @@ console.log('更新');
 const k0 = d.images[0].key, k1 = d.images[1].key;
 r = await call('PUT', '/api/skins/' + id, { token, body: form({ summary: '改过', images: [{ file: 'image0', caption: '新图' }, { keep: k1, caption: '改说明' }] }, { image0: blob(png(5, 5, [10, 200, 10])) }) });
 ok(r.status === 200 && r.j.images.length === 2 && r.j.images[1].key === k1 && r.j.images[0].w === 5 && r.j.images[0].caption === '新图' && r.j.summary === '改过', '换顺序 + 加一张 + 改说明');
-ok((await fetch(BASE + '/f/' + k0)).status === 404, '被替换掉的旧图已从 R2 移除');
+ok((await fetch(BASE + '/f/' + k0)).status === 404, '被替换掉的旧图已从 存储移除');
 const newKey = r.j.images[0].key;
 r = await call('PUT', '/api/skins/' + id, { token, body: form({ images: [{ keep: k1 }] }) });
 ok(r.status === 200 && r.j.images.length === 1 && r.j.images[0].key === k1, '删掉一张');
-ok((await fetch(BASE + '/f/' + newKey)).status === 404, '被删图片已从 R2 移除');
+ok((await fetch(BASE + '/f/' + newKey)).status === 404, '被删图片已从 存储移除');
 r = await call('PUT', '/api/skins/' + id, { token, body: form({ images: [{ keep: k1 }] }, { skin: packBlob({ ...PACK, name: '测试二', version: '1.1.0' }) }) });
 ok(r.j.name === '测试二' && r.j.skinVersion === '1.1.0', '换皮肤包后名字/版本跟着变');
 r = await call('PUT', '/api/skins/' + id, { token, body: form({ images: [{ keep: 'img/xxxxxxxxxx/00000000.png' }] }) });
@@ -120,7 +120,7 @@ ok((await call('DELETE', '/api/skins/' + id, { token: 'nope' })).status === 403,
 ok((await call('DELETE', '/api/skins/' + id, { token })).status === 200, '删除成功');
 ok((await call('GET', '/api/skins/' + id)).status === 404, '删除后详情 404');
 ok(!(await call('GET', '/api/skins')).j.items.some((s) => s.id === id), '删除后列表不见');
-ok((await fetch(BASE + '/f/' + k1)).status === 404, '删除后 R2 图片已清');
+ok((await fetch(BASE + '/f/' + k1)).status === 404, '删除后 存储图片已清');
 
 console.log('\n通过 ' + pass + '，失败 ' + fail);
 process.exit(fail ? 1 : 0);

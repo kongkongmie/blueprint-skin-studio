@@ -14,12 +14,12 @@
 2. 打开酒馆的 **蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理**，导入刚导出的文件即可。
 
 ## 托管与更新
-本仓库部署在 Cloudflare Workers：`public/` 是静态资源（工坊 `index.html`、皮肤广场 `gallery.html`），`src/worker.js` 处理 `/api/*` 与 `/f/*`（D1 存元数据、R2 存皮肤包和图片）。接口约定见 `docs/API.md`，管理员操作见 `scripts/admin.md`。
+本仓库部署在 Cloudflare Workers：`public/` 是静态资源（工坊 `index.html`、皮肤广场 `gallery.html`），`src/worker.js` 处理 `/api/*` 与 `/f/*`（D1 存元数据、KV 存皮肤包和图片；都在免费档内，不用绑卡）。接口约定见 `docs/API.md`，管理员操作见 `scripts/admin.md`。
 
 ### 首次部署
 1. `npx wrangler d1 create bss-db`，把输出的 `database_id` 填进 `wrangler.jsonc` 的 `REPLACE_WITH_D1_ID`。
 2. `npx wrangler d1 migrations apply bss-db --remote`
-3. `npx wrangler r2 bucket create bss-files`
+3. `npx wrangler kv namespace create bss-files`，把输出的 `id` 填进 `wrangler.jsonc` 的 `REPLACE_WITH_KV_ID`。
 4. `npx wrangler secret put ADMIN_TOKEN`（管理员口令），`npx wrangler secret put IP_SALT`（任意长随机串，用于 IP 哈希）。
 5. 推 GitHub 触发自动部署，或手动 `npx wrangler deploy`。
 

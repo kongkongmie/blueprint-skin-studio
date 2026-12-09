@@ -14,7 +14,7 @@ T=你的ADMIN_TOKEN
 - 隐藏（广场列表和详情都看不到，作者自己带令牌仍可见）：
   `curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"status":"hidden"}' "$B/api/admin/skins/<id>/status"`
 - 恢复：把上面的 `hidden` 换成 `public`。
-- 彻底下架（软删，R2 文件一并删除，不可恢复）：
+- 彻底下架（软删，存储文件一并删除，不可恢复）：
   `curl -s -X DELETE -H "Authorization: Bearer $T" "$B/api/skins/<id>"`
 
 管理员令牌同样可以当编辑令牌用（PUT / DELETE）。
