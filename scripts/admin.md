@@ -1,5 +1,7 @@
 # 管理员操作（curl）
 
+**网页版**：打开 `/admin.html`，输入管理员口令即可隐藏 / 恢复 / 删除 / 看举报 / 下载皮肤包（口令只存在当前标签页）。下面是命令行方式。
+
 先设变量（`ADMIN_TOKEN` 就是 `npx wrangler secret put ADMIN_TOKEN` 时填的值）：
 
 ```bash
