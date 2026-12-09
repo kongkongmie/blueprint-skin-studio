@@ -11,11 +11,11 @@
     {
       "binding": "DB",
       "database_name": "bss-db",
-      "database_id": "REPLACE_WITH_D1_ID",
+      "database_id": "cdc0ee7e-bb73-4935-9678-d5586420a1a0",
       "migrations_dir": "migrations"
     }
   ],
   "kv_namespaces": [
-    { "binding": "FILES", "id": "REPLACE_WITH_KV_ID" }
+    { "binding": "FILES", "id": "24a483d9c2c34fac8f9b147cad113392" }
   ]
 }
