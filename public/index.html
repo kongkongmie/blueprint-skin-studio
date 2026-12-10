@@ -385,7 +385,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.2</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.3</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -901,7 +901,7 @@ var __bpMod = function(scope) {
                 url, anchor: allowed(v.anchor, STK_ANCHORS, 'shell'), corner: allowed(v.corner, STK_CORNERS, 'tl'),
                 x: round2(clamped(v.x, 10, -30, 130)), y: round2(clamped(v.y, 10, -30, 130)), w: round2(clamped(v.w, 18, 2, 100)),
                 rot: Math.round(clamped(v.rot, 0, -180, 180)), op: round2(clamped(v.op, 1, 0.1, 1)),
-                z: allowed(v.z, ['over', 'under'], 'over'), flip: v.flip === true, only: allowed(v.only, ['both', 'day', 'night'], 'both'),
+                z: allowed(v.z, ['over', 'mid', 'under'], 'over'), flip: v.flip === true, only: allowed(v.only, ['both', 'day', 'night'], 'both'),
             });
             if (out.length >= STK_MAX) break;
         }
@@ -1327,7 +1327,7 @@ var __bpMod = function(scope) {
     function stickerStyle(s) {
         const top = s.corner[0] === 't', left = s.corner[1] === 'l';
         return `${left ? 'left' : 'right'}:${s.x}%;${top ? 'top' : 'bottom'}:${s.y}%;width:clamp(12px,${s.w}%,520px);opacity:${s.op};`
-            + `transform:translate(${left ? '-50%' : '50%'},${top ? '-50%' : '50%'}) rotate(${s.rot}deg)${s.flip ? ' scaleX(-1)' : ''};z-index:${s.z === 'under' ? -1 : 3}`;
+            + `transform:translate(${left ? '-50%' : '50%'},${top ? '-50%' : '50%'}) rotate(${s.rot}deg)${s.flip ? ' scaleX(-1)' : ''};z-index:${s.z === 'under' ? -1 : s.z === 'mid' ? 1 : 3}`;
     }
     const escAttr = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     // 只出 <img>（公链 + 数字算出来的内联样式），皮肤包本身仍然不带任何脚本。data-stk 是规范化后的序号。
@@ -1347,6 +1347,20 @@ var __bpMod = function(scope) {
         css += cssRule(`${P} .fh-stk-layer${stronger}`, 'position:absolute;inset:0;pointer-events:none;writing-mode:horizontal-tb');
         css += cssRule(`${P} .fh-stk${stronger}`, 'position:absolute;display:block;max-width:none;height:auto;margin:0;pointer-events:none;user-select:none;-webkit-user-drag:none');
         css += cssRule([`${root}[data-bp-mode="night"] ${panel} .fh-stk[data-only="day"]`, `${root}[data-bp-mode="day"] ${panel} .fh-stk[data-only="night"]`], 'display:none!important');
+        // V1.6.7.1 夹层：贴纸 z-index 1；卡片里的内容、顶栏/导航栏里的东西抬到 2，卡片底色留在下面。
+        // 整条包在 :where() 里零权重，原本就定了 position / z-index 的元素照旧。
+        const mids = new Set(pack.stickers.filter(s => s.z === 'mid').map(s => s.anchor));
+        if (mids.size) {
+            const lift = [];
+            if (mids.has('shell')) {
+                // 卡片、或装着卡片的盒子，它们的「不装卡片」的子元素抬上去；卡片和装卡片的盒子本身（底色）留在下面
+                const C = SHAPE_CARDS.slice(4, -1);
+                lift.push(`${P} .fh-main :is(${C},:has(${C}))>:not(${C},:has(${C}),.fh-stk-layer)`, `${P} .fh-main>:not(${C},:has(${C}),.fh-stk-layer)`);
+            }
+            if (mids.has('header')) lift.push(`${P} .fh-header>:where(:not(.fh-stk-layer))`);
+            if (mids.has('nav')) lift.push(`${P} .fh-bottom-nav>:where(:not(.fh-stk-layer))`);
+            css += `:where(${lift.join(',')}){position:relative;z-index:2}\n`;
+        }
         return css;
     }
     function shapeHostCss(pack, root, panel) {
@@ -1743,7 +1757,7 @@ var __bpMod = function(scope) {
         return out;
     }
     function dpPalette(tone, mode) { return customFor(tone)?.dpPalette[mode === 'day' ? 'day' : 'night'] || null; }
-    return Object.freeze({ version: '20261210.1', cssFor, hostCssFor, dpPalette, registerCustomSkins, upsertCustomSkin, removeCustomSkin, stickerLayerHtml, cleanUrl,
+    return Object.freeze({ version: '20261210.2', cssFor, hostCssFor, dpPalette, registerCustomSkins, upsertCustomSkin, removeCustomSkin, stickerLayerHtml, cleanUrl,
         setModules, moduleHostCss, moduleKeys: Object.keys(MODULE_KEYS),
         normalizeSkinPack, compileSkinPack, sanitizeAndScopeCss, polishCss: DATA.polishCss, polishJs: DATA.polishJs });
 };
@@ -2790,10 +2804,12 @@ window.BP_STARTERS = [
     f.accept = a.font ? '.woff2,.woff,.ttf,.otf' : 'image/*';
     f.onchange = function () {
       var file = f.files && f.files[0]; if (!file) return;
-      snapshot();
-      setPath(S.pack.assets, path, localFileUrl(file, 'asset' + Date.now().toString(36) + (stkSeq++)));
-      update();
-      toast('已用本地文件预览「' + file.name + '」——导出前记得换成 https 公链', 'ok');
+      (a.font ? Promise.resolve(file) : shrinkImage(file, 'asset')).then(function (small) {
+        snapshot();
+        setPath(S.pack.assets, path, localFileUrl(small, 'asset' + Date.now().toString(36) + (stkSeq++)));
+        update();
+        toast('已用本地文件预览「' + file.name + '」' + (a.font ? '' : shrinkNote(file, small)) + '——导出前记得换成 https 公链', 'ok');
+      }, function (e) { toast(e.message, 'err'); });
     };
     f.click();
   }
@@ -2887,6 +2903,43 @@ window.BP_STARTERS = [
     if (at) { var pl = stkPlace(at.doc, at.x, at.y, 72, 72); st.anchor = pl.anchor; st.corner = pl.corner; st.x = pl.x; st.y = pl.y; st.w = pl.w; }
     stickers().push(st); S.stk = stickers().length - 1; update();
   }
+  // V1.7.3 本地图先压一遍：转 WebP，限长边和体积（动图、SVG 不动，只限大小）
+  var SHRINK = { asset: { side: 1600, bytes: 400 * 1024 }, sticker: { side: 800, bytes: 200 * 1024 } };
+  var RAW_MAX = 1024 * 1024;
+  function shrinkImage(file, kind) {
+    var lim = SHRINK[kind] || SHRINK.asset;
+    if (/svg|gif/.test(file.type)) {
+      if (file.size > RAW_MAX) return Promise.reject(new Error((/gif/.test(file.type) ? '动图' : 'SVG') + '超过 1 MB，请先压小再用'));
+      return Promise.resolve(file);
+    }
+    return new Promise(function (ok, fail) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(u);
+        var k = Math.min(1, lim.side / Math.max(im.naturalWidth, im.naturalHeight));
+        var w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(im, 0, 0, w, h);
+        var q = 0.86;
+        (function go() {
+          cv.toBlob(function (blob) {
+            if (!blob) { fail(new Error('浏览器压不了这张图')); return; }
+            if (blob.size > lim.bytes && q > 0.45) { q -= 0.12; go(); return; }
+            if (blob.size > lim.bytes && cv.width > 320) {   // 质量压到底还大：再缩一圈
+              var c2 = document.createElement('canvas'); c2.width = Math.round(cv.width * 0.75); c2.height = Math.round(cv.height * 0.75);
+              c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height); cv = c2; q = 0.8; go(); return;
+            }
+            var base = String(file.name || 'image').replace(/\.[^.]+$/, '');
+            var out = new File([blob.size < file.size || k < 1 ? blob : file], blob.size < file.size || k < 1 ? base + '.webp' : file.name, { type: blob.size < file.size || k < 1 ? 'image/webp' : file.type });
+            ok(out);
+          }, 'image/webp', q);
+        })();
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); fail(new Error('读不了这张图')); };
+      im.src = u;
+    });
+  }
+  function shrinkNote(a, b) { return b.size < a.size ? '（已压缩 ' + fmtBytes(a.size) + ' → ' + fmtBytes(b.size) + '）' : '（' + fmtBytes(b.size) + '）'; }
   function localFileUrl(file, key) {
     if (S.local[key]) URL.revokeObjectURL(S.local[key]);
     S.local[key] = URL.createObjectURL(file);
@@ -2895,8 +2948,10 @@ window.BP_STARTERS = [
   var stkSeq = 0;
   function addLocalSticker(file, at) {
     if (!/^image\//.test(file.type)) { toast('只能贴图片文件', 'err'); return; }
-    addSticker(localFileUrl(file, 'stk' + Date.now().toString(36) + (stkSeq++)), at);
-    toast('已用本地图「' + file.name + '」预览——导出前记得换成 https 公链', 'ok');
+    shrinkImage(file, 'sticker').then(function (small) {
+      addSticker(localFileUrl(small, 'stk' + Date.now().toString(36) + (stkSeq++)), at);
+      toast('已用本地图「' + file.name + '」预览' + shrinkNote(file, small) + '——导出前记得换成 https 公链', 'ok');
+    }, function (e) { toast(e.message, 'err'); });
   }
   function stkCommit(i, fn) { var st = stickers()[i]; if (!st) return; snapshot(); fn(st); update(); }
   function dupSticker(i) {
@@ -2925,7 +2980,7 @@ window.BP_STARTERS = [
     ed.innerHTML = '<div class="stk-ed"><div class="asset-h"><b>第 ' + (S.stk + 1) + ' 张贴纸</b><small>在右边拖动位置、拖蓝点改大小</small></div>' +
       '<div class="asset-row"><input class="in" id="stk-u" value="' + esc(isLocal(st.url) ? '' : st.url) + '" placeholder="' + (isLocal(st.url) ? '（本地图）换成 https 公链…' : 'https://…') + '" spellcheck="false" autocomplete="off"><button class="btn sm ghost" id="stk-relocal">换本地图</button></div>' +
       '<div class="asset-st ' + state[0] + '">' + state[1] + '</div>' +
-      '<div class="row"><span>吸附</span>' + seg('anchor', [['shell', '面板'], ['header', '顶栏'], ['nav', '导航栏']]) + '<span>层级</span>' + seg('z', [['over', '盖在上面'], ['under', '垫在下面']]) + '</div>' +
+      '<div class="row"><span>吸附</span>' + seg('anchor', [['shell', '面板'], ['header', '顶栏'], ['nav', '导航栏']]) + '<span>层级</span>' + seg('z', [['over', '盖在上面'], ['mid', '夹层'], ['under', '垫在底下']]) + '</div>' +
       '<div class="row"><span>显示</span>' + seg('only', [['both', '日夜都显示'], ['day', '只日间'], ['night', '只夜间']]) + '<label><input type="checkbox" id="stk-flip"' + (st.flip ? ' checked' : '') + '> 左右翻转</label></div>' +
       '<div class="row">' + rng('w', '大小', 2, 100, 0.5, function (v) { return v + '%'; }) + rng('rot', '旋转', -180, 180, 1, function (v) { return v + '°'; }) + rng('op', '透明', 0.1, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; }) + '</div>' +
       '<div class="row"><button class="btn sm ghost" data-stka="dup">复制一张</button><button class="btn sm ghost" data-stka="up">往上一层</button><button class="btn sm ghost" data-stka="down">往下一层</button><button class="btn sm ghost" data-stka="del" style="color:var(--ui-red)">删除</button></div></div>';
@@ -3033,7 +3088,7 @@ window.BP_STARTERS = [
       else { var j = a.dataset.stka === 'up' ? i + 1 : i - 1; if (j < 0 || j >= list.length) return; snapshot(); list.splice(j, 0, list.splice(i, 1)[0]); S.stk = j; update(); }
       if (e.target.id === 'stk-relocal') return;
     });
-    pane.addEventListener('click', function (e) { if (e.target.id === 'stk-relocal') pickImg(function (file) { stkCommit(S.stk, function (st) { st.url = localFileUrl(file, 'stk' + Date.now().toString(36) + (stkSeq++)); }); }); });
+    pane.addEventListener('click', function (e) { if (e.target.id === 'stk-relocal') pickImg(function (file) { var i = S.stk; shrinkImage(file, 'sticker').then(function (small) { stkCommit(i, function (st) { st.url = localFileUrl(small, 'stk' + Date.now().toString(36) + (stkSeq++)); }); toast('已换图' + shrinkNote(file, small), 'ok'); }, function (er) { toast(er.message, 'err'); }); }); });
     pane.addEventListener('input', function (e) {
       var t = e.target, st = stickers()[S.stk]; if (!st) return;
       if (t.id === 'stk-u') { markEdit(); st.url = t.value.trim(); update(); }
