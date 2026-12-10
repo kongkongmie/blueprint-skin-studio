@@ -391,7 +391,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.4</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.5</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -558,7 +558,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
         <section class="pane" data-pane="f">
           <div class="sec">
             <h3><span class="tag">STICKER</span>自由贴纸 · 拖到面板上</h3>
-            <div class="note info"><b>怎么贴：</b>把图片文件直接拖到右边的主脑面板上，或者在下面贴一个 https 链接。<b>挪位置</b>：在右边按住贴纸拖；<b>改大小</b>：拖贴纸右下角的蓝点。选中后按 <code>Delete</code> 删、<code>Ctrl+D</code> 复制、方向键微调。<br><b>位置怎么算：</b>贴在「面板」上的贴纸按一屏面板的比例定位，固定在屏幕上，不跟着内容滚动（预览里的面板和酒馆里一样是一屏高，滚动里面的内容就能看到效果）。贴在顶栏、导航栏上的就跟着那一条走。</div>
+            <div class="note info"><b>怎么贴：</b>把图片文件直接拖到右边的主脑面板上，或者在下面贴一个 https 链接。<b>挪位置</b>：在右边按住贴纸拖；<b>改大小</b>：拖贴纸右下角的蓝点。选中后按 <code>Delete</code> 删、<code>Ctrl+D</code> 复制、方向键微调。<br><b>位置怎么算：</b>贴在「面板」上的贴纸按一屏面板的比例定位，固定在屏幕上，不跟着内容滚动（预览里的面板和酒馆里一样是一屏高，滚动里面的内容就能看到效果）。贴在顶栏、导航栏上的就跟着那一条走。<b>想让贴纸一直挂在某张卡上</b>（比如工具箱的角），吸附选「内容」：它跟着内容一起滚，只在首页显示。</div>
             <p class="hint">贴纸会吸在面板、顶栏或导航栏最近的那个角上，位置和大小都按比例记——手机和电脑上都待在同一个地方。用上面的「预览宽度」两种都看一眼。最多 24 张。</p>
             <div class="tb-row"><span class="lbl">预览宽度</span><span class="seg" id="stk-pw"><button data-w="" class="on">跟窗口</button><button data-w="390">手机 390</button><button data-w="620">电脑 620</button></span></div>
             <div class="asset-row"><input class="in" id="stk-url" placeholder="https://… 贴纸图片链接（透明底 PNG / SVG / GIF 最好）" spellcheck="false" autocomplete="off"><button class="btn sm pri" id="stk-add">贴上</button><button class="btn sm ghost" id="stk-local" title="先用本机图片看效果（导出前要换成公链）">本地图</button></div>
@@ -800,6 +800,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 (function (global) {
   'use strict';
   /*@bp-mod:skins*/
+/*@bp-mod:skins*/
 // 蓝图主脑-美化皮肤库（按需加载·保持关闭）v20261210.1（V1.6.7 起认模块皮肤）
 // 集中存放五条大美化（TOP / 远景 / 分支选择器 / 分支悬浮窗 / 玻璃温室）的空明、汐光、像素皮肤及共用精修，消除重复并按当前激活皮肤单份注入。
 var __bpMod = function(scope) {
@@ -898,7 +899,7 @@ var __bpMod = function(scope) {
         };
     }
     // V1.6.3 自由贴纸：锚在面板 / 顶栏 / 导航栏的某个角，位置和宽度都按锚点的百分比存，换屏幕跟着缩放。
-    const STK_ANCHORS = ['shell', 'header', 'nav'], STK_CORNERS = ['tl', 'tr', 'bl', 'br'], STK_MAX = 24;
+    const STK_ANCHORS = ['shell', 'header', 'nav', 'main'], STK_CORNERS = ['tl', 'tr', 'bl', 'br'], STK_MAX = 24;
     function normalizeStickers(raw) {
         if (!Array.isArray(raw)) return [];
         const out = [];
@@ -911,6 +912,9 @@ var __bpMod = function(scope) {
                 rot: Math.round(clamped(v.rot, 0, -180, 180)), op: round2(clamped(v.op, 1, 0.1, 1)),
                 z: allowed(v.z, ['over', 'mid', 'under'], 'over'), flip: v.flip === true, only: allowed(v.only, ['both', 'day', 'night'], 'both'),
             });
+            // V1.6.8 吸附「内容」：只在首页，跟着内容滚；y 是离内容顶端的像素，只认上面两个角
+            const last = out[out.length - 1];
+            if (last.anchor === 'main') { last.corner = last.corner[1] === 'r' ? 'tr' : 'tl'; last.y = Math.round(clamped(v.y, 40, -200, 6000)); }
             if (out.length >= STK_MAX) break;
         }
         return out;
@@ -1334,7 +1338,7 @@ var __bpMod = function(scope) {
     }
     function stickerStyle(s) {
         const top = s.corner[0] === 't', left = s.corner[1] === 'l';
-        return `${left ? 'left' : 'right'}:${s.x}%;${top ? 'top' : 'bottom'}:${s.y}%;width:clamp(12px,${s.w}%,520px);opacity:${s.op};`
+        return `${left ? 'left' : 'right'}:${s.x}%;${top ? 'top' : 'bottom'}:${s.y}${s.anchor === 'main' ? 'px' : '%'};width:clamp(12px,${s.w}%,520px);opacity:${s.op};`
             + `transform:translate(${left ? '-50%' : '50%'},${top ? '-50%' : '50%'}) rotate(${s.rot}deg)${s.flip ? ' scaleX(-1)' : ''};z-index:${s.z === 'under' ? -1 : s.z === 'mid' ? 1 : 3}`;
     }
     const escAttr = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1355,12 +1359,16 @@ var __bpMod = function(scope) {
         css += cssRule(`${P} .fh-stk-layer${stronger}`, 'position:absolute;inset:0;pointer-events:none;writing-mode:horizontal-tb');
         css += cssRule(`${P} .fh-stk${stronger}`, 'position:absolute;display:block;max-width:none;height:auto;margin:0;pointer-events:none;user-select:none;-webkit-user-drag:none');
         css += cssRule([`${root}[data-bp-mode="night"] ${panel} .fh-stk[data-only="day"]`, `${root}[data-bp-mode="day"] ${panel} .fh-stk[data-only="night"]`], 'display:none!important');
+        if (pack.stickers.some(s => s.anchor === 'main')) {   // V1.6.8 内容层：贴在滚动区顶上、高度 0，跟着内容走
+            css += cssRule(`${P} .fh-main${stronger}`, 'position:relative');
+            css += cssRule(`${P} .fh-stk-layer[data-anchor="main"]${stronger}`, 'inset:0 0 auto 0;height:0');
+        }
         // V1.6.7.1 夹层：贴纸 z-index 1；卡片里的内容、顶栏/导航栏里的东西抬到 2，卡片底色留在下面。
         // 整条包在 :where() 里零权重，原本就定了 position / z-index 的元素照旧。
         const mids = new Set(pack.stickers.filter(s => s.z === 'mid').map(s => s.anchor));
         if (mids.size) {
             const lift = [];
-            if (mids.has('shell')) {
+            if (mids.has('shell') || mids.has('main')) {
                 // 卡片、或装着卡片的盒子，它们的「不装卡片」的子元素抬上去；卡片和装卡片的盒子本身（底色）留在下面
                 const C = SHAPE_CARDS.slice(4, -1);
                 lift.push(`${P} .fh-main :is(${C},:has(${C}))>:not(${C},:has(${C}),.fh-stk-layer)`, `${P} .fh-main>:not(${C},:has(${C}),.fh-stk-layer)`);
@@ -1765,7 +1773,7 @@ var __bpMod = function(scope) {
         return out;
     }
     function dpPalette(tone, mode) { return customFor(tone)?.dpPalette[mode === 'day' ? 'day' : 'night'] || null; }
-    return Object.freeze({ version: '20261210.2', cssFor, hostCssFor, dpPalette, registerCustomSkins, upsertCustomSkin, removeCustomSkin, stickerLayerHtml, cleanUrl,
+    return Object.freeze({ version: '20261210.3', cssFor, hostCssFor, dpPalette, registerCustomSkins, upsertCustomSkin, removeCustomSkin, stickerLayerHtml, cleanUrl,
         setModules, moduleHostCss, moduleKeys: Object.keys(MODULE_KEYS),
         normalizeSkinPack, compileSkinPack, sanitizeAndScopeCss, polishCss: DATA.polishCss, polishJs: DATA.polishJs });
 };
@@ -2861,12 +2869,13 @@ window.BP_STARTERS = [
   function stkProblems() { return stickers().map(function (st, i) { return [i, urlState(st.url)]; }).filter(function (x) { return x[1][0] !== 'ok'; }); }
   function stkSub(html) { return String(html || '').replace(/https:\/\/bp-local\.invalid\/[^"')\s]+/g, function (u) { return S.local[localKey(u)] || 'about:blank'; }); }
   function stageShell(doc) { return doc && doc.querySelector('#fruit-heart-v6 .fh-shell'); }
-  function anchorEl(doc, anchor) { var sh = stageShell(doc); return !sh ? null : anchor === 'header' ? sh.querySelector('.fh-header') : anchor === 'nav' ? sh.querySelector('.fh-bottom-nav') : sh; }
+  function anchorEl(doc, anchor) { var sh = stageShell(doc); return !sh ? null : anchor === 'header' ? sh.querySelector('.fh-header') : anchor === 'nav' ? sh.querySelector('.fh-bottom-nav') : anchor === 'main' ? sh.querySelector('.fh-main') : sh; }
   function renderStageStickers(st, skipEditMode) {
     var doc = st.fr.contentDocument, sh = stageShell(doc); if (!sh) return;
     sh.querySelectorAll('.fh-stk-layer').forEach(function (n) { n.remove(); });
     var p = previewPack(), map = stkValidIdx();
-    ['shell', 'header', 'nav'].forEach(function (a) {
+    ['shell', 'header', 'nav', 'main'].forEach(function (a) {
+      if (a === 'main' && (st.panelPage || 'overview') !== 'overview') return;   // 「内容」贴纸只在首页
       var host = anchorEl(doc, a), html = stkSub(Core.stickerLayerHtml(p, a)); if (!host || !html) return;
       host.insertAdjacentHTML('beforeend', html);
     });
@@ -2906,6 +2915,11 @@ window.BP_STARTERS = [
     var inside = function (el) { if (!el) return false; var r = el.getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom && hPx <= r.height * 1.15; };
     var anchor = force || (inside(head) ? 'header' : inside(nav) ? 'nav' : 'shell');
     var r = anchorEl(doc, anchor).getBoundingClientRect();
+    if (anchor === 'main') {   // V1.7.5 跟着内容滚：x 按内容宽度 %，y 是离内容顶端的像素（含已经滚过的）
+      var mn = anchorEl(doc, 'main'), mx = cx - r.left - mn.clientLeft, ml = mx <= mn.clientWidth - mx, rd2 = function (v) { return Math.round(v * 100) / 100; };
+      return { anchor: 'main', corner: ml ? 'tl' : 'tr', x: rd2(Math.max(-30, Math.min(130, (ml ? mx : mn.clientWidth - mx) / mn.clientWidth * 100))),
+        y: Math.round(Math.max(-200, Math.min(6000, cy - r.top - mn.clientTop + mn.scrollTop))), w: rd2(Math.max(2, Math.min(100, wPx / mn.clientWidth * 100))) };
+    }
     var left = cx - r.left <= r.right - cx, top = cy - r.top <= r.bottom - cy, rd = function (v) { return Math.round(v * 100) / 100; };
     return { anchor: anchor, corner: (top ? 't' : 'b') + (left ? 'l' : 'r'),
       x: rd(Math.max(-30, Math.min(130, (left ? cx - r.left : r.right - cx) / r.width * 100))),
@@ -3000,7 +3014,7 @@ window.BP_STARTERS = [
     ed.innerHTML = '<div class="stk-ed"><div class="asset-h"><b>第 ' + (S.stk + 1) + ' 张贴纸</b><small>在右边拖动位置、拖蓝点改大小</small></div>' +
       '<div class="asset-row"><input class="in" id="stk-u" value="' + esc(isLocal(st.url) ? '' : st.url) + '" placeholder="' + (isLocal(st.url) ? '（本地图）换成 https 公链…' : 'https://…') + '" spellcheck="false" autocomplete="off"><button class="btn sm ghost" id="stk-relocal">换本地图</button></div>' +
       '<div class="asset-st ' + state[0] + '">' + state[1] + '</div>' +
-      '<div class="row"><span>吸附</span>' + seg('anchor', [['shell', '面板'], ['header', '顶栏'], ['nav', '导航栏']]) + '<span>层级</span>' + seg('z', [['over', '盖在上面'], ['mid', '夹层'], ['under', '垫在底下']]) + '</div>' +
+      '<div class="row"><span>吸附</span>' + seg('anchor', [['shell', '面板'], ['header', '顶栏'], ['nav', '导航栏'], ['main', '内容']]) + '<span>层级</span>' + seg('z', [['over', '盖在上面'], ['mid', '夹层'], ['under', '垫在底下']]) + '</div>' +
       '<div class="row"><span>显示</span>' + seg('only', [['both', '日夜都显示'], ['day', '只日间'], ['night', '只夜间']]) + '<label><input type="checkbox" id="stk-flip"' + (st.flip ? ' checked' : '') + '> 左右翻转</label></div>' +
       '<div class="row">' + rng('w', '大小', 2, 100, 0.5, function (v) { return v + '%'; }) + rng('rot', '旋转', -180, 180, 1, function (v) { return v + '°'; }) + rng('op', '透明', 0.1, 1, 0.05, function (v) { return Math.round(v * 100) + '%'; }) + '</div>' +
       '<div class="row"><button class="btn sm ghost" data-stka="dup">复制一张</button><button class="btn sm ghost" data-stka="up">往上一层</button><button class="btn sm ghost" data-stka="down">往下一层</button><button class="btn sm ghost" data-stka="del" style="color:var(--ui-red)">删除</button></div></div>';
@@ -3039,7 +3053,7 @@ window.BP_STARTERS = [
         var ar = anchorEl(doc, sticker.anchor).getBoundingClientRect();
         sticker.w = Math.round(Math.max(2, Math.min(100, Math.max(12, d.w + dx) / ar.width * 100)) * 100) / 100;
       } else {
-        var pl = stkPlace(doc, d.cx + dx, d.cy + dy, d.w, d.h);
+        var pl = stkPlace(doc, d.cx + dx, d.cy + dy, d.w, d.h, sticker.anchor === 'main' ? 'main' : '');
         sticker.anchor = pl.anchor; sticker.corner = pl.corner; sticker.x = pl.x; sticker.y = pl.y; sticker.w = pl.w;
       }
       update();
@@ -3074,7 +3088,8 @@ window.BP_STARTERS = [
       var k = e.shiftKey ? 2 : 0.5, left = st.corner[1] === 'l', top = st.corner[0] === 't';
       if (e.key === 'ArrowLeft') st.x += left ? -k : k; if (e.key === 'ArrowRight') st.x += left ? k : -k;
       if (e.key === 'ArrowUp') st.y += top ? -k : k; if (e.key === 'ArrowDown') st.y += top ? k : -k;
-      st.x = Math.max(-30, Math.min(130, Math.round(st.x * 100) / 100)); st.y = Math.max(-30, Math.min(130, Math.round(st.y * 100) / 100)); update();
+      if (st.anchor === 'main' && /^Arrow(Up|Down)$/.test(e.key)) st.y += (e.key === 'ArrowUp' ? -1 : 1) * (e.shiftKey ? 10 : 2) - (e.key === 'ArrowUp' ? -k : k);   // 内容贴纸的 y 是像素
+      st.x = Math.max(-30, Math.min(130, Math.round(st.x * 100) / 100)); st.y = st.anchor === 'main' ? Math.max(-200, Math.min(6000, Math.round(st.y))) : Math.max(-30, Math.min(130, Math.round(st.y * 100) / 100)); update();
     }
   }
   function bindStickers() {
