@@ -27,6 +27,7 @@ const LIM = {
   nameLen: 60, authorLen: 40, reason: 200,
   maxImgs: 8,
   postPerDay: 6, putPerDay: 30, reportPerDay: 12,
+  assetBytes: 600 * 1024, assetPerDay: 30,   // 工坊「一键转公链」：单张 ≤ 600 KB（工坊先压过），每人每天 30 张
 };
 const DAY = 86400000;
 const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -133,6 +134,10 @@ async function route(request, env, url, p) {
   if (p === '/api/skins') {
     if (m === 'GET') return listSkins(env, url);
     if (m === 'POST') return createSkin(request, env);
+    throw new HttpError(405, '不支持的请求方法');
+  }
+  if (p === '/api/assets') {
+    if (m === 'POST') return uploadAsset(request, env);
     throw new HttpError(405, '不支持的请求方法');
   }
   if (p === '/api/admin/skins' && m === 'GET') return adminList(request, env, url);
@@ -675,9 +680,33 @@ async function adminStatus(request, env, id) {
   return json(toSkin(await loadRow(env, id), true));
 }
 
+/* ---------------- 工坊素材：一键转公链 ---------------- */
+// 登录的 Discord 用户把工坊里的本地图（素材槽 / 贴纸）传上来，换一个公开网址。
+// 存在同一个 KV；路径 a/<账号指纹 8 位>/<随机 16 位>.<ext>，站主能按账号找到、删掉。
+// 限流按账号记（rate 表 ip_hash 列放「u:账号指纹」），不用新表。
+async function uploadAsset(request, env) {
+  const user = await requireUser(request, env);
+  const who = 'u:' + (await sha256((env.IP_SALT || 'bss-dev-salt') + '|' + user.id));
+  await rateCheck(env, who, 'asset', LIM.assetPerDay);
+  const cl = Number(request.headers.get('Content-Length') || 0);
+  if (cl > LIM.assetBytes + 64 * 1024) throw new HttpError(413, '图片太大了（单张 ≤ 600 KB，工坊会先帮你压）');
+  const { fd } = await readForm(request);
+  const f = fd.get('file');
+  if (!f || typeof f === 'string') throw bad('没收到图片');
+  if (f.size > LIM.assetBytes) throw new HttpError(413, '图片太大了（单张 ≤ 600 KB，工坊会先帮你压）');
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const info = sniffImage(buf);
+  if (!info) throw bad('只收 png / webp / jpeg；动图和 SVG 请用你自己的图床');
+  const key = `a/${who.slice(2, 10)}/${randHex8()}${randHex8()}.${info.ext}`;
+  await store(env).put(key, buf, { httpMetadata: { contentType: info.type } });
+  await rateAdd(env, who, 'asset');
+  const home = (env.HOME_ORIGIN || DEFAULT_HOME).replace(/\/+$/, '');
+  return json({ url: home + PREFIX + '/f/' + key, key, bytes: buf.length, w: info.w, h: info.h }, 201);
+}
+
 /* ---------------- 文件 ---------------- */
 async function serveFile(request, env, key) {
-  if (!/^(skins|img)\/[a-z2-7]{10}\/[0-9a-f]{8}\.(json|png|webp|jpg)$/.test(key)) throw new HttpError(404, '文件不存在');
+  if (!/^(?:(skins|img)\/[a-z2-7]{10}\/[0-9a-f]{8}\.(json|png|webp|jpg)|a\/[0-9a-f]{8}\/[0-9a-f]{16}\.(png|webp|jpg))$/.test(key)) throw new HttpError(404, '文件不存在');
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, '不支持的请求方法');
   const obj = await store(env).get(key);
   if (!obj) throw new HttpError(404, '文件不存在');

@@ -68,6 +68,18 @@
       }).catch(function () { reply({ type: 'bss-detail', id: id, ok: false, error: '网络出错了' }); });
       return;
     }
+    if (d.type === 'bss-asset') {          // 工坊「一键转公链」：一次一张，小窗不关，方便接着传
+      var rid = String(d.rid || '');
+      if (!(d.blob instanceof Blob)) { reply({ type: 'bss-asset', rid: rid, ok: false, error: '没收到图片' }); return; }
+      say('正在上传图片…');
+      var fa = new FormData();
+      fa.set('file', d.blob, 'asset');
+      api('/api/assets', { method: 'POST', body: fa }).then(function (r) {
+        if (r.ok) { reply({ type: 'bss-asset', rid: rid, ok: true, data: r.j }); say('已上传，可以继续，也可以关掉这个小窗', 'ok'); }
+        else { reply({ type: 'bss-asset', rid: rid, ok: false, status: r.status, error: errOf(r), login: !!(r.j && r.j.login) }); say(errOf(r), 'err'); }
+      }).catch(function () { reply({ type: 'bss-asset', rid: rid, ok: false, status: 0, error: '网络出错了' }); say('网络出错了', 'err'); });
+      return;
+    }
     if (d.type === 'bss-publish') {
       if (busy) return;
       busy = true; say('正在发表…');

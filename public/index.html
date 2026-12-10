@@ -131,6 +131,12 @@ select.in{padding-right:6px}
 .notes{display:grid;gap:6px}
 .note{font-size:12px;border-radius:9px;padding:7px 10px;line-height:1.5;border:1px solid}
 .note.warn{background:var(--ui-warn-bg);border-color:var(--ui-warn-line);color:#6e4708}
+.cloud-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:10px;padding:9px 11px;border:1px solid var(--ui-acc);border-radius:10px;background:var(--ui-acc-soft)}
+.cloud-bar[hidden]{display:none}
+.cloud-t{display:grid;gap:2px;min-width:0}
+.cloud-t b{font-size:12.5px}
+.cloud-t small{font-size:11px;line-height:1.5;color:var(--ui-ink3)}
+.cloud-warn{grid-column:1/-1;margin:0;font-size:11px;line-height:1.5;color:#8a4b12}
 .note.ok{background:var(--ui-ok-bg);border-color:#bfe3d0;color:var(--ui-ok)}
 .note.info{background:#eef3f9;border-color:#d3deeb;color:#2f4867}
 .note code{font:11.5px var(--ui-mono);background:#0000000d;padding:0 4px;border-radius:4px}
@@ -545,6 +551,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
             <div class="note warn"><b>只收公链。</b>图片和字体要先传到图床或 CDN，拿到 <code>https://</code> 开头的链接再贴进来。本地文件可以点「本地预览」先看效果，但<b>导出前必须换成公链</b>——base64 和本地图会把皮肤包撑大、让酒馆变卡，别人也用不了。</div>
             <p class="hint">每张图都能调「显出程度」：越低越淡，字越清楚。素材全是可选的，留空就不用。</p>
             <div id="assets" style="display:grid;gap:8px"></div>
+            <div class="cloud-bar" id="cloud-d" hidden></div>
           </div>
         </section>
         <!-- ===== 模块 F：自由贴纸（V1.6.3） ===== -->
@@ -557,7 +564,8 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
             <div class="asset-row"><input class="in" id="stk-url" placeholder="https://… 贴纸图片链接（透明底 PNG / SVG / GIF 最好）" spellcheck="false" autocomplete="off"><button class="btn sm pri" id="stk-add">贴上</button><button class="btn sm ghost" id="stk-local" title="先用本机图片看效果（导出前要换成公链）">本地图</button></div>
             <div class="stk-list" id="stk-list"></div>
             <div id="stk-ed"></div>
-            <div class="note warn">本地图只能预览。导出前要把每张贴纸换成 https 公链（选中贴纸后在链接框里改）。</div>
+            <div class="cloud-bar" id="cloud-f" hidden></div>
+            <div class="note warn">本地图只能预览。导出前要换成 https 公链：选中贴纸后在链接框里贴你自己的图床链接，或者用上面的「☁ 一键转公链」。</div>
           </div>
         </section>
         <!-- ===== 模块 E：进阶 DIY ===== -->
@@ -2218,7 +2226,7 @@ window.BP_STARTERS = [
     if (sbad.length) {
       setTab('f'); S.stk = sbad[0][0]; update();
       $('#stk-u').focus();
-      toast('请给第 ' + sbad.map(function (x) { return x[0] + 1; }).join('、') + ' 张贴纸填写 https 图片链接，或删除这张贴纸', 'err');
+      toast('第 ' + sbad.map(function (x) { return x[0] + 1; }).join('、') + ' 张贴纸还没有 https 公链：贴你自己的图床链接，或者点「☁ 一键转公链」', 'err');
       return false;
     }
     var bad = assetProblems();
@@ -2226,7 +2234,7 @@ window.BP_STARTERS = [
       setTab('d');
       var el = $('[data-asset="' + bad[0].path + '"]');
       setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 30);
-      toast('「' + bad.map(function (a) { return a.label; }).join('」「') + '」还不是 https 公链：本地图只能预览，请先传到图床再贴链接', 'err');
+      toast('「' + bad.map(function (a) { return a.label; }).join('」「') + '」还不是 https 公链：贴你自己的图床链接，或者点下面的「☁ 一键转公链」', 'err');
       return false;
     }
     return true;
@@ -3107,6 +3115,7 @@ window.BP_STARTERS = [
     catch (e) { toast('编译出错：' + e.message, 'err'); return; }
     renderSlots(); renderRadar(); renderContrast(); syncShape(); if (S.stk >= stickers().length) S.stk = -1; renderStkPanel(); if ($('#assets').children.length) syncAssets(); else renderAssets();
     clearTimeout(upT); upT = setTimeout(applyAllStages, 40);
+    renderCloud();
     var draft = JSON.stringify({ pack: S.pack, idAuto: S.idAuto, t: Date.now() });
     Object.keys(S.local).forEach(function (key) {
       var prefix = LOCAL_HOST + encodeURIComponent(key) + '/';
@@ -3881,6 +3890,61 @@ window.BP_STARTERS = [
     return String(str || '').split(/[,，、;；]+/).map(function (t) { return t.trim(); }).filter(Boolean);
   }
 
+  /* ---- V1.7.3 一键转公链：本地图经蓝乐园小窗传到皮肤广场的存储（Cloudflare KV），换回 https 公链 ---- */
+  var CLOUD = { busy: false, msg: '' };
+  var CLOUD_MAX = 600 * 1024;
+  function localRefs() {
+    var out = [];
+    ASSETS.forEach(function (a) { if (!a.path || a.font) return; var u = getPath(S.pack.assets, a.path); if (isLocal(u) && S.local[localKey(u)] && out.indexOf(u) < 0) out.push(u); });
+    stickers().forEach(function (st) { if (isLocal(st.url) && S.local[localKey(st.url)] && out.indexOf(st.url) < 0) out.push(st.url); });
+    return out;
+  }
+  function renderCloud() {
+    var n = localRefs().length;
+    ['#cloud-d', '#cloud-f'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.hidden = !n && !CLOUD.busy;
+      if (el.hidden) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="cloud-t"><b>' + (CLOUD.busy ? '正在上传' + CLOUD.msg + '…' : '有 ' + n + ' 张本地图还不是公链') + '</b>' +
+        '<small>两种做法任选：贴你自己图床的 https 链接；或者一键存到蓝乐园换公链（要登录 Discord，每张 ≤ 600 KB，每人每天 30 张）。</small></div>' +
+        '<button type="button" class="btn sm pri" data-cloud-go' + (CLOUD.busy ? ' disabled' : '') + '>☁ 一键转公链</button>' +
+        '<p class="cloud-warn">蓝乐园是免费空间，满了或者不合适的图可能会被清理。原图请自己留好一份，皮肤包也记得导出保存。</p>';
+    });
+  }
+  async function cloudGo() {
+    if (CLOUD.busy) return;
+    var refs = localRefs();
+    if (!refs.length) { toast('没有需要转的本地图'); return; }
+    if (!BR.win || BR.win.closed) { BR.user = undefined; if (!brOpen()) { toast('浏览器拦住了登录小窗：请允许本页弹出窗口后再点', 'err'); return; } }
+    CLOUD.busy = true;
+    var done = 0, fail = [];
+    for (var i = 0; i < refs.length; i++) {
+      var u = refs[i];
+      CLOUD.msg = '（' + (i + 1) + ' / ' + refs.length + '）'; renderCloud();
+      try {
+        var blob = await (await fetch(S.local[localKey(u)])).blob();
+        if (!/^image\/(png|webp|jpeg)$/.test(blob.type)) throw new Error('动图和 SVG 请用你自己的图床');
+        if (blob.size > CLOUD_MAX) throw new Error('超过 600 KB');
+        var res = await brRequest({ type: 'bss-asset', rid: String(i), blob: blob });
+        if (!res.ok) throw new Error(res.error || '上传失败');
+        var nu = res.data && res.data.url;
+        if (!nu) throw new Error('没拿到公链');
+        snapshot();
+        ASSETS.forEach(function (a) { if (a.path && getPath(S.pack.assets, a.path) === u) setPath(S.pack.assets, a.path, nu); });
+        stickers().forEach(function (st) { if (st.url === u) st.url = nu; });
+        done++;
+        CLOUD.busy = false; update(); CLOUD.busy = true;
+      } catch (e) {
+        fail.push(localName(u) + '：' + e.message);
+        if (/小窗被关掉|等待太久|太频繁/.test(e.message)) break;
+      }
+    }
+    CLOUD.busy = false; CLOUD.msg = ''; renderCloud();
+    if (fail.length) toast((done ? '转好 ' + done + ' 张；' : '') + '没转成：' + fail.join('；'), 'err');
+    else toast('已转好 ' + done + ' 张公链。原图自己留一份，蓝乐园的空间满了可能会清理', 'ok');
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cloud-go]')) cloudGo(); });
+
   /* ---- 发表中转小窗（bridge）客户端 ---- */
   var BR = { win: null, ready: false, user: undefined, req: null, timer: 0 };   // user: undefined 未连接 / null 未登录 / {name,avatarUrl,owner}
   function brOpen(url) {
@@ -3922,8 +3986,8 @@ window.BP_STARTERS = [
     if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
     if (d.type === 'bss-ready') { BR.ready = true; brSetUser(d.user || null); if (BR.req) brSend(BR.req.msg); }
     else if (d.type === 'bss-me') brSetUser(d.user || null);
-    else if (d.type === 'bss-need-login') { brSetUser(null); pubShowErr('请先在弹出的小窗里登录 Discord，登录后会自动继续。'); }
-    else if ((d.type === 'bss-detail' || d.type === 'bss-result') && BR.req) { var r = BR.req; BR.req = null; r.resolve(d); }
+    else if (d.type === 'bss-need-login') { brSetUser(null); pubShowErr('请先在弹出的小窗里登录 Discord，登录后会自动继续。'); if (CLOUD.busy) toast('请先在弹出的小窗里登录 Discord，登录后会自动接着传', 'ok'); }
+    else if ((d.type === 'bss-detail' || d.type === 'bss-result' || d.type === 'bss-asset') && BR.req) { var r = BR.req; BR.req = null; r.resolve(d); }
   });
   function pubHref(path) { return BASE + path; }
 
