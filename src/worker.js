@@ -181,6 +181,11 @@ async function ipHash(request, env) {
   return sha256((env.IP_SALT || 'bss-dev-salt') + '|' + ip);
 }
 
+// 用户「一键转公链」的图（a/ 开头）：绑了 R2 桶 IMAGES_R2 就存 R2（免费 10 GB），没绑就先存 KV。
+// 开通 R2 后：Cloudflare 后台建桶 → wrangler.jsonc 加 "r2_buckets": [{ "binding": "IMAGES_R2", "bucket_name": "<桶名>" }] → 推送。
+// 读的时候 R2 没有再回头查 KV，之前存在 KV 的图照样能看。
+function imageStore(env) { return env.IMAGES_R2 || store(env); }
+
 async function rateCheck(env, ip, kind, max) {
   const since = Date.now() - DAY;
   await env.DB.prepare('DELETE FROM rate WHERE ts < ?').bind(since).run();
@@ -698,7 +703,7 @@ async function uploadAsset(request, env) {
   const info = sniffImage(buf);
   if (!info) throw bad('只收 png / webp / jpeg；动图和 SVG 请用你自己的图床');
   const key = `a/${who.slice(2, 10)}/${randHex8()}${randHex8()}.${info.ext}`;
-  await store(env).put(key, buf, { httpMetadata: { contentType: info.type } });
+  await imageStore(env).put(key, buf, { httpMetadata: { contentType: info.type } });
   await rateAdd(env, who, 'asset');
   const home = (env.HOME_ORIGIN || DEFAULT_HOME).replace(/\/+$/, '');
   return json({ url: home + PREFIX + '/f/' + key, key, bytes: buf.length, w: info.w, h: info.h }, 201);
@@ -708,7 +713,8 @@ async function uploadAsset(request, env) {
 async function serveFile(request, env, key) {
   if (!/^(?:(skins|img)\/[a-z2-7]{10}\/[0-9a-f]{8}\.(json|png|webp|jpg)|a\/[0-9a-f]{8}\/[0-9a-f]{16}\.(png|webp|jpg))$/.test(key)) throw new HttpError(404, '文件不存在');
   if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, '不支持的请求方法');
-  const obj = await store(env).get(key);
+  let obj = key.startsWith('a/') ? await imageStore(env).get(key) : null;
+  if (!obj) obj = await store(env).get(key);
   if (!obj) throw new HttpError(404, '文件不存在');
   const h = new Headers(CORS);
   h.set('Content-Type', (obj.httpMetadata && obj.httpMetadata.contentType) || 'application/octet-stream');
