@@ -80,6 +80,20 @@
       }).catch(function () { reply({ type: 'bss-asset', rid: rid, ok: false, status: 0, error: '网络出错了' }); say('网络出错了', 'err'); });
       return;
     }
+    if (d.type === 'bss-assets') {        // 工坊「我传过的图」：列出自己传过的图
+      api('/api/assets').then(function (r) {
+        reply(r.ok ? { type: 'bss-assets', ok: true, data: r.j } : { type: 'bss-assets', ok: false, status: r.status, error: errOf(r), login: !!(r.j && r.j.login) });
+      }).catch(function () { reply({ type: 'bss-assets', ok: false, status: 0, error: '网络出错了' }); });
+      return;
+    }
+    if (d.type === 'bss-asset-del') {
+      var dk = String(d.key || '');
+      if (!/^a\/[0-9a-f]{8}\/[0-9a-f]{16}\.(png|webp|jpg)$/.test(dk)) { reply({ type: 'bss-asset-del', ok: false, error: '图片地址不对' }); return; }
+      api('/api/assets/' + dk, { method: 'DELETE' }).then(function (r) {
+        reply(r.ok ? { type: 'bss-asset-del', ok: true, key: dk } : { type: 'bss-asset-del', ok: false, status: r.status, error: errOf(r) });
+      }).catch(function () { reply({ type: 'bss-asset-del', ok: false, status: 0, error: '网络出错了' }); });
+      return;
+    }
     if (d.type === 'bss-publish') {
       if (busy) return;
       busy = true; say('正在发表…');

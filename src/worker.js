@@ -138,8 +138,10 @@ async function route(request, env, url, p) {
   }
   if (p === '/api/assets') {
     if (m === 'POST') return uploadAsset(request, env);
+    if (m === 'GET') return myAssets(request, env);
     throw new HttpError(405, '不支持的请求方法');
   }
+  if (p.startsWith('/api/assets/a/') && m === 'DELETE') return deleteAsset(request, env, decodeURIComponent(p.slice('/api/assets/'.length)));
   if (p === '/api/admin/skins' && m === 'GET') return adminList(request, env, url);
   let r;
   if ((r = p.match(/^\/api\/admin\/skins\/([a-z2-7]{10})\/status$/)) && m === 'POST') return adminStatus(request, env, r[1]);
@@ -689,6 +691,51 @@ async function adminStatus(request, env, id) {
 // 登录的 Discord 用户把工坊里的本地图（素材槽 / 贴纸）传上来，换一个公开网址。
 // 存在同一个 KV；路径 a/<账号指纹 8 位>/<随机 16 位>.<ext>，站主能按账号找到、删掉。
 // 限流按账号记（rate 表 ip_hash 列放「u:账号指纹」），不用新表。
+// 「我传过的图」：D1 里记一张小表（第一次用到时自己建，不用手动跑迁移）。KV 里的图本身不动。
+let assetsTableReady = null;
+function ensureAssetsTable(env) {
+  if (!assetsTableReady) assetsTableReady = env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS assets (key TEXT PRIMARY KEY, owner_id TEXT NOT NULL, bytes INTEGER NOT NULL DEFAULT 0, w INTEGER NOT NULL DEFAULT 0, h INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_assets_owner ON assets(owner_id, created_at DESC)'),
+  ]).catch((e) => { assetsTableReady = null; throw e; });
+  return assetsTableReady;
+}
+async function assetWho(env, user) { return 'u:' + (await sha256((env.IP_SALT || 'bss-dev-salt') + '|' + user.id)); }
+function assetUrl(env, key) { return (env.HOME_ORIGIN || DEFAULT_HOME).replace(/\/+$/, '') + PREFIX + '/f/' + key; }
+async function myAssets(request, env) {
+  const user = await requireUser(request, env);
+  await ensureAssetsTable(env);
+  const who = await assetWho(env, user);
+  let { results } = await env.DB.prepare('SELECT key, bytes, w, h, created_at FROM assets WHERE owner_id=? ORDER BY created_at DESC LIMIT 300').bind(user.id).all();
+  // 这个窗口上线前传的图没进表：一天最多补一次，从 KV 按前缀找回来
+  if (!results.length) {
+    const since = Date.now() - DAY;
+    const done = await env.DB.prepare("SELECT COUNT(*) AS c FROM rate WHERE ip_hash=? AND kind='assetscan' AND ts>=?").bind(who, since).first();
+    if (!(done && done.c)) {
+      await rateAdd(env, who, 'assetscan');
+      const ls = await env.FILES.list({ prefix: `a/${who.slice(2, 10)}/`, limit: 300 });
+      const now = Date.now();
+      for (const k of ls.keys || []) await env.DB.prepare('INSERT OR IGNORE INTO assets (key, owner_id, bytes, w, h, created_at) VALUES (?,?,0,0,0,?)').bind(k.name, user.id, now).run();
+      if ((ls.keys || []).length) ({ results } = await env.DB.prepare('SELECT key, bytes, w, h, created_at FROM assets WHERE owner_id=? ORDER BY created_at DESC LIMIT 300').bind(user.id).all());
+    }
+  }
+  const used = await env.DB.prepare("SELECT COUNT(*) AS c FROM rate WHERE ip_hash=? AND kind='asset' AND ts>=?").bind(who, Date.now() - DAY).first();
+  return json({ items: results.map((r) => ({ key: r.key, url: assetUrl(env, r.key), bytes: r.bytes, w: r.w, h: r.h, createdAt: r.created_at })), today: used && used.c || 0, perDay: LIM.assetPerDay, maxBytes: LIM.assetBytes });
+}
+async function deleteAsset(request, env, key) {
+  const user = await requireUser(request, env);
+  if (!/^a\/[0-9a-f]{8}\/[0-9a-f]{16}\.(png|webp|jpg)$/.test(key)) throw new HttpError(404, '没有这张图');
+  await ensureAssetsTable(env);
+  const who = await assetWho(env, user);
+  const row = await env.DB.prepare('SELECT owner_id FROM assets WHERE key=?').bind(key).first();
+  const mine = (row && row.owner_id === user.id) || key.startsWith(`a/${who.slice(2, 10)}/`);
+  if (!mine && !user.owner) throw new HttpError(403, '只能删自己传的图');
+  await imageStore(env).delete(key);
+  if (env.IMAGES_R2) await store(env).delete(key).catch(() => {});
+  await env.DB.prepare('DELETE FROM assets WHERE key=?').bind(key).run();
+  return json({ ok: true, key });
+}
+
 async function uploadAsset(request, env) {
   const user = await requireUser(request, env);
   const who = 'u:' + (await sha256((env.IP_SALT || 'bss-dev-salt') + '|' + user.id));
@@ -705,8 +752,8 @@ async function uploadAsset(request, env) {
   const key = `a/${who.slice(2, 10)}/${randHex8()}${randHex8()}.${info.ext}`;
   await imageStore(env).put(key, buf, { httpMetadata: { contentType: info.type } });
   await rateAdd(env, who, 'asset');
-  const home = (env.HOME_ORIGIN || DEFAULT_HOME).replace(/\/+$/, '');
-  return json({ url: home + PREFIX + '/f/' + key, key, bytes: buf.length, w: info.w, h: info.h }, 201);
+  try { await ensureAssetsTable(env); await env.DB.prepare('INSERT OR IGNORE INTO assets (key, owner_id, bytes, w, h, created_at) VALUES (?,?,?,?,?,?)').bind(key, user.id, buf.length, info.w || 0, info.h || 0, Date.now()).run(); } catch (e) { console.warn('assets 表写失败', e); }
+  return json({ url: assetUrl(env, key), key, bytes: buf.length, w: info.w, h: info.h }, 201);
 }
 
 /* ---------------- 文件 ---------------- */

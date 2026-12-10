@@ -133,6 +133,14 @@ select.in{padding-right:6px}
 .note.warn{background:var(--ui-warn-bg);border-color:var(--ui-warn-line);color:#6e4708}
 .cloud-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:10px;padding:9px 11px;border:1px solid var(--ui-acc);border-radius:10px;background:var(--ui-acc-soft)}
 .cloud-bar[hidden]{display:none}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.gal-it{display:grid;gap:6px;padding:8px;border:1px solid var(--ui-line);border-radius:10px;background:var(--ui-soft)}
+.gal-it .ph{aspect-ratio:1;display:grid;place-items:center;border-radius:7px;background:repeating-conic-gradient(#0000000d 0 25%,#0000 0 50%) 0 0/14px 14px;overflow:hidden}
+.gal-it img{max-width:100%;max-height:100%;object-fit:contain}
+.gal-it small{font:11px var(--ui-mono);color:var(--ui-ink3)}
+.gal-it .acts{display:flex;flex-wrap:wrap;gap:4px}
+.gal-it .acts .btn{flex:1 1 auto;padding:3px 6px;font-size:11.5px;justify-content:center;text-align:center}
+.gal-empty{padding:24px 8px;text-align:center;color:var(--ui-ink3);font-size:13px}
 .cloud-t{display:grid;gap:2px;min-width:0}
 .cloud-t b{font-size:12.5px}
 .cloud-t small{font-size:11px;line-height:1.5;color:var(--ui-ink3)}
@@ -391,7 +399,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.5</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.6</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -551,6 +559,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
             <div class="note warn"><b>只收公链。</b>图片和字体要先传到图床或 CDN，拿到 <code>https://</code> 开头的链接再贴进来。本地文件可以点「本地预览」先看效果，但<b>导出前必须换成公链</b>——base64 和本地图会把皮肤包撑大、让酒馆变卡，别人也用不了。</div>
             <p class="hint">每张图都能调「显出程度」：越低越淡，字越清楚。素材全是可选的，留空就不用。</p>
             <div id="assets" style="display:grid;gap:8px"></div>
+            <div style="display:flex;justify-content:flex-end"><button class="btn sm ghost" data-gal-open title="登录 Discord 后列出你一键转过公链的图">☁ 我传过的图</button></div>
             <div class="cloud-bar" id="cloud-d" hidden></div>
           </div>
         </section>
@@ -561,7 +570,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
             <div class="note info"><b>怎么贴：</b>把图片文件直接拖到右边的主脑面板上，或者在下面贴一个 https 链接。<b>挪位置</b>：在右边按住贴纸拖；<b>改大小</b>：拖贴纸右下角的蓝点。选中后按 <code>Delete</code> 删、<code>Ctrl+D</code> 复制、方向键微调。<br><b>位置怎么算：</b>贴在「面板」上的贴纸按一屏面板的比例定位，固定在屏幕上，不跟着内容滚动（预览里的面板和酒馆里一样是一屏高，滚动里面的内容就能看到效果）。贴在顶栏、导航栏上的就跟着那一条走。<b>想让贴纸一直挂在某张卡上</b>（比如工具箱的角），吸附选「内容」：它跟着内容一起滚，只在首页显示。</div>
             <p class="hint">贴纸会吸在面板、顶栏或导航栏最近的那个角上，位置和大小都按比例记——手机和电脑上都待在同一个地方。用上面的「预览宽度」两种都看一眼。最多 24 张。</p>
             <div class="tb-row"><span class="lbl">预览宽度</span><span class="seg" id="stk-pw"><button data-w="" class="on">跟窗口</button><button data-w="390">手机 390</button><button data-w="620">电脑 620</button></span></div>
-            <div class="asset-row"><input class="in" id="stk-url" placeholder="https://… 贴纸图片链接（透明底 PNG / SVG / GIF 最好）" spellcheck="false" autocomplete="off"><button class="btn sm pri" id="stk-add">贴上</button><button class="btn sm ghost" id="stk-local" title="先用本机图片看效果（导出前要换成公链）">本地图</button></div>
+            <div class="asset-row"><input class="in" id="stk-url" placeholder="https://… 贴纸图片链接（透明底 PNG / SVG / GIF 最好）" spellcheck="false" autocomplete="off"><button class="btn sm pri" id="stk-add">贴上</button><button class="btn sm ghost" id="stk-local" title="先用本机图片看效果（导出前要换成公链）">本地图</button><button class="btn sm ghost" data-gal-open title="登录 Discord 后列出你一键转过公链的图">☁ 我传过的图</button></div>
             <div class="stk-list" id="stk-list"></div>
             <div id="stk-ed"></div>
             <div class="cloud-bar" id="cloud-f" hidden></div>
@@ -648,6 +657,14 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
   </div>
 </div>
 
+<div class="modal" id="m-gal" role="dialog" aria-modal="true" aria-labelledby="m-gal-t">
+  <div class="box" style="width:min(760px,100%)">
+    <header><span id="m-gal-t">☁ 我传过的图</span><small id="gal-meta" style="margin-left:10px;font-weight:400;color:var(--ui-ink3)"></small><button class="btn sm ghost" data-close>✕</button></header>
+    <div class="bd"><div class="note info">这里是你用「一键转公链」存到蓝乐园的图，换电脑、换浏览器登录同一个 Discord 也能看到。点「贴成贴纸」直接用；要放进素材槽就「复制链接」再贴进去。蓝乐园是免费空间，原图自己也留一份。</div>
+      <div class="gal-grid" id="gal-grid"></div></div>
+    <footer><button class="btn" id="gal-reload">刷新</button><button class="btn pri" data-close>关闭</button></footer>
+  </div>
+</div>
 <div class="modal" id="m-paste" role="dialog" aria-modal="true" aria-labelledby="m-paste-t">
   <div class="box">
     <header><span id="m-paste-t">粘贴皮肤 JSON</span><button class="btn sm ghost" data-close>✕</button></header>
@@ -3978,6 +3995,51 @@ window.BP_STARTERS = [
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cloud-go]')) cloudGo(); });
 
+  /* ---- V1.7.6 我传过的图：经蓝乐园小窗列出 / 删除自己存过的图 ---- */
+  var GAL = { items: [], delArm: '' };
+  function galRender(msg) {
+    var g = $('#gal-grid');
+    if (msg) { g.innerHTML = '<div class="gal-empty">' + esc(msg) + '</div>'; return; }
+    if (!GAL.items.length) { g.innerHTML = '<div class="gal-empty">还没有传过图。本地图贴上以后，点「☁ 一键转公链」就会存到这里。</div>'; return; }
+    var canSwap = S.tab === 'f' && S.stk >= 0 && stickers()[S.stk];
+    g.innerHTML = GAL.items.map(function (it) {
+      return '<div class="gal-it" data-key="' + esc(it.key) + '"><div class="ph"><img src="' + esc(it.url) + '" alt="" loading="lazy" decoding="async"></div>' +
+        '<small>' + (it.bytes ? fmtBytes(it.bytes) : '') + (it.w ? ' · ' + it.w + '×' + it.h : '') + (it.createdAt ? ' · ' + new Date(it.createdAt).toLocaleDateString() : '') + '</small>' +
+        '<div class="acts"><button class="btn sm pri" data-gal="stk">贴成贴纸</button>' + (canSwap ? '<button class="btn sm" data-gal="swap">换掉选中的</button>' : '') +
+        '<button class="btn sm" data-gal="copy">复制链接</button><button class="btn sm ghost" data-gal="del">' + (GAL.delArm === it.key ? '再点一次删除' : '删除') + '</button></div></div>';
+    }).join('');
+  }
+  async function galLoad() {
+    if (!BR.win || BR.win.closed) { BR.user = undefined; if (!brOpen()) { galRender('浏览器拦住了登录小窗：请允许本页弹出窗口后再点「刷新」'); return; } }
+    galRender('正在读取…（要在弹出的小窗里登录 Discord）');
+    try {
+      var r = await brRequest({ type: 'bss-assets' });
+      if (!r.ok) { galRender(r.error || '读取失败'); return; }
+      GAL.items = (r.data && r.data.items) || [];
+      $('#gal-meta').textContent = GAL.items.length + ' 张 · 今天传了 ' + (r.data.today || 0) + ' / ' + (r.data.perDay || 30);
+      galRender();
+    } catch (e) { galRender(e.message); }
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-gal-open]')) { GAL.delArm = ''; $('#m-gal').classList.add('on'); galLoad(); return; }
+    if (e.target.closest('#gal-reload')) { galLoad(); return; }
+    var b = e.target.closest('[data-gal]'); if (!b) return;
+    var key = b.closest('.gal-it').dataset.key, it = GAL.items.find(function (x) { return x.key === key; }); if (!it) return;
+    var act = b.dataset.gal;
+    if (act === 'stk') { if (S.tab !== 'f') setTab('f'); addSticker(it.url); $('#m-gal').classList.remove('on'); toast('贴好了，在右边拖到想要的位置', 'ok'); }
+    else if (act === 'swap') { var st = stickers()[S.stk]; if (st) { snapshot(); st.url = it.url; update(); toast('换好了', 'ok'); $('#m-gal').classList.remove('on'); } }
+    else if (act === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(it.url) : Promise.reject()).then(function () { toast('链接已复制', 'ok'); }, function () { window.prompt('复制这个链接', it.url); }); }
+    else if (act === 'del') {
+      if (GAL.delArm !== key) { GAL.delArm = key; galRender(); return; }
+      GAL.delArm = ''; b.disabled = true;
+      brRequest({ type: 'bss-asset-del', key: key }).then(function (r) {
+        if (!r.ok) { toast(r.error || '删除失败', 'err'); galRender(); return; }
+        GAL.items = GAL.items.filter(function (x) { return x.key !== key; }); galRender(); toast('删掉了。用了这张图的皮肤会显示不出来', 'ok');
+      }, function (err) { toast(err.message, 'err'); galRender(); });
+    }
+  });
+
   /* ---- 发表中转小窗（bridge）客户端 ---- */
   var BR = { win: null, ready: false, user: undefined, req: null, timer: 0 };   // user: undefined 未连接 / null 未登录 / {name,avatarUrl,owner}
   function brOpen(url) {
@@ -4020,7 +4082,7 @@ window.BP_STARTERS = [
     if (d.type === 'bss-ready') { BR.ready = true; brSetUser(d.user || null); if (BR.req) brSend(BR.req.msg); }
     else if (d.type === 'bss-me') brSetUser(d.user || null);
     else if (d.type === 'bss-need-login') { brSetUser(null); pubShowErr('请先在弹出的小窗里登录 Discord，登录后会自动继续。'); if (CLOUD.busy) toast('请先在弹出的小窗里登录 Discord，登录后会自动接着传', 'ok'); }
-    else if ((d.type === 'bss-detail' || d.type === 'bss-result' || d.type === 'bss-asset') && BR.req) { var r = BR.req; BR.req = null; r.resolve(d); }
+    else if ((d.type === 'bss-detail' || d.type === 'bss-result' || d.type === 'bss-asset' || d.type === 'bss-assets' || d.type === 'bss-asset-del') && BR.req) { var r = BR.req; BR.req = null; r.resolve(d); }
   });
   function pubHref(path) { return BASE + path; }
 
