@@ -391,7 +391,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.3</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.3.1</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -2864,28 +2864,34 @@ window.BP_STARTERS = [
       var host = anchorEl(doc, a), html = stkSub(Core.stickerLayerHtml(p, a)); if (!host || !html) return;
       host.insertAdjacentHTML('beforeend', html);
     });
-    sh.querySelectorAll('.fh-stk').forEach(function (img) { img.dataset.raw = map[Number(img.dataset.stk)]; img.classList.toggle('sel', !skipEditMode && Number(img.dataset.raw) === S.stk); });
+    sh.querySelectorAll('.fh-stk').forEach(function (img) { img.dataset.raw = map[Number(img.dataset.stk)]; img.dataset.z = (stickers()[Number(img.dataset.raw)] || {}).z || 'over'; img.classList.toggle('sel', !skipEditMode && Number(img.dataset.raw) === S.stk); });
     if (skipEditMode) {
       doc.documentElement.classList.remove('stk-edit', 'stk-drop');
       return;
     }
     if (!doc.getElementById('stk-edit-css')) {
       var css = doc.createElement('style'); css.id = 'stk-edit-css';
-      css.textContent = 'html.stk-edit #fruit-heart-v6 .fh-stk{pointer-events:auto!important;cursor:move;z-index:40!important;outline:1px dashed #ffffffb0;outline-offset:1px;touch-action:none}' +
+      // V1.7.3.1 编辑时夹层 / 垫底的贴纸保持真实层级（看得到效果），只有拖动那一下浮上来；选中的用一个蓝框标出范围
+      css.textContent = 'html.stk-edit #fruit-heart-v6 .fh-stk{pointer-events:auto!important;cursor:move;outline:1px dashed #ffffffb0;outline-offset:1px;touch-action:none}' +
+        'html.stk-edit #fruit-heart-v6 .fh-stk:not([data-z=mid]):not([data-z=under]),html.stk-drag #fruit-heart-v6 .fh-stk.sel{z-index:40!important}' +
         'html.stk-edit #fruit-heart-v6 .fh-stk.sel{outline:2px solid #3b82f6}' +
+        '#stk-box{position:fixed;z-index:2147482999;pointer-events:none;border:1.5px dashed #3b82f6;border-radius:3px;display:none}html.stk-edit #stk-box.on{display:block}' +
         '#stk-handle{position:fixed;z-index:2147483000;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#3b82f6;border:2px solid #fff;box-shadow:0 1px 4px #0006;cursor:nwse-resize;display:none;touch-action:none}' +
         'html.stk-edit #stk-handle.on{display:block}html.stk-drop #fruit-heart-v6 .fh-shell{outline:3px dashed #3b82f6;outline-offset:-3px}';
       doc.head.appendChild(css);
       var hd = doc.createElement('div'); hd.id = 'stk-handle'; doc.body.appendChild(hd);
+      var bx = doc.createElement('div'); bx.id = 'stk-box'; doc.body.appendChild(bx);
     }
     doc.documentElement.classList.toggle('stk-edit', S.tab === 'f');
     placeHandle(st);
   }
   function placeHandle(st) {
     var doc = st.fr.contentDocument, hd = doc && doc.getElementById('stk-handle'); if (!hd) return;
+    var bx = doc.getElementById('stk-box');
     var el = doc.querySelector('#fruit-heart-v6 .fh-stk.sel');
-    if (!el || S.tab !== 'f' || getComputedStyle(el).display === 'none') { hd.classList.remove('on'); return; }
+    if (!el || S.tab !== 'f' || getComputedStyle(el).display === 'none') { hd.classList.remove('on'); if (bx) bx.classList.remove('on'); return; }
     var r = el.getBoundingClientRect(); hd.style.left = r.right + 'px'; hd.style.top = r.bottom + 'px'; hd.classList.add('on');
+    if (bx) { var low = el.dataset.z === 'mid' || el.dataset.z === 'under'; bx.classList.toggle('on', low); if (low) { bx.style.left = r.left + 'px'; bx.style.top = r.top + 'px'; bx.style.width = r.width + 'px'; bx.style.height = r.height + 'px'; } }
   }
   // 屏幕上一点 → 吸附到哪个锚点的哪个角、偏多少（百分比）
   function stkPlace(doc, cx, cy, wPx, hPx, force) {
@@ -2998,8 +3004,13 @@ window.BP_STARTERS = [
     var stIdx = function (el) { return Number(el.dataset.raw); };
     doc.addEventListener('pointerdown', function (e) {
       if (S.tab !== 'f') return;
-      var hd = e.target.closest('#stk-handle'), el = hd ? doc.querySelector('#fruit-heart-v6 .fh-stk.sel') : e.target.closest('.fh-stk');
+      var hd = e.target.closest('#stk-handle'), sel = doc.querySelector('#fruit-heart-v6 .fh-stk.sel'), el = hd ? sel : e.target.closest('.fh-stk');
+      if (!el && sel && (sel.dataset.z === 'mid' || sel.dataset.z === 'under')) {   // 夹层 / 垫底的贴纸被文字盖着：点在它的蓝框里也能拖
+        var sr = sel.getBoundingClientRect();
+        if (e.clientX >= sr.left && e.clientX <= sr.right && e.clientY >= sr.top && e.clientY <= sr.bottom) el = sel;
+      }
       if (!el) return;
+      doc.documentElement.classList.add('stk-drag');
       e.preventDefault(); e.stopPropagation();
       var i = stIdx(el); if (S.stk !== i) { S.stk = i; doc.querySelectorAll('.fh-stk').forEach(function (x) { x.classList.toggle('sel', x === el); }); renderStkPanel(); placeHandle(st); }
       var r = el.getBoundingClientRect();
@@ -3013,6 +3024,7 @@ window.BP_STARTERS = [
       placeHandle(st);
     }, true);
     var end = function (e) {
+      doc.documentElement.classList.remove('stk-drag');
       if (!drag) return;
       var d = drag; drag = null; if (!d.moved) return;
       var dx = e.clientX - d.sx, dy = e.clientY - d.sy, sticker = stickers()[d.i]; if (!sticker) return;
@@ -3354,8 +3366,8 @@ window.BP_STARTERS = [
   }
   async function renderDocToCanvas(doc, width, height, scale, cache, stats) {
     var clone = doc.documentElement.cloneNode(true);
-    clone.classList.remove('stk-edit', 'stk-drop');
-    Array.prototype.forEach.call(clone.querySelectorAll('script,link,noscript,#stk-handle,#stk-edit-css'), function (n) { n.remove(); });
+    clone.classList.remove('stk-edit', 'stk-drop', 'stk-drag');
+    Array.prototype.forEach.call(clone.querySelectorAll('script,link,noscript,#stk-handle,#stk-box,#stk-edit-css'), function (n) { n.remove(); });
     syncFormSnapshot(doc.documentElement, clone);
 
     // 先递归把嵌套楼层 iframe 渲染为透明底图片
