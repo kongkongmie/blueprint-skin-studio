@@ -391,7 +391,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.3.1</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.4</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -558,7 +558,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
         <section class="pane" data-pane="f">
           <div class="sec">
             <h3><span class="tag">STICKER</span>自由贴纸 · 拖到面板上</h3>
-            <div class="note info"><b>怎么贴：</b>把图片文件直接拖到右边的主脑面板上，或者在下面贴一个 https 链接。<b>挪位置</b>：在右边按住贴纸拖；<b>改大小</b>：拖贴纸右下角的蓝点。选中后按 <code>Delete</code> 删、<code>Ctrl+D</code> 复制、方向键微调。</div>
+            <div class="note info"><b>怎么贴：</b>把图片文件直接拖到右边的主脑面板上，或者在下面贴一个 https 链接。<b>挪位置</b>：在右边按住贴纸拖；<b>改大小</b>：拖贴纸右下角的蓝点。选中后按 <code>Delete</code> 删、<code>Ctrl+D</code> 复制、方向键微调。<br><b>位置怎么算：</b>贴在「面板」上的贴纸按一屏面板的比例定位，固定在屏幕上，不跟着内容滚动（预览里的面板和酒馆里一样是一屏高，滚动里面的内容就能看到效果）。贴在顶栏、导航栏上的就跟着那一条走。</div>
             <p class="hint">贴纸会吸在面板、顶栏或导航栏最近的那个角上，位置和大小都按比例记——手机和电脑上都待在同一个地方。用上面的「预览宽度」两种都看一眼。最多 24 张。</p>
             <div class="tb-row"><span class="lbl">预览宽度</span><span class="seg" id="stk-pw"><button data-w="" class="on">跟窗口</button><button data-w="390">手机 390</button><button data-w="620">电脑 620</button></span></div>
             <div class="asset-row"><input class="in" id="stk-url" placeholder="https://… 贴纸图片链接（透明底 PNG / SVG / GIF 最好）" spellcheck="false" autocomplete="off"><button class="btn sm pri" id="stk-add">贴上</button><button class="btn sm ghost" id="stk-local" title="先用本机图片看效果（导出前要换成公链）">本地图</button></div>
@@ -2271,6 +2271,7 @@ window.BP_STARTERS = [
   }
 
   /* ---------------- 预览舞台 ---------------- */
+  var STAGE_SCREEN_H = 780;   // 酒馆电脑端主脑面板大约这么高（手机略矮）
   function tavernCss(bg) {
     return [
       ':root{--SmartThemeBodyColor:' + bg.body + ';--SmartThemeEmColor:' + bg.em + ';--SmartThemeQuoteColor:' + bg.quote + ';--SmartThemeBlurTintColor:' + bg.tint + ';--SmartThemeChatTintColor:' + bg.chat + ';--SmartThemeBorderColor:' + bg.border + ';--mainFontFamily:"Noto Sans SC",-apple-system,"Microsoft YaHei UI",sans-serif}',
@@ -2305,8 +2306,13 @@ window.BP_STARTERS = [
       '#send_textarea{flex:1;height:32px;border-radius:8px;border:1px solid var(--SmartThemeBorderColor);background:' + bg.input + ';color:var(--SmartThemeBodyColor);padding:6px 10px;font:13px var(--mainFontFamily);opacity:.95}',
       '#send_but{width:32px;height:32px;border-radius:50%;border:1px solid var(--SmartThemeBorderColor);background:transparent;color:var(--SmartThemeBodyColor)}',
       'body.bp-studio-stage #fruit-heart-v6.open{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:4px 0 8px!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:1!important;display:flex!important;justify-content:center!important}',
-      'body.bp-studio-stage #fruit-heart-v6 .fh-shell{width:min(100%,520px)!important;height:auto!important;max-height:none!important}',
-      'body.bp-studio-stage #fruit-heart-v6 .fh-main{height:auto!important;max-height:none!important;overflow:visible!important}'
+      // V1.7.4 预览面板跟酒馆里一样是一屏高、内容在里面滚：贴纸按「一屏」摆，导进酒馆位置才对得上。分享长图仍然整页展开
+      'body.bp-studio-stage #fruit-heart-v6 .fh-shell{width:min(100%,520px)!important;height:' + STAGE_SCREEN_H + 'px!important;max-height:none!important}',
+      'body.bp-studio-stage:not(.bp-studio-share) #fruit-heart-v6 .fh-main{overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;overscroll-behavior:contain}',
+      'body.bp-studio-share #fruit-heart-v6 .fh-shell{height:auto!important}',
+      'body.bp-studio-share #fruit-heart-v6 .fh-main{height:auto!important;max-height:none!important;overflow:visible!important}',
+      // 长图里整块面板的贴纸只铺在第一屏（跟酒馆里打开时看到的一样）
+      'body.bp-studio-share #fruit-heart-v6 .fh-shell>.fh-stk-layer{bottom:auto!important;height:' + STAGE_SCREEN_H + 'px!important}'
     ].join('\n');
   }
 
@@ -2331,7 +2337,7 @@ window.BP_STARTERS = [
   var STG_CHAT_LAB = '② 聊天楼层（真机原装卡片：TOP / 段评 / 远景 / 摘要 / 分支 / 温室 / 成就 / 时间线）';
   function stageDoc(forShare) {
     var fr = function (tid, label) { return '<iframe data-tid="' + tid + '" title="' + label + '" scrolling="no" srcdoc="' + esc(frameDoc(tid, forShare)) + '"></iframe>'; };
-    return '<!DOCTYPE html><html data-bp-skin="kongming"><head><meta charset="utf-8"><style id="tavern"></style><style id="bp-base">' + REAL_HOST_CSS + '</style><style id="bp-custom-skin-host"></style></head><body class="bp-studio-stage">' +
+    return '<!DOCTYPE html><html data-bp-skin="kongming"><head><meta charset="utf-8"><style id="tavern"></style><style id="bp-base">' + REAL_HOST_CSS + '</style><style id="bp-custom-skin-host"></style></head><body class="bp-studio-stage' + (forShare ? ' bp-studio-share' : '') + '">' +
       '<div id="top-bar"><span>☰</span><span>🎨</span><span>🧩</span><span>👤</span><b>SillyTavern</b><span class="sp">（模拟的酒馆原生界面：顶栏 / 正文 / 输入框都不该被皮肤改动）</span></div>' +
       '<div class="wrap">' +
       '<div class="stg-lab">① 蓝图主脑面板（真机原装组件）<b id="stg-skin-meta" style="font-weight:600;letter-spacing:.04em;opacity:.95"></b></div>' +
