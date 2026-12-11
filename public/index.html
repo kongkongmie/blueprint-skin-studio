@@ -403,7 +403,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.8.1</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.8.2</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -4982,13 +4982,15 @@ window.BP_STARTERS = [
     $('#b-copy-pitfalls').addEventListener('click', function () { copyText(SKIN_PITFALLS_MD, '已复制避坑红线全文'); });
     $('#b-paste').addEventListener('click', function () { $('#m-paste').classList.add('on'); setTimeout(function () { $('#paste-ta').focus(); }, 30); });
     $('#m-paste').addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target.closest('[data-close]')) $('#m-paste').classList.remove('on'); });
+    // V1.7.8.2 「我传过的图」原来没挂关闭：右上 ✕、底部「关闭」、点遮罩都关不掉
+    $('#m-gal').addEventListener('click', function (e) { if (e.target === e.currentTarget || e.target.closest('[data-close]')) { GAL.delArm = ''; $('#m-gal').classList.remove('on'); } });
     $('#paste-ok').addEventListener('click', function () {
       var v = $('#paste-ta').value.trim();
       if (!v) { toast('先粘贴 JSON 内容', 'err'); return; }
       if (importText(v, '粘贴')) { $('#m-paste').classList.remove('on'); $('#paste-ta').value = ''; }
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); if ($('#m-publish').classList.contains('on')) closePublish(); }
+      if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); $('#m-gal').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); if ($('#m-publish').classList.contains('on')) closePublish(); }
       var tag = (e.target.tagName || '').toLowerCase();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); undo(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doExport(); }
