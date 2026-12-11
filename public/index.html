@@ -368,6 +368,9 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 .pub-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .pub-th .tag{position:absolute;left:4px;top:4px;background:#35557fdd;color:#fff;font-size:10.5px;padding:1px 6px;border-radius:6px;z-index:1}
 .pub-th .share-spin{margin-right:6px}
+.pub-card:not(.cov) .pub-th{cursor:pointer}
+.pub-th .set-cov{position:absolute;right:4px;top:4px;z-index:1;border:0;border-radius:6px;padding:2px 8px;font-size:11px;background:#35557fdd;color:#fff;cursor:pointer}
+.pub-card[draggable=true]{cursor:grab}.pub-card.drag{opacity:.45}.pub-card.over{outline:2px dashed var(--ui-acc);outline-offset:2px}
 .pub-card .in{height:28px;font-size:12px}
 .pub-acts{display:flex;flex-wrap:wrap;gap:4px}
 .pub-acts .btn.sm{flex:1 1 auto;justify-content:center;padding:0 6px}
@@ -400,7 +403,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 <body>
 <div class="app">
   <header class="top">
-    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.8</small></h1>
+    <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.8.1</small></h1>
     <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
@@ -783,7 +786,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
       <div class="pub-f"><label for="pub-summary">一句话简介 <span id="pub-summary-c">0/80</span></label><input class="in" id="pub-summary" maxlength="80" placeholder="一句话说清这套皮肤的气质"></div>
       <div class="pub-f"><label for="pub-tags">标签（逗号分隔，最多 6 个，每个 ≤12 字）</label><input class="in" id="pub-tags" placeholder="例：极简, 夜间, 手账"></div>
       <div class="pub-f"><label for="pub-intro">详细介绍 <span id="pub-intro-c">0/2000</span></label><textarea class="in" id="pub-intro" maxlength="2000" placeholder="用法、灵感、适用场景、注意事项……（纯文本，保留换行）"></textarea></div>
-      <div class="pub-f"><label>展示图片（第一张是封面，最多 8 张）<span id="pub-imgcount">0/8</span></label>
+      <div class="pub-f"><label>展示图片（第一张是封面，点别的图或拖过去就能换封面，最多 8 张）<span id="pub-imgcount">0/8</span></label>
         <div class="pub-imgs" id="pub-imgs"></div>
         <div class="pub-addrow"><button class="btn sm" id="pub-add" type="button">＋ 添加图片</button><button class="btn sm" id="pub-regen-all" type="button" title="用当前皮肤重新生成日间 / 夜间长图并加入列表">↻ 重新生成日/夜长图</button><input type="file" id="pub-file" accept="image/*" multiple hidden><input type="file" id="pub-file-one" accept="image/*" hidden></div>
       </div>
@@ -4242,8 +4245,9 @@ window.BP_STARTERS = [
       else if (it.state === 'err') th = '<span>' + esc(it.err || '失败') + '</span>';
       else th = '<img alt="" src="' + esc(it.url) + '">';
       var tag = i === 0 ? '<span class="tag">封面</span>' : (it.kind === 'keep' ? '<span class="tag">已发表</span>' : '');
-      return '<div class="pub-card' + (i === 0 ? ' cov' : '') + '" data-cid="' + it.id + '">' +
-        '<div class="pub-th">' + tag + th + '</div>' +
+      var setCov = i === 0 ? '' : '<button type="button" class="set-cov" data-pa="cover" title="把这张设为封面">设为封面</button>';
+      return '<div class="pub-card' + (i === 0 ? ' cov' : '') + '" data-cid="' + it.id + '" draggable="true">' +
+        '<div class="pub-th"' + (i === 0 ? '' : ' data-pa="cover" title="点一下设为封面"') + '>' + tag + setCov + th + '</div>' +
         '<input class="in" data-cap="' + it.id + '" maxlength="40" placeholder="图片说明（≤40 字，可空）" value="' + esc(it.caption) + '">' +
         '<div class="pub-acts">' +
         '<button class="btn sm" data-pa="up" title="上移"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -4474,12 +4478,34 @@ window.BP_STARTERS = [
       var c = e.target.closest('[data-cap]'); if (!c) return;
       var it = PUB.items.filter(function (x) { return String(x.id) === c.dataset.cap; })[0]; if (it) it.caption = c.value;
     });
+    var dragCid = '';
+    function pubClearDrag() { document.querySelectorAll('#pub-imgs .drag,#pub-imgs .over').forEach(function (x) { x.classList.remove('drag', 'over'); }); }
+    $('#pub-imgs').addEventListener('dragstart', function (e) {
+      var c = e.target.closest && e.target.closest('[data-cid]'); if (!c || (e.target.closest && e.target.closest('input'))) return;
+      dragCid = c.dataset.cid; c.classList.add('drag');
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragCid); } catch (_) {}
+    });
+    $('#pub-imgs').addEventListener('dragover', function (e) {
+      if (!dragCid) return; var c = e.target.closest('[data-cid]'); if (!c) return;
+      e.preventDefault();
+      document.querySelectorAll('#pub-imgs .over').forEach(function (x) { if (x !== c) x.classList.remove('over'); });
+      if (c.dataset.cid !== dragCid) c.classList.add('over');
+    });
+    $('#pub-imgs').addEventListener('drop', function (e) {
+      if (!dragCid) return; e.preventDefault(); var c = e.target.closest('[data-cid]');
+      var from = PUB.items.findIndex(function (x) { return String(x.id) === dragCid; });
+      var to = c ? PUB.items.findIndex(function (x) { return String(x.id) === c.dataset.cid; }) : -1;
+      dragCid = ''; pubClearDrag();
+      if (from >= 0 && to >= 0 && from !== to) { PUB.items.splice(to, 0, PUB.items.splice(from, 1)[0]); pubRenderList(); }
+    });
+    $('#pub-imgs').addEventListener('dragend', function () { dragCid = ''; pubClearDrag(); });
     $('#pub-imgs').addEventListener('click', function (e) {
       var b = e.target.closest('[data-pa]'); if (!b) return;
       var cid = b.closest('[data-cid]').dataset.cid;
       var i = PUB.items.findIndex(function (x) { return String(x.id) === cid; }); if (i < 0) return;
       var act = b.dataset.pa, it = PUB.items[i];
-      if (act === 'up' && i > 0) { PUB.items.splice(i - 1, 0, PUB.items.splice(i, 1)[0]); }
+      if (act === 'cover' && i > 0) { PUB.items.unshift(PUB.items.splice(i, 1)[0]); }
+      else if (act === 'up' && i > 0) { PUB.items.splice(i - 1, 0, PUB.items.splice(i, 1)[0]); }
       else if (act === 'down' && i < PUB.items.length - 1) { PUB.items.splice(i + 1, 0, PUB.items.splice(i, 1)[0]); }
       else if (act === 'del') { pubDropItem(it); PUB.items.splice(i, 1); }
       else if (act === 'regen') { pubGen(it); return; }
