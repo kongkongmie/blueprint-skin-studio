@@ -9,7 +9,7 @@ const tree = readFileSync(join(ROOT, '功能树/功能树.md'), 'utf8').match(/`
 const list = readFileSync(join(SRC, '拼接顺序.txt'), 'utf8');
 const problems = [];
 
-const paths = [...tree.matchAll(/(?:外壳|共用|蓝图|预览|导出)\/[^\s、；（）]*/g)].map((match) => match[0]);
+const paths = [...tree.matchAll(/(?:外壳|共用|蓝图|酒馆|预览|导出)\/[^\s、；（）]*/g)].map((match) => match[0]);
 for (const path of paths) if (!existsSync(join(SRC, path))) problems.push(`树上的路径不存在：${path}`);
 for (const [, card] of tree.matchAll(/→ (\S+)/g)) if (!existsSync(join(ROOT, '功能树', `${card}.md`))) problems.push(`没有这张卡片：${card}`);
 

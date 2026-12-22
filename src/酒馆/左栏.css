@@ -1,0 +1,30 @@
+/* ---- 左栏：酒馆皮肤 ---- */
+#theme-starters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tb-acts.tb-theme{grid-template-columns:repeat(3,1fr)}
+#theme-scroll{display:grid;gap:14px;align-content:start}
+#theme-left[data-base=huiming] .basic,#theme-left[data-base=import] .tune{display:none}
+.theme-from{margin:0;font-size:12px;line-height:1.6;color:var(--ui-ink2)}
+.theme-from b{color:var(--ui-ink)}
+.tpal{display:grid;grid-template-columns:minmax(84px,1fr) 1.2fr 1.2fr 26px;gap:7px 8px;align-items:center;font-size:12.5px}
+.tpal .ph{font-size:12px;font-weight:600;color:var(--ui-ink2);border-bottom:1px solid var(--ui-line);padding-bottom:2px}
+.tpal .back{border:0;background:none;padding:0;color:var(--ui-ink3);font-size:15px;visibility:hidden}
+.tpal .back.on{visibility:visible}
+.tpal .back:hover{color:var(--ui-acc)}
+.wall-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wall{display:grid;gap:6px;font-size:12px;color:var(--ui-ink2)}
+.wall .pic{height:76px;border:1px dashed var(--ui-line2);border-radius:10px;background:var(--ui-soft) center/cover;display:grid;place-items:center;color:var(--ui-ink3)}
+.wall .pic.on{border-style:solid;color:transparent}
+.wall .acts{display:flex;gap:5px}
+.wall .acts .btn{flex:1;justify-content:center}
+.tfields{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;font-size:12.5px}
+.tfields label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tfields input[type=color]{width:38px;height:28px;padding:2px;border:1px solid var(--ui-line2);border-radius:8px;background:#fff}
+.theme-css{min-height:150px;font:12px/1.6 var(--ui-mono);tab-size:2}
+#theme-left[data-base=import] .theme-css{min-height:380px}
+.theme-credit{margin:0;font-size:11.5px;line-height:1.7;color:var(--ui-ink3)}
+.theme-credit b{color:var(--ui-ink2)}
+.theme-credit a{color:var(--ui-acc)}
+@media (max-width:560px){
+.tpal{grid-template-columns:66px 1fr 1fr 18px;gap:7px 5px}
+.tpal .cc .in{padding:0 4px;font-size:11px}
+}

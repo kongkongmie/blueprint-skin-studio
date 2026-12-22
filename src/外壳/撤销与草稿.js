@@ -9,18 +9,22 @@
   }
   function snapshot() {
     if (!S.pack) return;
-    var j = JSON.stringify({ pack: S.pack, idAuto: S.idAuto });
+    var j = JSON.stringify(S.kind === 'theme' ? { theme: S.theme } : { pack: S.pack, idAuto: S.idAuto });
     if (S.history[S.history.length - 1] !== j) S.history.push(j);
     if (S.history.length > 50) S.history.shift();
-    $('#b-undo').disabled = !S.history.length;
+    syncUndo();
   }
+  function syncUndo() { $('#b-undo').disabled = $('#t-undo').disabled = !S.history.length; }
   function markEdit() {
     if (!S.editing) { snapshot(); S.editing = true; }
     clearTimeout(S.editTimer); S.editTimer = setTimeout(function () { S.editing = false; }, 1200);
   }
   function undo() {
-    var j = S.history.pop(); $('#b-undo').disabled = !S.history.length;
+    var j = S.history.pop(); syncUndo();
     if (!j) return;
-    var o = JSON.parse(j); S.pack = o.pack; S.idAuto = o.idAuto; S.editing = false;
+    var o = JSON.parse(j);
+    if ((S.kind === 'theme') !== !!o.theme) setKind(o.theme ? 'theme' : 'skin');   // 撤的是另一边的改动，先切过去
+    if (o.theme) { S.theme = o.theme; S.editing = false; fillThemeForm(); updateTheme(); toast('已撤销'); return; }
+    S.pack = o.pack; S.idAuto = o.idAuto; S.editing = false;
     fillForm(); update(); toast('已撤销');
   }

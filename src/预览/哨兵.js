@@ -29,6 +29,7 @@
   function checkSentinel() {
     clearTimeout(checkSentinel.t);
     checkSentinel.t = setTimeout(function () {
+      if (S.kind === 'theme') return;   // 等的这会儿切到酒馆那边了
       var bad = [], checked = 0;
       ['day', 'night'].forEach(function (m) {
         var st = STAGES[m]; if (!st.ready) return;

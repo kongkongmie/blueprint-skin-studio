@@ -20,4 +20,10 @@ button{cursor:pointer}
 .top .sub b{color:#fff;font-weight:600}
 .top .guide-btn{flex:none;height:30px;padding:0 11px;border-radius:9px;border:1px solid #ffffff38;background:#ffffff18;color:#fff;font-weight:600;font-size:12.5px}
 .top .guide-btn:hover{background:#ffffff2c;border-color:#ffffff70}
+.kind-seg{flex:none;border-color:#ffffff40;background:#ffffff14}
+.kind-seg button{color:#dbe4ef;padding:5px 14px;font-size:13px;font-weight:600}
+.kind-seg button+button{border-color:#ffffff2c}
+.kind-seg button.on{background:#fff;color:#1f2a3a}
+.kind-seg button:disabled{opacity:.45;cursor:not-allowed}
+.app[data-kind=theme] .for-skin,.app[data-kind=skin] .for-theme{display:none}
 .main{display:grid;grid-template-columns:minmax(400px,480px) 1fr;min-height:0}

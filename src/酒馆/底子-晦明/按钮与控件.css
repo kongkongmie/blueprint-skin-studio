@@ -1,0 +1,384 @@
+/* 原生危险底色使用 !important，键盘聚焦与悬停同步。 */
+:is(.red_button, .redWarningBG):not(.disabled, :disabled, [disabled], [aria-disabled="true"]):focus-visible {
+  background-color: var(--fullred) !important;
+}
+
+:is(.mes_edit_cancel, .mes_reasoning_edit_cancel).menu_button:not(.disabled, [disabled], [aria-disabled="true"]):is(:hover, :focus-visible) {
+  background-color: var(--fullred);
+}
+
+:is(.mes_edit_done, .mes_reasoning_edit_done).menu_button:not(.disabled, [disabled], [aria-disabled="true"]):is(:hover, :focus-visible) {
+  background-color: var(--hm-status-success);
+}
+
+@layer base {
+  :where(.drawer-content, .popup, #character_popup, #groupMemberListPopout, #select_chat_popup, #gallery) .right_menu_button {
+    color: var(--hm-ui-icon);
+
+    &:where(:not(.disabled, :disabled, [disabled], [aria-disabled="true"])):is(.active, :hover, :focus-visible) { color: var(--hm-ui-icon-active); }
+  }
+  #WI_panel_pin_div :is(.fa-lock, .fa-unlock),
+  .prompt-manager-edit-action,
+  .mes_buttons .mes_button,
+  .mes_button.showRecentChats,
+  .mes_reasoning_actions :is(.mes_button, .edit_button),
+  .swipe_left,
+  .swipe_right {
+    color: var(--hm-ui-icon);
+  }
+
+  :where(.drawer-content) .selected-right-tab,
+  #WI_panel_pin_div :is(.fa-lock, .fa-unlock):is(:hover, :focus-visible),
+  .prompt-manager-edit-action:is(:hover, :focus-visible) {
+    color: var(--hm-ui-icon-active);
+  }
+
+  .mes_buttons .mes_button:is(:hover, :focus-visible),
+  .mes_button.showRecentChats:is(:hover, :focus-visible),
+  .mes_reasoning_actions :is(.mes_button, .edit_button):is(:hover, :focus-visible),
+  :is(.swipe_left, .swipe_right):is(:hover, :focus-visible) {
+    color: var(--hm-light-value, var(--hm-ui-icon-active)) var(--hm-dark-value, #dedede);
+  }
+}
+
+.tag.excluded {
+  filter: none !important;
+  border-color: var(--hm-status-danger);
+  gap: 4px;
+  max-width: 100%;
+
+  &::after {
+    position: static;
+    order: -1;
+    flex: none;
+    width: 1em;
+    height: auto;
+    color: var(--hm-status-danger);
+    font-size: 1.15em;
+    font-weight: 500;
+    line-height: 1;
+    text-shadow: none;
+  }
+}
+
+.tag_as_folder.right_menu_button .tag_folder_indicator,
+.tag.indicator::after,
+.rm_tag_bogus_drilldown .tag:not(:first-child)::before {
+  text-shadow: none;
+}
+
+body .avatar-container .avatar_state.menu_button.disabled:is(.locked_to_chat_label, .locked_to_character_label) {
+  opacity: 1;
+  filter: none;
+}
+
+:where(.drawer-content, .popup, #character_popup, #groupMemberListPopout, #select_chat_popup, #gallery) .right_menu_button:where(:not(.disabled, :disabled, [disabled], [aria-disabled="true"])) {
+  &, &:is(.active, :hover, :focus-visible) { filter: none; }
+}
+
+:where(.drawer-content) .selected-right-tab {
+  filter: none;
+}
+
+input,
+textarea,
+select,
+button {
+  color-scheme: inherit;
+}
+
+.menu_button,
+.text_pole:where(input, select),
+select {
+  border-radius: var(--hm-control-radius);
+}
+
+textarea:not(.select2-search__field):where(:not(#send_textarea)) {
+  border-radius: var(--hm-textarea-radius);
+}
+
+input[type="range"]:where(#left-nav-panel *, #user-settings-block *, #WorldInfo *, #cfgConfig *, #rm_extensions_block *, #summaryExtensionDrawerContents *, #talkativeness_slider, .neo-range-slider):not(.opacity-0) {
+  background-color: var(--hm-ui-track) !important;
+  box-shadow: none !important;
+  filter: none;
+
+  &::-webkit-slider-thumb {
+    background: var(--hm-light-value, #ffffff) var(--hm-dark-value, var(--hm-ui-text));
+    border: 1px solid var(--hm-light-value, rgba(0, 0, 0, 0.24)) var(--hm-dark-value, rgba(0, 0, 0, 0.35));
+    box-shadow: var(--hm-light-value, 0 1px 2px rgba(0, 0, 0, 0.14)) var(--hm-dark-value, 0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+}
+
+input[type="checkbox"] {
+  --SmartThemeCheckboxTickColor: var(--SmartThemeBodyColor);
+  background-color: var(--hm-subtle-bg);
+  border-color: var(--hm-ui-icon);
+  box-shadow: none;
+  filter: none;
+}
+
+input[type="checkbox"]:indeterminate::before {
+  clip-path: inset(42% 10%);
+  transform: scale(1);
+}
+
+input[type="checkbox"]:disabled {
+  opacity: 0.5;
+}
+
+.text_pole:not(:where(input[type="checkbox"], input[type="radio"], input[type="range"], .menu_button)),
+.neo-range-input,
+.range-block-counter input,
+textarea:not(#send_textarea, #qr--modal-message, .select2-search__field),
+select,
+.select2-container :is(.select2-selection--multiple, .select2-selection--single),
+.select2-dropdown .select2-search__field,
+select.gallery-sort-select {
+  background-color: var(--hm-input-bg);
+  border-color: var(--hm-control-border);
+}
+
+.select2-container.select2-container--focus:not(.select2-container--disabled) :is(.select2-selection--single, .select2-selection--multiple):not([aria-disabled="true"]) {
+  border-color: var(--interactable-outline-color-faint);
+}
+
+.select2-container--default.select2-container--disabled :is(.select2-selection--single, .select2-selection--multiple) {
+  background-color: var(--hm-input-bg);
+  opacity: 0.5;
+}
+
+.select2-container .select2-search--dropdown .select2-search__field {
+  border: 1px solid var(--hm-control-border);
+}
+
+.select2-container .select2-search--inline .select2-search__field {
+  background-color: transparent;
+}
+
+#WIMultiSelector #world_info + .select2-container .select2-search--inline textarea[placeholder]:not([placeholder=""]):placeholder-shown {
+  opacity: 1;
+}
+
+select option,
+select option:not(:checked) {
+  background-color: var(--hm-option-bg);
+  color: var(--SmartThemeBodyColor);
+}
+
+select option:checked {
+  background-color: var(--hm-selection-bg);
+}
+
+select option[disabled]:not(:checked) {
+  color: var(--hm-ui-muted);
+}
+
+.mes_reasoning_header {
+  background-color: var(--hm-reasoning-header-bg);
+  color: var(--hm-reading-color);
+  border: 1px solid var(--SmartThemeBorderColor);
+}
+
+.standoutHeader {
+  background-color: transparent;
+  background-image: none;
+}
+
+.prompt_order:not(.ui-sortable-disabled) > div:hover {
+  background-color: var(--hm-ui-hover-bg);
+}
+
+.regex-debugger-tester,
+.expanded-regex-container {
+  --highlight_color: var(--hm-selection-bg);
+}
+
+.expanded-regex-container {
+  --SmartThemeMainColor: var(--hm-ui-muted);
+  --background_hover_color: var(--hm-ui-hover-bg);
+  --text_color_black: var(--hm-ui-text);
+}
+
+.popup .regex-debugger-rule:is(:hover, :focus-visible) {
+  background-color: var(--hm-ui-hover-bg);
+  filter: none;
+}
+
+.popup #regex_debugger_steps_output,
+.popup #regex_debugger_final_output,
+.popup :is(.regex-debugger-tester, .expanded-regex-content) .step-output,
+.popup .regex-debugger-rule .rule-scope {
+  background-color: var(--hm-special-bg);
+}
+
+/* 清除酒馆为两列扩展标题设置的高优先级渐变和悬停滤镜。 */
+#rm_extensions_block :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header {
+  background-image: none;
+
+  &:hover { filter: none; }
+}
+
+/* 行内标题与分区底板共底，独立分区保留标题层次。 */
+:is(.drawer-content, .popup, :where(#character_popup))
+  .inline-drawer-toggle.inline-drawer-header:not(:where(#rm_extensions_block .inline-drawer:not(.inline-drawer *) > *)) {
+  background-color: transparent;
+  background-image: none;
+
+  &:where(.userSettingsInnerExpandable, .standoutHeader:has(~ .inline-drawer-content)):not(:has(:is(input, select, textarea, button, a[href], .menu_button, .right_menu_button, .floating_panel_maximize, .inline-drawer-maximize))) {
+    background-color: var(--hm-button-bg);
+
+    &:is(:hover, :focus-visible) { background-color: var(--hm-button-hover-bg); }
+  }
+}
+
+#viewSecrets {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.fa-circle-question:is(.note-link-span, .opacity50p) {
+  opacity: 0.8;
+
+  &:is(:hover, :focus-visible),
+  a:focus-visible & {
+    opacity: 1;
+  }
+}
+
+/* 图像生成标题的文字问号由外层链接接收键盘焦点。 */
+#rm_extensions_block .sd_settings > .inline-drawer > .inline-drawer-header a.notes-link {
+  & > .note-link-span:not(.fa-circle-question) { opacity: var(--hm-help-opacity, 0.8); }
+
+  &:is(:hover, :focus-visible) > .note-link-span:not(.fa-circle-question) { opacity: 1; }
+}
+
+#vertexai_form .note-link-span.fa-circle-question {
+  opacity: 1;
+}
+
+::selection {
+  background-color: var(--hm-text-selection-bg);
+  color: var(--hm-text-selection-color);
+}
+
+#rm_button_panel_pin_div,
+#lm_button_panel_pin_div,
+.swipe_left,
+.swipe_right,
+.mes_button,
+.extraMesButtons > div {
+  opacity: 1;
+}
+
+.mes_button,
+.extraMesButtons > div,
+.mes_edit_buttons,
+.ch_fav_icon,
+.dragClose {
+  filter: none;
+}
+
+.mes_edit_buttons > .menu_button:not(.disabled):not([disabled], [aria-disabled="true"]) {
+  opacity: 1;
+}
+
+#qr--bar > #hm-qr-toggle:focus-visible,
+#leftSendForm > div:focus-visible,
+#rightSendForm > div:focus-visible,
+#top-settings-holder .drawer-icon:focus-visible,
+.mes_edit_buttons > .menu_button:not(.disabled):not([disabled], [aria-disabled="true"]):focus-visible,
+#completion_prompt_manager #completion_prompt_manager_list .prompt_manager_prompt_controls > span:focus-visible,
+.regex_settings :is(.regex-toggle-on, .regex-toggle-off, .regex-script-label .menu_button):focus-visible,
+.world_entry :is(.killSwitch, .inline-drawer-header .menu_button):focus-visible,
+:is(#rm_group_members, #rm_group_add_members) .group_member .right_menu_button:focus-visible,
+.dataBankAttachments .attachmentListItem .right_menu_button:focus-visible {
+  outline: 2px solid var(--interactable-outline-color);
+  outline-offset: 2px;
+}
+
+#qr--bar > #hm-qr-toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.select2-dropdown,
+.popup,
+.list-group,
+#floatingPrompt,
+#cfgConfig,
+#bulk_tag_popup,
+#dialogue_popup,
+#character_popup,
+#select_chat_popup,
+#character_context_menu,
+#options,
+#extensionsMenu,
+.popup .popper-modal,
+#logprobsViewer,
+#completion_prompt_manager_popup,
+#summaryExtensionPopout,
+#groupMemberListPopout,
+#gallery,
+body .ui-autocomplete.ui-widget-content {
+  box-shadow: var(--hm-shadow-panel);
+}
+
+.popup,
+#bulk_tag_popup,
+#dialogue_popup,
+#select_chat_popup {
+  border-radius: var(--hm-popup-radius);
+}
+
+:is(#summaryExtensionPopout, #groupMemberListPopout, #gallery).draggable {
+  filter: none;
+}
+
+#gallery .gallery-folder-input {
+  background-color: var(--hm-input-bg);
+}
+
+.avatar img {
+  box-shadow: 0 1px 3px var(--SmartThemeShadowColor);
+}
+
+body .ui-autocomplete .ui-menu-item:where(:not(.ui-state-disabled, [aria-disabled="true"])) {
+  &:hover { background-color: var(--hm-ui-hover-bg); }
+
+  &:has(> .ui-state-active) {
+    background-color: var(--hm-selection-bg);
+    opacity: 1;
+
+    & > .ui-state-active { color: var(--hm-ui-text); }
+  }
+}
+
+.select2-selection--multiple .select2-selection__choice:not(:where(.disabled, [aria-disabled="true"], :has(.regex_item))) {
+  --hm-select2-choice-bg: var(--hm-light-value, var(--hm-surface)) var(--hm-dark-value, var(--hm-chip-bg));
+}
+
+.select2-container :is(.select2-selection--multiple, .select2-selection--single) .select2-selection__choice,
+span.select2.select2-container .select2-selection__choice__remove,
+.select2_choice_clickable_buttonstyle + span.select2-container .select2-selection__choice__display {
+  background-color: var(--hm-select2-choice-bg,
+    var(--hm-light-value, var(--hm-special-bg)) var(--hm-dark-value, var(--hm-chip-bg)));
+}
+
+.select2-results .select2-results__option--selectable:not(:where(
+  .select2-results__option--disabled, [aria-disabled="true"], .caution, .text_warning,
+  .success, .failure, :has(.regex_item))) {
+  color: var(--hm-ui-muted);
+  opacity: 1;
+
+  &:is(:hover, .select2-results__option--highlighted, .select2-results__option--selected, [aria-selected="true"]) {
+    color: var(--hm-ui-text);
+  }
+}
+
+.select2-results .select2-results__option--highlighted.select2-results__option--selectable {
+  background-color: var(--hm-selection-bg);
+}
+
+:is(span.select2.select2-container .select2-selection__choice__remove,
+  .select2_choice_clickable_buttonstyle + span.select2-container .select2-selection__choice__display):hover {
+  background-color: var(--hm-selection-bg);
+}

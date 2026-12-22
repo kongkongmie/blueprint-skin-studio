@@ -1,0 +1,66 @@
+    <!-- ================= 左栏：酒馆皮肤 ================= -->
+    <aside class="left for-theme" id="theme-left">
+      <div class="toolbar">
+        <div class="starters" id="theme-starters"></div>
+        <div class="tb-acts tb-theme">
+          <button class="btn" id="t-import" title="导入酒馆导出的 UI 主题 .json，在它上面改">📂 导入主题</button>
+          <button class="btn" id="t-reset" title="所有选择回到晦明原样">⟲ 重置</button>
+          <button class="btn ghost" id="t-undo" title="撤销上一步（输入框外也可按 Ctrl+Z）" disabled>↶ 撤销</button>
+          <input type="file" id="t-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="tb-row"><button class="btn pri big" id="t-export">⬇ 导出酒馆主题</button><a class="studio-jump" href="#preview-tools">看预览 ↓</a></div>
+      </div>
+      <div class="scroll" id="theme-scroll">
+        <section class="sec">
+          <h3><span class="tag">SIGN</span>名字和署名</h3>
+          <div class="row2">
+            <div class="fld"><label for="t-name">主题名字 <span class="req">*</span></label><input class="in" id="t-name" maxlength="40" placeholder="例如：雾港"></div>
+            <div class="fld"><label for="t-author">你的署名</label><input class="in" id="t-author" maxlength="40" placeholder="@ 不用写"></div>
+          </div>
+          <p class="theme-from" id="theme-from"></p>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">COLOR</span>颜色</h3>
+          <p class="hint">改一个颜色，同一组里深一点浅一点的地方会一起跟着走。</p>
+          <div class="tpal" id="theme-pal"></div>
+          <div class="notes" id="theme-contrast"></div>
+          <div class="fld"><label>日夜</label><div class="seg" data-tseg="look"><button data-v="auto">跟着系统</button><button data-v="day">只要日间</button><button data-v="night">只要夜间</button></div></div>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">WALL</span>壁纸</h3>
+          <div class="wall-row" id="theme-walls"></div>
+          <div class="fld"><label>聊天底色浓度</label><div class="slider"><input type="range" min="0" max="100" step="5" data-t="chatAlpha" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>壁纸模糊</label><div class="slider"><input type="range" min="0" max="24" step="1" data-t="wall.blur" data-unit="px"><output></output></div></div>
+          <input type="file" id="t-wall" accept="image/*" hidden>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">SHAPE</span>气泡、头像、圆角</h3>
+          <div class="fld"><label>楼层</label><div class="seg" data-tseg="bubble"><button data-v="flat">一条细线隔开</button><button data-v="card">气泡卡片</button></div></div>
+          <div class="fld"><label>头像</label><div class="seg" data-tseg="avatar"><button data-v="tall">长方</button><button data-v="round">圆</button><button data-v="square">方</button><button data-v="soft">圆角方</button></div></div>
+          <div class="fld"><label>头像大小</label><div class="slider"><input type="range" min="60" max="160" step="5" data-t="avatarSize" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>圆角</label><div class="slider"><input type="range" min="0" max="250" step="10" data-t="radius" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>聊天宽度（电脑）</label><div class="slider"><input type="range" min="30" max="100" step="1" data-t="width" data-unit="%"><output></output></div></div>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">FONT</span>字体</h3>
+          <div class="row2">
+            <div class="fld"><label for="t-uifont">界面字体</label><select class="in" id="t-uifont" data-t="uiFont"></select></div>
+            <div class="fld"><label for="t-readfont">正文字体</label><select class="in" id="t-readfont" data-t="readFont"></select></div>
+          </div>
+          <div class="fld"><label for="t-fonturl">正文用自己的字体文件（https 链接，可不填）</label><input class="in" id="t-fonturl" data-t="fontUrl" placeholder="https://…/字体.woff2" inputmode="url"></div>
+          <div class="fld"><label>正文字号</label><div class="slider"><input type="range" min="80" max="140" step="5" data-t="readSize" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>行距</label><div class="slider"><input type="range" min="1.3" max="2.4" step="0.05" data-t="lineHeight" data-zero="1.7"><output></output></div></div>
+          <p class="hint">字体名只在对方设备装了这个字体时有效，没装会自动换成相近的。</p>
+        </section>
+        <section class="sec basic">
+          <h3><span class="tag">COLOR</span>主题自带的颜色</h3>
+          <p class="hint">这些是酒馆「UI 主题」面板里的字段。有的主题在 CSS 里另外写死了颜色，改这里会没反应，要到下面的 CSS 里改。</p>
+          <div class="tfields" id="theme-fields"></div>
+        </section>
+        <section class="sec">
+          <h3><span class="tag">CSS</span><span id="theme-css-title">自己写 CSS</span></h3>
+          <textarea class="in theme-css" id="t-css" spellcheck="false" placeholder="#send_form { … }"></textarea>
+        </section>
+        <p class="theme-credit">底子「晦明」v42.1 由 <b>@honest_cc</b> 制作并同意二改，仅限非营利分享。<br>酒馆皮肤部分融合自 <b>@芝士</b> 的 <a href="https://github.com/demilich1117/tavern-theme-studio" target="_blank" rel="noopener">tavern-theme-studio</a>。预览页取自 <a href="https://github.com/SillyTavern/SillyTavern" target="_blank" rel="noopener">SillyTavern</a>。</p>
+      </div>
+    </aside>

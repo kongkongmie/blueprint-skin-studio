@@ -20,6 +20,7 @@
   function setScene(scene) {
     if (scene === 'simple') { showScene('simple'); return Promise.resolve(); }
     return loadSamplePage().then(function () { showScene('tavern'); }, function (e) {
+      if (S.kind === 'theme') { toast(e.message + '，酒馆皮肤要有它才能预览', 'err'); setKind('skin'); return; }
       showScene('simple');
       if (!IS_FILE) toast(e.message + '，先用简化预览', 'err');
     });
@@ -34,7 +35,7 @@
     ['day', 'night'].forEach(function (m) {
       var st = STAGES[m];
       st.ready = false; st.panelPage = 'overview'; st.panelPages = null;
-      st.fr.srcdoc = scene === 'tavern' ? sampleDoc() : stageDoc();
+      st.fr.srcdoc = S.kind === 'theme' ? themeDoc() : scene === 'tavern' ? sampleDoc() : stageDoc();
     });
     fitStages();
   }
@@ -45,7 +46,7 @@
     applySceneView(STAGES.day); applySceneView(STAGES.night);
   }
   function applySceneView(st) {
-    if (S.scene !== 'tavern' || !st.ready) return;
+    if (S.kind === 'theme' || S.scene !== 'tavern' || !st.ready) return;
     st.fr.contentDocument.getElementById('fruit-heart-v6').classList.toggle('open', S.view === 'panel' && !packMods());
     placeHandle(st);
   }

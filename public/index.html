@@ -27,6 +27,12 @@ button{cursor:pointer}
 .top .sub b{color:#fff;font-weight:600}
 .top .guide-btn{flex:none;height:30px;padding:0 11px;border-radius:9px;border:1px solid #ffffff38;background:#ffffff18;color:#fff;font-weight:600;font-size:12.5px}
 .top .guide-btn:hover{background:#ffffff2c;border-color:#ffffff70}
+.kind-seg{flex:none;border-color:#ffffff40;background:#ffffff14}
+.kind-seg button{color:#dbe4ef;padding:5px 14px;font-size:13px;font-weight:600}
+.kind-seg button+button{border-color:#ffffff2c}
+.kind-seg button.on{background:#fff;color:#1f2a3a}
+.kind-seg button:disabled{opacity:.45;cursor:not-allowed}
+.app[data-kind=theme] .for-skin,.app[data-kind=skin] .for-theme{display:none}
 .main{display:grid;grid-template-columns:minmax(400px,480px) 1fr;min-height:0}
 /* ---- 左栏 ---- */
 .left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--ui-line);background:var(--ui-soft)}
@@ -250,7 +256,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
 .sframe .cap .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff38}
 .sfit{flex:1;min-height:0;position:relative;overflow:hidden}
 .sfit iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block;background:transparent;transform-origin:0 0}
-#scene-tools[hidden],#stk-width[hidden]{display:none}
+#scene-tools[hidden],#stage-seg[hidden],#stk-width[hidden]{display:none}
 .stage[data-scene=tavern] .sframe{background:#2b3442}
 #scene-seg button:disabled{opacity:.45;cursor:not-allowed}
 .sframe[hidden]{display:none}
@@ -403,18 +409,49 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
   .modal .box footer .btn{justify-content:center}
   .gal-link{order:3}
 }
+/* ---- 左栏：酒馆皮肤 ---- */
+#theme-starters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tb-acts.tb-theme{grid-template-columns:repeat(3,1fr)}
+#theme-scroll{display:grid;gap:14px;align-content:start}
+#theme-left[data-base=huiming] .basic,#theme-left[data-base=import] .tune{display:none}
+.theme-from{margin:0;font-size:12px;line-height:1.6;color:var(--ui-ink2)}
+.theme-from b{color:var(--ui-ink)}
+.tpal{display:grid;grid-template-columns:minmax(84px,1fr) 1.2fr 1.2fr 26px;gap:7px 8px;align-items:center;font-size:12.5px}
+.tpal .ph{font-size:12px;font-weight:600;color:var(--ui-ink2);border-bottom:1px solid var(--ui-line);padding-bottom:2px}
+.tpal .back{border:0;background:none;padding:0;color:var(--ui-ink3);font-size:15px;visibility:hidden}
+.tpal .back.on{visibility:visible}
+.tpal .back:hover{color:var(--ui-acc)}
+.wall-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wall{display:grid;gap:6px;font-size:12px;color:var(--ui-ink2)}
+.wall .pic{height:76px;border:1px dashed var(--ui-line2);border-radius:10px;background:var(--ui-soft) center/cover;display:grid;place-items:center;color:var(--ui-ink3)}
+.wall .pic.on{border-style:solid;color:transparent}
+.wall .acts{display:flex;gap:5px}
+.wall .acts .btn{flex:1;justify-content:center}
+.tfields{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;font-size:12.5px}
+.tfields label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tfields input[type=color]{width:38px;height:28px;padding:2px;border:1px solid var(--ui-line2);border-radius:8px;background:#fff}
+.theme-css{min-height:150px;font:12px/1.6 var(--ui-mono);tab-size:2}
+#theme-left[data-base=import] .theme-css{min-height:380px}
+.theme-credit{margin:0;font-size:11.5px;line-height:1.7;color:var(--ui-ink3)}
+.theme-credit b{color:var(--ui-ink2)}
+.theme-credit a{color:var(--ui-acc)}
+@media (max-width:560px){
+.tpal{grid-template-columns:66px 1fr 1fr 18px;gap:7px 5px}
+.tpal .cc .in{padding:0 4px;font-size:11px}
+}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" data-kind="skin">
   <header class="top">
     <h1>蓝图皮肤工坊 <small>BLUEPRINT SKIN STUDIO · V1.7.8.2</small></h1>
-    <div class="sub" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
+    <div class="seg kind-seg" id="kind-seg"><button data-kind="skin" class="on" title="主脑面板和聊天卡片的皮肤">蓝图</button><button data-kind="theme" title="酒馆本体的皮肤（UI 主题）">酒馆</button></div>
+    <div class="sub for-skin" title="皮肤包只含数据与沙箱 CSS，不含任何脚本">做好后在主脑「外观」里导入 <b>.bpskin.json</b></div>
     <a class="btn guide-btn gal-link" id="b-gallery" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener" title="浏览大家发表的皮肤">🌐 皮肤广场</a><button class="btn guide-btn" id="b-guide" title="打开使用说明、AI 制皮提示词与技术避坑红线">📖 使用说明</button>
   </header>
   <div class="main">
     <!-- ================= 左栏：创作控制台 ================= -->
-    <aside class="left">
+    <aside class="left for-skin">
       <div class="toolbar">
         <div class="starters" id="starters"></div>
         <div class="tb-acts">
@@ -651,18 +688,85 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
       </div>
     </aside>
     <!-- ================= 右栏：预览舞台 ================= -->
+    <!-- ================= 左栏：酒馆皮肤 ================= -->
+    <aside class="left for-theme" id="theme-left">
+      <div class="toolbar">
+        <div class="starters" id="theme-starters"></div>
+        <div class="tb-acts tb-theme">
+          <button class="btn" id="t-import" title="导入酒馆导出的 UI 主题 .json，在它上面改">📂 导入主题</button>
+          <button class="btn" id="t-reset" title="所有选择回到晦明原样">⟲ 重置</button>
+          <button class="btn ghost" id="t-undo" title="撤销上一步（输入框外也可按 Ctrl+Z）" disabled>↶ 撤销</button>
+          <input type="file" id="t-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="tb-row"><button class="btn pri big" id="t-export">⬇ 导出酒馆主题</button><a class="studio-jump" href="#preview-tools">看预览 ↓</a></div>
+      </div>
+      <div class="scroll" id="theme-scroll">
+        <section class="sec">
+          <h3><span class="tag">SIGN</span>名字和署名</h3>
+          <div class="row2">
+            <div class="fld"><label for="t-name">主题名字 <span class="req">*</span></label><input class="in" id="t-name" maxlength="40" placeholder="例如：雾港"></div>
+            <div class="fld"><label for="t-author">你的署名</label><input class="in" id="t-author" maxlength="40" placeholder="@ 不用写"></div>
+          </div>
+          <p class="theme-from" id="theme-from"></p>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">COLOR</span>颜色</h3>
+          <p class="hint">改一个颜色，同一组里深一点浅一点的地方会一起跟着走。</p>
+          <div class="tpal" id="theme-pal"></div>
+          <div class="notes" id="theme-contrast"></div>
+          <div class="fld"><label>日夜</label><div class="seg" data-tseg="look"><button data-v="auto">跟着系统</button><button data-v="day">只要日间</button><button data-v="night">只要夜间</button></div></div>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">WALL</span>壁纸</h3>
+          <div class="wall-row" id="theme-walls"></div>
+          <div class="fld"><label>聊天底色浓度</label><div class="slider"><input type="range" min="0" max="100" step="5" data-t="chatAlpha" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>壁纸模糊</label><div class="slider"><input type="range" min="0" max="24" step="1" data-t="wall.blur" data-unit="px"><output></output></div></div>
+          <input type="file" id="t-wall" accept="image/*" hidden>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">SHAPE</span>气泡、头像、圆角</h3>
+          <div class="fld"><label>楼层</label><div class="seg" data-tseg="bubble"><button data-v="flat">一条细线隔开</button><button data-v="card">气泡卡片</button></div></div>
+          <div class="fld"><label>头像</label><div class="seg" data-tseg="avatar"><button data-v="tall">长方</button><button data-v="round">圆</button><button data-v="square">方</button><button data-v="soft">圆角方</button></div></div>
+          <div class="fld"><label>头像大小</label><div class="slider"><input type="range" min="60" max="160" step="5" data-t="avatarSize" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>圆角</label><div class="slider"><input type="range" min="0" max="250" step="10" data-t="radius" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>聊天宽度（电脑）</label><div class="slider"><input type="range" min="30" max="100" step="1" data-t="width" data-unit="%"><output></output></div></div>
+        </section>
+        <section class="sec tune">
+          <h3><span class="tag">FONT</span>字体</h3>
+          <div class="row2">
+            <div class="fld"><label for="t-uifont">界面字体</label><select class="in" id="t-uifont" data-t="uiFont"></select></div>
+            <div class="fld"><label for="t-readfont">正文字体</label><select class="in" id="t-readfont" data-t="readFont"></select></div>
+          </div>
+          <div class="fld"><label for="t-fonturl">正文用自己的字体文件（https 链接，可不填）</label><input class="in" id="t-fonturl" data-t="fontUrl" placeholder="https://…/字体.woff2" inputmode="url"></div>
+          <div class="fld"><label>正文字号</label><div class="slider"><input type="range" min="80" max="140" step="5" data-t="readSize" data-unit="%"><output></output></div></div>
+          <div class="fld"><label>行距</label><div class="slider"><input type="range" min="1.3" max="2.4" step="0.05" data-t="lineHeight" data-zero="1.7"><output></output></div></div>
+          <p class="hint">字体名只在对方设备装了这个字体时有效，没装会自动换成相近的。</p>
+        </section>
+        <section class="sec basic">
+          <h3><span class="tag">COLOR</span>主题自带的颜色</h3>
+          <p class="hint">这些是酒馆「UI 主题」面板里的字段。有的主题在 CSS 里另外写死了颜色，改这里会没反应，要到下面的 CSS 里改。</p>
+          <div class="tfields" id="theme-fields"></div>
+        </section>
+        <section class="sec">
+          <h3><span class="tag">CSS</span><span id="theme-css-title">自己写 CSS</span></h3>
+          <textarea class="in theme-css" id="t-css" spellcheck="false" placeholder="#send_form { … }"></textarea>
+        </section>
+        <p class="theme-credit">底子「晦明」v42.1 由 <b>@honest_cc</b> 制作并同意二改，仅限非营利分享。<br>酒馆皮肤部分融合自 <b>@芝士</b> 的 <a href="https://github.com/demilich1117/tavern-theme-studio" target="_blank" rel="noopener">tavern-theme-studio</a>。预览页取自 <a href="https://github.com/SillyTavern/SillyTavern" target="_blank" rel="noopener">SillyTavern</a>。</p>
+      </div>
+    </aside>
     <section class="right">
       <div class="stagebar" id="preview-tools"><a class="studio-jump" href="#tabs">↑ 回编辑</a>
         <div class="seg" id="stage-seg"><button data-sm="day" class="on">☀️ 日间</button><button data-sm="night">🌙 夜间</button><button data-sm="both">🌗 日夜同屏</button></div>
-        <div class="seg" id="scene-seg"><button data-scene="tavern" title="官方酒馆 1.19 的页面，蓝图卡片和主脑都在真机的位置上">酒馆样例</button><button data-scene="simple" title="主脑面板和楼层卡片上下摊开，一眼看全">简化</button></div>
+        <div class="seg for-skin" id="scene-seg"><button data-scene="tavern" title="官方酒馆 1.19 的页面，蓝图卡片和主脑都在真机的位置上">酒馆样例</button><button data-scene="simple" title="主脑面板和楼层卡片上下摊开，一眼看全">简化</button></div>
         <div class="grp" id="scene-tools" hidden>
-          <div class="seg" id="view-seg"><button data-view="panel" class="on">主脑面板</button><button data-view="chat">聊天楼层</button></div>
+          <div class="seg for-theme" id="theme-view-seg"><button data-tview="chat" class="on">聊天</button><button data-tview="settings">用户设置</button><button data-tview="world">世界书</button><button data-tview="characters">角色列表</button></div>
+          <div class="seg for-skin" id="view-seg"><button data-view="panel" class="on">主脑面板</button><button data-view="chat">聊天楼层</button></div>
           <div class="seg" id="size-seg"><button data-size="phone" class="on">📱 手机</button><button data-size="desk">🖥️ 电脑</button></div>
         </div>
-        <button class="toggle" id="b-lite" title="模拟主脑「省电模式」：去掉模糊与半透明，卡片回退实色底">⚡ 省电模式</button>
-        <div class="grp"><span class="lbl">酒馆背景</span><div class="bgs" id="bgs"></div></div>
-        <button class="btn sm share" id="b-stage-share" title="一键生成当前皮肤的展示长图（PNG）">🖼️ 分享长图</button>
-        <span class="sentinel" id="sentinel" title="">🛡 酒馆原生界面 · 零串色</span>
+        <button class="toggle for-skin" id="b-lite" title="模拟主脑「省电模式」：去掉模糊与半透明，卡片回退实色底">⚡ 省电模式</button>
+        <div class="grp for-skin"><span class="lbl">酒馆背景</span><div class="bgs" id="bgs"></div></div>
+        <button class="btn sm share for-skin" id="b-stage-share" title="一键生成当前皮肤的展示长图（PNG）">🖼️ 分享长图</button>
+        <span class="sentinel for-skin" id="sentinel" title="">🛡 酒馆原生界面 · 零串色</span>
       </div>
       <div class="stage" id="stage">
         <div class="sframe" id="sf-day"><div class="cap"><span class="dots"><i></i><i></i><i></i></span><b>☀️ 日间</b> · 模拟酒馆页面</div><div class="sfit"><iframe id="st-day" title="日间预览"></iframe></div></div>
@@ -2019,7 +2123,9 @@ window.BP_STARTERS = [
     { key: 'black', label: '纯黑', sw: '#000', bg: '#000', body: '#d6d6d6', em: '#9a9a9a', quote: '#e6b35c', tint: '#0b0b0be6', chat: '#000000', border: '#ffffff1c', input: '#111' }
   ];
 
+  // kind：skin = 蓝图皮肤，theme = 酒馆皮肤
   var S = {
+    kind: 'skin', theme: null, themeView: 'chat',
     pack: null, idAuto: true, tab: 'a', palMode: 'both', slot: 'panel', outView: 'slot',
     stage: 'day', scene: '', view: 'panel', size: 'phone', lite: false, bg: 'auto', compiled: null, history: [], editing: false, editTimer: 0
   };
@@ -2048,19 +2154,23 @@ window.BP_STARTERS = [
   }
   function snapshot() {
     if (!S.pack) return;
-    var j = JSON.stringify({ pack: S.pack, idAuto: S.idAuto });
+    var j = JSON.stringify(S.kind === 'theme' ? { theme: S.theme } : { pack: S.pack, idAuto: S.idAuto });
     if (S.history[S.history.length - 1] !== j) S.history.push(j);
     if (S.history.length > 50) S.history.shift();
-    $('#b-undo').disabled = !S.history.length;
+    syncUndo();
   }
+  function syncUndo() { $('#b-undo').disabled = $('#t-undo').disabled = !S.history.length; }
   function markEdit() {
     if (!S.editing) { snapshot(); S.editing = true; }
     clearTimeout(S.editTimer); S.editTimer = setTimeout(function () { S.editing = false; }, 1200);
   }
   function undo() {
-    var j = S.history.pop(); $('#b-undo').disabled = !S.history.length;
+    var j = S.history.pop(); syncUndo();
     if (!j) return;
-    var o = JSON.parse(j); S.pack = o.pack; S.idAuto = o.idAuto; S.editing = false;
+    var o = JSON.parse(j);
+    if ((S.kind === 'theme') !== !!o.theme) setKind(o.theme ? 'theme' : 'skin');   // 撤的是另一边的改动，先切过去
+    if (o.theme) { S.theme = o.theme; S.editing = false; fillThemeForm(); updateTheme(); toast('已撤销'); return; }
+    S.pack = o.pack; S.idAuto = o.idAuto; S.editing = false;
     fillForm(); update(); toast('已撤销');
   }
   function loadPack(raw, opts) {
@@ -2554,13 +2664,15 @@ window.BP_STARTERS = [
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" fill="' + color +
       '"/><text x="30" y="40" font-size="28" font-family="serif" text-anchor="middle" fill="#fff">' + letter + '</text></svg>');
   }
-  function fillSample(doc) {
+  // 往样例的聊天区里放楼层：返回一个函数，给一条放一条
+  function sampleChat(doc) {
     var chat = doc.getElementById('chat'), template = doc.getElementById('sample-message').content.firstElementChild;
-    var add = function (o) {
+    return function (o) {
       var mes = doc.importNode(template, true), $m = function (s) { return mes.querySelector(s); };
       mes.setAttribute('mesid', o.id); mes.setAttribute('ch_name', o.name); mes.setAttribute('is_user', String(!!o.user)); mes.setAttribute('is_system', 'false');
       $m('.avatar img').src = avatarUrl(o.letter, o.color);
       $m('.name_text').textContent = o.name; $m('.timestamp').textContent = o.time; $m('.mesIDDisplay').textContent = '#' + o.id;
+      $m('.tokenCounterDisplay').textContent = o.tokens || ''; $m('.mes_timer').textContent = o.timer || '';
       $m('.mes_text').innerHTML = o.html;
       if (o.think) {
         mes.classList.add('reasoning'); $m('.mes_reasoning_header_title').textContent = '思考了一会儿'; $m('.mes_reasoning').textContent = o.think;
@@ -2569,6 +2681,9 @@ window.BP_STARTERS = [
       chat.appendChild(mes);
       return mes;
     };
+  }
+  function fillSample(doc) {
+    var add = sampleChat(doc);
     add({ id: 12, name: '安娜', letter: '安', color: '#5b6577', time: '1873年2月10日 23:41', html: sampleReply(false), after: REAL_ACH_HTML + REAL_TL_HTML,
       think: '这里是酒馆原生的推理块，皮肤不应该改到它。' });
     add({ id: 13, name: '你', letter: '你', color: '#6d5a45', time: '1873年2月10日 23:43', user: true, html: SAMPLE_USER }).classList.add('last_mes');
@@ -2584,6 +2699,7 @@ window.BP_STARTERS = [
       fr.addEventListener('load', function () {
         var st = STAGES[m], doc = fr.contentDocument;
         if (!doc.getElementById('tavern')) return;   // 还是空白页
+        if (S.kind === 'theme') { st.ready = true; fillThemeSample(st); applyTheme(st); return; }
         if (S.scene === 'tavern') fillSample(doc);
         st.ready = true; wireStage(st); wireStageStickers(st); applyStage(st);
       });
@@ -2685,7 +2801,16 @@ window.BP_STARTERS = [
       var toggle = t.closest('[data-preview-switch]');
       if (toggle) toggle.setAttribute('aria-checked', String(toggle.classList.toggle('on')));
     });
-    // 日夜同屏时两边同步滚动
+    syncStageScroll(st);
+    Array.prototype.forEach.call(doc.querySelectorAll('iframe[data-tid]'), function (f) {
+      var go = function () { wireFrame(st, f); };
+      f.addEventListener('load', go);
+      if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentDocument.body && f.contentDocument.body.firstChild) go();
+    });
+  }
+  // 日夜同屏时两边同步滚动
+  function syncStageScroll(st) {
+    var doc = st.fr.contentDocument;
     var scroller = function (d) { return S.scene === 'tavern' ? d.getElementById('chat') : d.scrollingElement; };
     (S.scene === 'tavern' ? scroller(doc) : doc).addEventListener('scroll', function () {
       if (S.stage !== 'both' || st.syncing) return;
@@ -2695,11 +2820,6 @@ window.BP_STARTERS = [
       scroller(other.fr.contentDocument).scrollTop = scroller(doc).scrollTop;
       requestAnimationFrame(function () { other.syncing = false; });
     }, { passive: true });
-    Array.prototype.forEach.call(doc.querySelectorAll('iframe[data-tid]'), function (f) {
-      var go = function () { wireFrame(st, f); };
-      f.addEventListener('load', go);
-      if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentDocument.body && f.contentDocument.body.firstChild) go();
-    });
   }
   function wireFrame(st, f) {
     var d = f.contentDocument; if (!d || !d.body) return;
@@ -2751,6 +2871,7 @@ window.BP_STARTERS = [
     if (!opts) setTimeout(function () { fitFrame(f); }, 80);
   }
   function applyStage(st) {
+    if (S.kind === 'theme') { applyTheme(st); return; }
     if (!st.ready || !S.compiled) return;
     var doc = st.fr.contentDocument, c = S.compiled, p = c.pack, h = doc.documentElement, opts = st.shareOpts || null;
     var bg = (opts && opts.bg) || stageBg(st.mode);
@@ -2886,6 +3007,7 @@ window.BP_STARTERS = [
   function checkSentinel() {
     clearTimeout(checkSentinel.t);
     checkSentinel.t = setTimeout(function () {
+      if (S.kind === 'theme') return;   // 等的这会儿切到酒馆那边了
       var bad = [], checked = 0;
       ['day', 'night'].forEach(function (m) {
         var st = STAGES[m]; if (!st.ready) return;
@@ -2923,6 +3045,7 @@ window.BP_STARTERS = [
   function setScene(scene) {
     if (scene === 'simple') { showScene('simple'); return Promise.resolve(); }
     return loadSamplePage().then(function () { showScene('tavern'); }, function (e) {
+      if (S.kind === 'theme') { toast(e.message + '，酒馆皮肤要有它才能预览', 'err'); setKind('skin'); return; }
       showScene('simple');
       if (!IS_FILE) toast(e.message + '，先用简化预览', 'err');
     });
@@ -2937,7 +3060,7 @@ window.BP_STARTERS = [
     ['day', 'night'].forEach(function (m) {
       var st = STAGES[m];
       st.ready = false; st.panelPage = 'overview'; st.panelPages = null;
-      st.fr.srcdoc = scene === 'tavern' ? sampleDoc() : stageDoc();
+      st.fr.srcdoc = S.kind === 'theme' ? themeDoc() : scene === 'tavern' ? sampleDoc() : stageDoc();
     });
     fitStages();
   }
@@ -2948,7 +3071,7 @@ window.BP_STARTERS = [
     applySceneView(STAGES.day); applySceneView(STAGES.night);
   }
   function applySceneView(st) {
-    if (S.scene !== 'tavern' || !st.ready) return;
+    if (S.kind === 'theme' || S.scene !== 'tavern' || !st.ready) return;
     st.fr.contentDocument.getElementById('fruit-heart-v6').classList.toggle('open', S.view === 'panel' && !packMods());
     placeHandle(st);
   }
@@ -3476,6 +3599,538 @@ window.BP_STARTERS = [
     ['day', 'night'].forEach(function (m) { var st = STAGES[m]; if (st && st.ready) { st.fr.contentDocument.documentElement.classList.toggle('stk-edit', t === 'f'); placeHandle(st); } });
   }
 
+  /* ---------------- 顶上的「蓝图 / 酒馆」：左栏和预览整个换一边，草稿各存各的 ---------------- */
+  var KIND_KEY = 'bp-skin-studio-kind';
+  function setKind(kind) {
+    if (S.kind === kind) return;
+    S.kind = kind; S.editing = false;
+    markKind();
+    try { localStorage.setItem(KIND_KEY, kind); } catch (_) {}
+    setScene(kind === 'theme' ? 'tavern' : S.skinScene || 'tavern');
+  }
+  function markKind() {
+    $('.app').dataset.kind = S.kind;
+    $$('#kind-seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.kind === S.kind); });
+    if (S.kind === 'theme') syncThemeStage(); else $('#stage-seg').hidden = false;
+  }
+  function bindKind() {
+    $('#kind-seg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.dataset.kind === S.kind) return;
+      if (b.dataset.kind === 'theme') S.skinScene = S.scene;
+      setKind(b.dataset.kind);
+    });
+    if (IS_FILE) { var t = $('#kind-seg [data-kind=theme]'); t.disabled = true; t.title = '离线版没有带酒馆样例，请到线上工坊做酒馆皮肤'; }
+  }
+  var HM_NOTICE = "/*\n晦明主题及配套助手脚本｜作者：@honest_cc（Discord）\n\n本主题及配套助手脚本仅作非营利分享，禁止用于任何商业用途。本说明适用于以下社区原帖发布的所有版本，包括本说明添加前发布的版本及后续版本。\n\n使用说明和版本更新请查阅原帖。反馈问题或交流使用体验，也请在原帖留言。\n\n类脑：https://discord.com/channels/1134557553011998840/1545807960993693947\n旅程：https://discord.com/channels/1291925535324110879/1545808824710074368\n喵喵电波：https://discord.com/channels/1384945301780955246/1554075289989029959\n*/\n";
+  var HUIMING_FIELDS = "{\n  \"name\": \"晦明v42.1\",\n  \"blur_strength\": 0,\n  \"main_text_color\": \"rgba(38, 38, 38, 1)\",\n  \"italics_text_color\": \"rgba(71, 70, 74, 1)\",\n  \"underline_text_color\": \"rgba(30, 26, 26, 1)\",\n  \"quote_text_color\": \"rgba(122, 106, 95, 1)\",\n  \"blur_tint_color\": \"rgba(239, 239, 239, 1)\",\n  \"chat_tint_color\": \"rgba(238, 237, 236, 1)\",\n  \"user_mes_blur_tint_color\": \"rgba(238, 237, 236, 1)\",\n  \"bot_mes_blur_tint_color\": \"rgba(238, 237, 236, 1)\",\n  \"shadow_color\": \"rgba(0, 0, 0, 0.12)\",\n  \"shadow_width\": 0,\n  \"border_color\": \"rgba(0, 0, 0, 0.09)\",\n  \"font_scale\": 1,\n  \"fast_ui_mode\": true,\n  \"waifuMode\": false,\n  \"avatar_style\": 1,\n  \"chat_display\": 1,\n  \"toastr_position\": \"toast-top-center\",\n  \"noShadows\": true,\n  \"chat_width\": 58,\n  \"timer_enabled\": true,\n  \"timestamps_enabled\": true,\n  \"timestamp_model_icon\": false,\n  \"mesIDDisplay_enabled\": true,\n  \"hideChatAvatars_enabled\": false,\n  \"message_token_count_enabled\": true,\n  \"expand_message_actions\": false,\n  \"enableZenSliders\": false,\n  \"enableLabMode\": false,\n  \"hotswap_enabled\": true,\n  \"bogus_folders\": true,\n  \"zoomed_avatar_magnification\": false,\n  \"reduced_motion\": true,\n  \"compact_input_area\": true,\n  \"show_swipe_num_all_messages\": false,\n  \"click_to_edit\": false,\n  \"media_display\": \"list\"\n}\n";
+  var HUIMING_CSS = {"变量": "/* 字体、字号与共享变量 */\n\n:root {\n  color-scheme: only light !important;\n  --hm-light-value: initial;\n  --hm-dark-value: ;\n\n  --mainFontFamily: sans-serif;\n  --monoFontFamily: monospace;\n  --mainFontSize: calc(var(--fontScale) * clamp(16px, 15px + 0.13vw, 18px));\n  --hm-reading-size: calc(var(--fontScale) * clamp(17px, 16px + 0.13vw, 18px));\n  --hm-reading-line: 1.70;\n  --hm-reading-paragraph-gap: 0.72em;\n\n  --hm-meta-size: calc(var(--mainFontSize) * 0.875);\n  --hm-meta-line: calc(var(--hm-meta-size) * 1.5);\n  --hm-name-line: calc(var(--mainFontSize) * 1.5);\n  --hm-message-padding: calc(var(--mainFontSize) * 0.625);\n  --hm-avatar-offset: calc(var(--mainFontSize) * 0.5);\n  --hm-avatar-width: calc(var(--mainFontSize) * 3.75);\n  --hm-avatar-height: calc(var(--mainFontSize) * 5.625);\n  --hm-info-gap: calc(var(--mainFontSize) * 0.75);\n  --hm-header-gap: calc(var(--mainFontSize) * 0.75);\n\n  --hm-meta-row-gap: max(0px, calc((var(--hm-avatar-height) - var(--hm-name-line) - 3 * var(--hm-meta-line)) / 3));\n  --hm-avatar-block-start: calc(var(--hm-message-padding) + var(--hm-avatar-offset));\n  --hm-message-header-space: calc(var(--hm-avatar-offset) + var(--hm-avatar-height) + var(--hm-header-gap));\n\n  /* 栏高与点击区域独立于图标字号，内边距沿用原生变量。 */\n  --hm-bar-size-base: calc(var(--mainFontSize) * 2);\n  --topBarIconSize: calc(var(--mainFontSize) * 1.7);\n  --bottomFormIconSize: var(--topBarIconSize);\n  --topBarBlockSize: calc(var(--hm-bar-size-base) + var(--topBarBlockPadding));\n  --bottomFormBlockSize: calc(var(--hm-bar-size-base) + var(--bottomFormBlockPadding));\n\n  --hm-entry-disabled-focus-opacity: 0.78;\n\n  --SmartThemeBodyColor: var(--hm-ui-text) !important;\n  --SmartThemeEmColor: var(--hm-ui-muted) !important;\n  --hm-field-focus-offset: -1px;\n  --hm-control-radius: 6px;\n  --hm-textarea-radius: 8px;\n  --hm-card-radius: 10px;\n  --hm-popup-radius: 12px;\n\n  --hm-control-muted: var(--hm-light-value, #4d4d4d) var(--hm-dark-value, #c6c6c6);\n  --reasoning-body-color: var(--hm-light-value, #7e7b78) var(--hm-dark-value, #6e6a66);\n  --hm-scrollbar-color: var(--hm-light-value, #a0a0a0) var(--hm-dark-value, #606060);\n\n  --hm-shadow-panel: 0 4px 18px var(--SmartThemeShadowColor);\n  --hm-status-danger: var(--fullred);\n  --hm-status-warning-bg: var(--hm-mark-bg);\n  --hm-status-success-bg: var(--okGreen70a);\n  --hm-status-danger-bg: var(--crimson70a);\n\n  --interactable-outline-color: var(--hm-ui-accent);\n  --interactable-outline-color-faint: var(--hm-light-value, var(--hm-ui-icon)) var(--hm-dark-value, #7d7d7d);\n  --grey7070a: var(--hm-ui-muted);\n  --active: var(--hm-status-success);\n  --golden: var(--hm-status-warning);\n  --warning: var(--fullred);\n  --cobalt30a: var(--hm-text-selection-bg);\n  --info-color: var(--hm-status-info);\n  --default-color: var(--hm-status-warning);\n  --warning-color: var(--hm-status-warm);\n  --error-color: var(--hm-status-danger);\n\n  accent-color: var(--hm-ui-accent);\n\n  /* 借 initial/空值切换浅深色，避免受子组件 color-scheme 影响。 */\n  --hm-canvas: var(--hm-light-value, #eeedec) var(--hm-dark-value, #1b1a19);\n  --hm-surface: var(--hm-light-value, #efefef) var(--hm-dark-value, #242424);\n  --hm-toolbar-bg: var(--hm-light-value, #eaeaea) var(--hm-dark-value, #202020);\n  --hm-button-bg: var(--hm-light-value, #f7f7f7) var(--hm-dark-value, #303030);\n  --hm-card-button-bg: var(--hm-light-value, #fcfcfc) var(--hm-dark-value, #383838);\n  --hm-canvas-button-bg: var(--hm-light-value, #f1f1f1) var(--hm-dark-value, #262626);\n  --hm-subtle-bg: var(--hm-light-value, #e6e6e6) var(--hm-dark-value, #2e2e2e);\n  --hm-input-bg: var(--hm-light-value, var(--hm-subtle-bg)) var(--hm-dark-value, #222222);\n  --hm-card-input-bg: var(--hm-light-value, var(--hm-subtle-bg)) var(--hm-dark-value, #282828);\n  --hm-option-bg: var(--hm-surface);\n  --hm-chip-bg: var(--hm-light-value, #e5e5e5) var(--hm-dark-value, #383838);\n  --hm-special-bg: var(--hm-light-value, #e4e3e2) var(--hm-dark-value, #252423);\n  --hm-mark-bg: var(--hm-light-value, #f0e5be) var(--hm-dark-value, #49422f);\n  --hm-neutral-selection-bg: var(--hm-light-value, #d3d3d3) var(--hm-dark-value, #404040);\n  --hm-selection-bg: var(--hm-light-value, var(--hm-neutral-selection-bg)) var(--hm-dark-value, #484848);\n  --hm-text-selection-bg: var(--hm-light-value, #b9cee2) var(--hm-dark-value, #3f5266);\n  --hm-favorite: var(--hm-light-value, #c08212) var(--hm-dark-value, #c5a24f);\n  --hm-card-bg: var(--hm-light-value, #f7f7f7) var(--hm-dark-value, #2f2f2f);\n  --hm-ui-text: var(--hm-light-value, #262626) var(--hm-dark-value, #eaeaea);\n  --hm-ui-muted: var(--hm-light-value, #5e5e5e) var(--hm-dark-value, #a0a0a0);\n  --hm-reading-color: var(--hm-light-value, #403e3c) var(--hm-dark-value, #c9c5c1);\n  --hm-text-selection-color: var(--hm-light-value, #383634) var(--hm-dark-value, #d5d1cd);\n  --hm-normal-reading-color: var(--hm-reading-color);\n  --hm-reasoning-text: var(--hm-light-value, #53504d) var(--hm-dark-value, #b0aca8);\n  --hm-reading-italic: var(--hm-light-value, #276143) var(--hm-dark-value, #a2b590);\n  --hm-reading-underline: var(--hm-light-value, #8b4656) var(--hm-dark-value, #c49da6);\n  --hm-dialogue: var(--hm-light-value, #824520) var(--hm-dark-value, #d4a684);\n  --hm-reasoning-header-bg: var(--hm-light-value, var(--hm-special-bg)) var(--hm-dark-value, var(--hm-surface));\n  --hm-quote-bg: var(--hm-light-value, #e7e6e5) var(--hm-dark-value, #222120);\n  --hm-reading-muted: var(--hm-light-value, #676461) var(--hm-dark-value, #9f9b97);\n  --hm-reading-code: var(--hm-light-value, #694588) var(--hm-dark-value, #b6a9c4);\n  --hm-quote-rule: var(--hm-light-value, #668699) var(--hm-dark-value, #627886);\n  --hm-syntax-deletion: var(--hm-light-value, #7d3935) var(--hm-dark-value, #d19ca4);\n  --hm-ui-icon: var(--hm-light-value, #838383) var(--hm-dark-value, #9a9a9a);\n  --hm-toolbar-icon: var(--hm-light-value, #868686) var(--hm-dark-value, var(--hm-ui-icon));\n  --hm-ui-icon-active: var(--hm-light-value, #393939) var(--hm-dark-value, #f2f2f2);\n  --hm-ui-accent: var(--hm-light-value, #525252) var(--hm-dark-value, #d6d6d6);\n  --hm-ui-track: var(--hm-light-value, #8d8d8d) var(--hm-dark-value, #707070);\n  --hm-card-track: var(--hm-light-value, var(--hm-ui-track)) var(--hm-dark-value, #787878);\n  --hm-neutral-hover-bg: var(--hm-light-value, #dfdfdf) var(--hm-dark-value, #363636);\n  --hm-ui-hover-bg: var(--hm-light-value, var(--hm-neutral-hover-bg)) var(--hm-dark-value, #404040);\n  --hm-button-hover-bg: var(--hm-ui-hover-bg);\n  --hm-entry-toggle-off: var(--hm-light-value, var(--hm-ui-icon)) var(--hm-dark-value, #7d7d7d);\n  --hm-card-toggle-off: var(--hm-light-value, #8d8d8d) var(--hm-dark-value, var(--hm-entry-toggle-off));\n  --hm-entry-toggle-on: var(--hm-light-value, #7d685b) var(--hm-dark-value, var(--SmartThemeQuoteColor));\n  --hm-checkbox-tick: var(--hm-light-value, #ffffff) var(--hm-dark-value, #252525);\n  --hm-entry-disabled-opacity: var(--hm-light-value, 0.58) var(--hm-dark-value, 0.5);\n  --hm-entry-disabled-name-opacity: var(--hm-light-value, 0.67) var(--hm-dark-value, 0.6);\n  --fullred: var(--hm-light-value, #94362e) var(--hm-dark-value, #df9389);\n  --crimson70a: var(--hm-light-value, #eed1cb) var(--hm-dark-value, #5a3430);\n  --okGreen70a: var(--hm-light-value, #dce5d4) var(--hm-dark-value, #343f30);\n  --hm-status-success: var(--hm-light-value, #2f6b1b) var(--hm-dark-value, #91b878);\n  --hm-status-warning: var(--hm-light-value, #79580d) var(--hm-dark-value, #dfc173);\n  --hm-status-info-bg: var(--hm-light-value, #e4ebef) var(--hm-dark-value, #303c43);\n  --hm-selected-body: var(--hm-light-value, #343033) var(--hm-dark-value, #eae8e7);\n  --hm-selected-italic: var(--hm-light-value, #1c4f37) var(--hm-dark-value, #ccd9b6);\n  --hm-selected-underline: var(--hm-light-value, var(--hm-reading-underline)) var(--hm-dark-value, #c8a1aa);\n  --hm-selected-dialogue: var(--hm-light-value, #77283a) var(--hm-dark-value, #edceb3);\n  --hm-code-body: var(--hm-light-value, #4d4a48) var(--hm-dark-value, #c6c2be);\n  --hm-selected-muted: var(--hm-light-value, #4f4843) var(--hm-dark-value, #c3c3c3);\n  --hm-code-dialogue: var(--hm-light-value, #913838) var(--hm-dark-value, #cca284);\n  --hm-code-muted: var(--hm-light-value, #63605d) var(--hm-dark-value, #999591);\n  --hm-success-text: var(--hm-light-value, #345126) var(--hm-dark-value, #99ba80);\n  --hm-danger-text: var(--hm-light-value, #793531) var(--hm-dark-value, #dfa49a);\n  --hm-error-text: var(--hm-light-value, var(--hm-status-danger)) var(--hm-dark-value, var(--hm-danger-text));\n  --hm-status-info: var(--hm-light-value, #2a556e) var(--hm-dark-value, #93afc4);\n  --hm-syntax-keyword: var(--hm-reading-italic);\n  --hm-syntax-operator: var(--hm-light-value, #79526e) var(--hm-dark-value, #c6a5bc);\n  --SmartThemeUnderlineColor: var(--hm-light-value, #1e1a1a) var(--hm-dark-value, #e3e3e3) !important;\n  --SmartThemeQuoteColor: var(--hm-light-value, #7a6a5f) var(--hm-dark-value, #c2aa96) !important;\n  --SmartThemeShadowColor: var(--hm-light-value, rgba(0, 0, 0, 0.12)) var(--hm-dark-value, rgba(0, 0, 0, 0.5)) !important;\n  --hm-ui-border: var(--hm-light-value, rgba(0, 0, 0, 0.09)) var(--hm-dark-value, rgba(255, 255, 255, 0.08));\n  --hm-control-border: var(--hm-light-value, rgba(0, 0, 0, 0.16)) var(--hm-dark-value, rgba(255, 255, 255, 0.14));\n\n  /* 阅读与快捷操作沿用自己的底色和细边。 */\n  --hm-reading-overlay-bg: var(--hm-light-value, #efefef) var(--hm-dark-value, #202020);\n  --hm-reading-structure-border: var(--hm-light-value, var(--hm-ui-border)) var(--hm-dark-value, rgba(255, 255, 255, 0.09));\n  --hm-reading-control-border: var(--hm-light-value, var(--hm-control-border)) var(--hm-dark-value, rgba(255, 255, 255, 0.15));\n  --SmartThemeBorderColor: var(--hm-ui-border) !important;\n  --SmartThemeBlurTintColor: var(--hm-surface) !important;\n  --hm-status-warm: var(--hm-light-value, #914321) var(--hm-dark-value, #e4a079);\n  --hm-status-warm-bg: var(--hm-light-value, #f1ddd1) var(--hm-dark-value, #51382f);\n  --crimson-hover: var(--hm-light-value, #e4b8af) var(--hm-dark-value, #6b3934);\n  --SmartThemeCheckboxBgColorR: var(--hm-light-value, 38) var(--hm-dark-value, 227) !important;\n  --SmartThemeCheckboxBgColorG: var(--hm-light-value, 38) var(--hm-dark-value, 227) !important;\n  --SmartThemeCheckboxBgColorB: var(--hm-light-value, 38) var(--hm-dark-value, 227) !important;\n  --SmartThemeChatTintColor: var(--hm-canvas) !important;\n  --SmartThemeUserMesBlurTintColor: var(--SmartThemeChatTintColor) !important;\n  --SmartThemeBotMesBlurTintColor: var(--SmartThemeChatTintColor) !important;\n  --hm-ui-button-text: var(--hm-light-value, #393939) var(--hm-dark-value, #d4d4d4);\n  --hm-ui-button-hover-text: var(--hm-light-value, var(--hm-ui-text)) var(--hm-dark-value, var(--hm-ui-icon-active));\n}\n\n:root[data-hm-font-scope=\"global\"] {\n  --mainFontFamily: var(--hm-font-family);\n}\n\n:root[data-hm-font-scope=\"reading\"] #chat :is(.mes_text, .mes_reasoning) {\n  --mainFontFamily: var(--hm-font-family);\n  font-family: var(--mainFontFamily);\n}\n\n:root:where([data-hm-scheme=\"dark\"]) {\n  color-scheme: only dark !important;\n  --hm-light-value: ;\n  --hm-dark-value: initial;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root:where(:not([data-hm-scheme])) {\n    color-scheme: only dark !important;\n    --hm-light-value: ;\n    --hm-dark-value: initial;\n  }\n}\n", "聊天": "/* 阅读、发送区和快捷栏沿用原有底色及交互。 */\n:where(#chat, #top-bar, #send_form, #dialogue_del_mes, #qr--bar, #qr--popout) {\n  --hm-surface: var(--hm-reading-overlay-bg);\n  --hm-button-bg: var(--hm-reading-overlay-bg);\n  --hm-input-bg: var(--hm-subtle-bg);\n  --hm-option-bg: var(--hm-subtle-bg);\n  --hm-ui-hover-bg: var(--hm-neutral-hover-bg);\n  --hm-button-hover-bg: var(--hm-neutral-hover-bg);\n  --hm-selection-bg: var(--hm-neutral-selection-bg);\n  --hm-ui-border: var(--hm-reading-structure-border);\n  --hm-control-border: var(--hm-reading-control-border);\n  --SmartThemeBorderColor: var(--hm-reading-structure-border);\n  --SmartThemeBlurTintColor: var(--hm-reading-overlay-bg);\n}\n\n/* 透明聊天 iframe 保留独立色彩模式。 */\n#chat .mes_text iframe[data-hm-transparent] {\n  color-scheme: normal;\n}\n\n::-webkit-scrollbar {\n  width: 5px;\n  height: 5px;\n}\n\n::-webkit-scrollbar-thumb:vertical,\n::-webkit-scrollbar-thumb:horizontal {\n  border-width: 0;\n  border-radius: 999px;\n  background-clip: padding-box;\n  background-color: var(--hm-scrollbar-color);\n  box-shadow: none;\n}\n\n/* 页面底色、输入框与阅读排版 */\n\nbody {\n  color-scheme: inherit !important;\n  background-color: var(--hm-canvas);\n  line-height: 1.5;\n}\n\n:where(textarea:not(.textarea_compact):not(.select2-search__field):not(#WorldInfo *)) {\n  line-height: 1.5;\n}\n\n#leftSendForm,\n#rightSendForm {\n  align-items: center;\n  flex-wrap: nowrap;\n  flex-shrink: 0;\n}\n\ntextarea.textarea_compact {\n  line-height: 1.35;\n}\n\n.select2-container .select2-search--inline textarea.select2-search__field:where(:not(#WorldInfo *)) {\n  box-sizing: border-box;\n  min-height: calc(1.5em + 8px);\n  height: auto;\n  line-height: 1.5;\n  opacity: 1;\n}\n\n:is(.mes_text, .mes_reasoning),\n#creator_notes_spoiler {\n  font-size: var(--hm-reading-size);\n  line-height: var(--hm-reading-line);\n}\n\n#chat .name_text,\n.mes_text {\n  color: var(--hm-reading-color);\n}\n\n.mes_reasoning {\n  color: var(--hm-reasoning-text);\n}\n\n#send_textarea {\n  min-width: 0;\n  background-color: var(--hm-toolbar-bg);\n}\n\n#send_textarea,\n#chat :is(.edit_textarea, .reasoning_edit_textarea) {\n  font-size: var(--hm-reading-size);\n}\n\n#send_textarea,\n.edit_textarea,\n.reasoning_edit_textarea {\n  color: var(--hm-reading-color);\n  line-height: 1.55;\n}\n\n#chat .mes:not(.smallSysMes, [ch_name=\"SillyTavern System\"]) .mes_text {\n  text-align: justify;\n  text-align-last: auto;\n}\n\n#chat .mes:not(.smallSysMes, [ch_name=\"SillyTavern System\"]) .mes_text :is(h1, h2, h3, h4, h5, h6, pre, table) {\n  text-align: start;\n}\n\n:is(.mes_text, .mes_reasoning) {\n  & p {\n    margin-bottom: var(--hm-reading-paragraph-gap);\n  }\n\n  & :is(ul, ol) {\n    margin-block: 0.45em 0.65em;\n    padding-inline-start: 1.6em;\n  }\n\n  & li {\n    margin-block: 0.18em;\n  }\n\n  & :is(h1, h2, h3, h4, h5, h6) {\n    margin-block: calc(var(--hm-reading-size) * 1.05) calc(var(--hm-reading-size) * 0.45);\n    line-height: 1.4;\n  }\n\n  & h1 { font-size: 1.35em; }\n  & h2 { font-size: 1.18em; }\n  & h3 { font-size: 1.10em; }\n  & h4 { font-size: 1.05em; }\n  & :is(h5, h6) { font-size: 1em; }\n}\n\n#chat :is(.mes_text, .mes_reasoning) blockquote {\n  margin-block: 0.8em;\n  padding-block: 0.6em;\n  padding-inline: 0.9em;\n  border: 0;\n  border-inline-start: 3px solid var(--hm-quote-rule);\n  border-radius: 0 6px 6px 0;\n  background: var(--hm-quote-bg) !important;\n\n  & > :first-child { margin-top: 0; }\n  & > :last-child { margin-bottom: 0; }\n}\n\n\n#chat :is(.mes_text, .mes_reasoning) :not(pre) > code {\n  padding: 0.12em 0.38em;\n  line-height: inherit;\n  border: 0;\n  border-radius: 4px;\n  background-color: var(--hm-special-bg);\n}\n\n#chat :is(.mes_text, .mes_reasoning) pre {\n  margin-block: 0.8em;\n  overflow: hidden;\n  border: 0;\n  border-radius: 6px;\n  background: var(--hm-special-bg) !important;\n\n  & :is(code, .hljs) {\n    padding: 0.85em 1em;\n    border: 0;\n    background: transparent !important;\n    line-height: 1.5;\n  }\n}\n\n#chat :is(.mes_text, .mes_reasoning) > table:not([id], [class], [style], [width], [align]) {\n  display: block;\n  max-inline-size: 100%;\n  overflow-x: auto;\n  overscroll-behavior-inline: contain;\n}\n\n#chat :is(.mes_text, .mes_reasoning) table {\n  font-size: var(--mainFontSize);\n  line-height: calc(var(--mainFontSize) + .5rem);\n}\n\n#chat :is(.mes_text, .mes_reasoning) table:not([id], [class], [style], [width], [align]) :is(th, td):not([class], [style]) {\n  border-color: var(--hm-control-border);\n}\n\n/* 仅统一原生内容首尾间距。 */\n#chat .mes:not(.smallSysMes, [ch_name=\"SillyTavern System\"]) :is(.mes_text, .mes_reasoning)\n  > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table, hr):not([id], [class], [style], [width], [align]) {\n  &:first-child { margin-block-start: 0; }\n  &:last-child { margin-block-end: 0; }\n  &:is(ul, ol):first-child > li:first-child:where(:not([id], [class], [style])) { margin-block-start: 0; }\n  &:is(ul, ol):last-child > li:last-child:where(:not([id], [class], [style])) { margin-block-end: 0; }\n}\n\nbody.bubblechat #chat {\n  container: hm-chat-reading / inline-size;\n  scrollbar-gutter: stable both-edges;\n  --hm-button-bg: var(--hm-canvas-button-bg);\n}\n\nbody.bubblechat #chat::-webkit-scrollbar-track {\n  background: transparent;\n}\n\nbody.bubblechat #chat > .mes:not(.smallSysMes, [is_system=\"true\"], [ch_name=\"SillyTavern System\"])\n  + .mes:not(.smallSysMes, [is_system=\"true\"], [ch_name=\"SillyTavern System\"]):is(\n    [is_user=\"true\"] + [is_user=\"false\"],\n    [is_user=\"false\"] + [is_user=\"true\"]\n  )::before {\n  content: \"\";\n  position: absolute;\n  inset-block-start: 0;\n  inset-inline: var(--hm-reading-inset);\n  block-size: 1px;\n  background-color: var(--hm-control-border);\n  pointer-events: none;\n}\n\nbody.bubblechat .mes:not(.smallSysMes, [ch_name=\"SillyTavern System\"]) {\n  --hm-reading-inset: clamp(12px, 4cqi, 28px);\n  --hm-swipe-size: 44px;\n  --hm-info-inline-start: calc(var(--hm-reading-inset) + var(--hm-avatar-width) + var(--hm-info-gap));\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  padding: var(--hm-message-padding) 0;\n  border: 0;\n  background-color: transparent;\n\n  & > :is(.swipe_left, .swipeRightBlock) {\n    position: static;\n    grid-area: 2 / 1;\n  }\n\n  & > .swipe_left {\n    justify-self: start;\n    margin-inline-start: var(--hm-reading-inset);\n  }\n\n  /* 左侧留出等宽空间，单条回复隐藏左箭头时计数也保持居中。 */\n  & > .swipeRightBlock {\n    display: grid;\n    grid-template-columns: 1fr max-content 1fr;\n    margin-inline: var(--hm-reading-inset);\n\n    & > .swipe_right {\n      grid-area: 1 / 3;\n      justify-self: end;\n    }\n\n    & > .swipes-counter { grid-area: 1 / 2; }\n  }\n\n  & :is(.swipe_left, .swipe_right, .swipes-counter) {\n    display: flex;\n    align-items: center;\n    min-inline-size: var(--hm-swipe-size);\n    height: var(--hm-swipe-size);\n    font-size: 16px;\n  }\n\n  & .swipes-counter {\n    font-size: min(calc(var(--mainFontSize) * 0.8125), 11cqi);\n    margin: 0;\n    padding: 0;\n    font-variant-numeric: tabular-nums;\n    white-space: nowrap;\n  }\n\n  & .mesAvatarWrapper {\n    position: absolute;\n    inset-block-start: var(--hm-avatar-block-start);\n    inset-inline: var(--hm-reading-inset);\n    z-index: 5;\n    display: grid;\n    grid-template-columns: var(--hm-avatar-width) minmax(0, max-content) minmax(0, max-content) minmax(0, 1fr);\n    grid-template-rows: minmax(var(--hm-name-line), auto) repeat(3, minmax(var(--hm-meta-line), auto));\n    row-gap: var(--hm-meta-row-gap);\n    column-gap: var(--hm-info-gap);\n    align-items: center;\n    min-block-size: var(--hm-avatar-height);\n    padding: 0;\n    pointer-events: none;\n  }\n\n  & .avatar,\n  & .avatar img {\n    inline-size: var(--hm-avatar-width);\n    block-size: var(--hm-avatar-height);\n  }\n\n  & .avatar {\n    grid-column: 1;\n    grid-row: 1 / -1;\n    align-self: start;\n    pointer-events: auto;\n  }\n\n  & .ch_name {\n    position: absolute;\n    inset-block-start: var(--hm-avatar-block-start);\n    inset-inline-start: var(--hm-info-inline-start);\n    inset-inline-end: var(--hm-reading-inset);\n    z-index: 15;\n    min-block-size: var(--hm-avatar-height);\n    pointer-events: none;\n  }\n\n  & .ch_name > .flex-container.flex1 {\n    min-width: 0;\n  }\n\n  & .mes_buttons {\n    padding-inline: 0;\n  }\n\n  & .ch_name .alignItemsBaseline {\n    min-width: 0;\n    width: 100%;\n  }\n\n  & .name_text {\n    flex: 1 1 auto;\n    min-width: 0;\n    overflow: hidden;\n    font-size: var(--mainFontSize);\n    line-height: 1.5;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  & :is(.mesIDDisplay, .tokenCounterDisplay,\n    .mes_timer, .timestamp) {\n    min-height: var(--hm-meta-line);\n    margin: 0;\n    padding: 0;\n    font-size: var(--hm-meta-size);\n    line-height: 1.5;\n    white-space: nowrap;\n  }\n\n  & :is(.mesIDDisplay, .tokenCounterDisplay,\n    .mes_timer) {\n    justify-self: start;\n    min-width: 0;\n    max-width: 100%;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    pointer-events: auto;\n  }\n\n  & .mesIDDisplay {\n    grid-column: 2 / span 2;\n    grid-row: 2;\n  }\n\n  & .tokenCounterDisplay {\n    grid-column: 2;\n    grid-row: 3;\n  }\n\n  & .mes_timer {\n    grid-column: 3;\n    grid-row: 3;\n  }\n\n  & .timestamp {\n    position: absolute;\n    inset-block-end: 0;\n    inset-inline-start: 0;\n    width: 100%;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  & > :is(.for_checkbox, .del_checkbox) {\n    grid-area: 1 / 1;\n    justify-self: start;\n  }\n\n  & > .del_checkbox {\n    z-index: 20;\n  }\n\n  & .mes_block {\n    grid-area: 1 / 1 / auto / -1;\n    min-width: 0;\n    padding-block: var(--hm-message-header-space) 6px;\n    padding-inline: var(--hm-reading-inset);\n  }\n\n  & .mes_reasoning_details {\n    inline-size: auto;\n    margin-inline: 0;\n    text-align: start;\n  }\n\n  & .mes_text {\n    padding: 0;\n  }\n\n  & :is(.mes_reasoning_summary, .mes_reasoning_header) {\n    margin-inline: 0;\n  }\n\n  & .mes_reasoning_header {\n    margin-block-start: 0;\n  }\n\n  & .ch_name :is(.name_text, .timestamp,\n    .mes_buttons, .mes_edit_buttons, .mes_ghost) {\n    pointer-events: auto;\n  }\n\n  &:is(body.expandMessageActions .mes,\n    :has(> .mes_block > .mes_text > .edit_textarea),\n    :has(> .mes_block > .ch_name > .mes_buttons > .extraMesButtons.visible)) {\n    & .ch_name {\n      position: static;\n      min-block-size: 0;\n      block-size: auto;\n      margin-block: 0 var(--hm-header-gap);\n      margin-inline: 0;\n      flex-wrap: nowrap;\n      text-align: start;\n    }\n\n    & .ch_name > .flex-container.flex1 {\n      position: absolute;\n      inset-block-start: var(--hm-avatar-block-start);\n      inset-inline-start: var(--hm-info-inline-start);\n      inset-inline-end: var(--hm-reading-inset);\n      z-index: 15;\n      block-size: var(--hm-avatar-height);\n      align-items: flex-start;\n    }\n  }\n\n  &:has(> .mes_block > .mes_text > .edit_textarea) .mes_edit_buttons {\n    float: none;\n    flex: 1 1 100%;\n    min-width: 0;\n    width: 100%;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    gap: 6px;\n    padding: 0;\n\n    & > .menu_button {\n      flex: 0 0 2rem;\n      width: 2rem;\n      height: 2rem;\n      min-width: 0;\n    }\n  }\n\n  &:is(body.expandMessageActions .mes,\n    :has(> .mes_block > .ch_name > .mes_buttons > .extraMesButtons.visible)) {\n    & .ch_name {\n      flex-direction: column;\n      align-items: stretch;\n    }\n\n    & .mes_buttons {\n      float: none;\n      flex: 0 0 auto;\n      min-inline-size: 0;\n      inline-size: 100%;\n      flex-wrap: wrap;\n      justify-content: flex-end;\n      gap: 0.375em;\n      overflow: visible;\n      padding: 0;\n    }\n\n    & .extraMesButtons {\n      min-inline-size: 0;\n      max-inline-size: 100%;\n      flex-wrap: wrap;\n      justify-content: flex-end;\n      overflow: visible;\n    }\n  }\n\n  @container hm-chat-reading (min-width: 601px) {\n    & .mes_block {\n      padding-block-end: 8px;\n      --hm-reading-line: 1.75;\n      --hm-reading-paragraph-gap: 0.80em;\n    }\n  }\n}\n\nbody.bubblechat .mes:not(.smallSysMes, [ch_name=\"SillyTavern System\"]):is(\n  body:not(.swipeAllMessages) .mes:not(.last_mes),\n  :not(.swipes_visible, .last_swipe):has(> .swipeRightBlock > .swipes-counter[hidden]),\n  body.hideAllSwipeButtons .mes:has(> .swipeRightBlock > .swipes-counter[hidden])\n) {\n  & > :is(.swipe_left, .swipeRightBlock) { position: absolute; }\n  & > .mes_block { padding-block-end: var(--hm-header-gap); }\n}\n", "设置与世界书": "/* 设置面板布局 */\n\n:where(#summaryExtensionPopout) small,\n:where(.drawer-content, .popup) small:where(:not(#WorldInfo *)) {\n  color: var(--hm-ui-muted);\n  opacity: 1;\n}\n\n:where(.drawer-content, .popup) small:where(:not(#WorldInfo *)) {\n  font-size: var(--hm-meta-size);\n  line-height: 1.5;\n}\n\n@media (max-width: 1000px) {\n  :root {\n    --topBarIconSize: min(calc(var(--mainFontSize) * 1.7), 8vw);\n  }\n\n  #left-nav-panel.openDrawer {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    grid-template-rows: auto auto minmax(0, 1fr);\n  }\n\n  #left-nav-panel > #clickSlidersTips {\n    position: static;\n    grid-area: 1 / 1;\n    align-self: center;\n    min-width: 0;\n    width: auto;\n    margin: 0;\n    padding: 0.25em 0.5em;\n    text-align: start;\n  }\n\n  #left-nav-panel > .topRightInset {\n    position: static;\n    grid-area: 1 / 2;\n    align-self: center;\n    margin-inline-end: 0.75em;\n  }\n\n  #left-nav-panel > #labModeWarning {\n    grid-area: 2 / 1 / auto / -1;\n  }\n\n  #left-nav-panel > .scrollableInner {\n    grid-area: 3 / 1 / auto / -1;\n    min-width: 0;\n    min-height: 0;\n    height: auto;\n    max-height: none;\n  }\n\n  #respective-presets-block .title_restorable {\n    flex-wrap: wrap;\n    gap: 0.25em 0.5em;\n  }\n\n  #respective-presets-block .title_restorable > .flex-container {\n    flex-shrink: 0;\n    flex-wrap: nowrap;\n    margin-inline-start: auto;\n  }\n}\n\n/* 卡片共用控件配色，外框与留白按容器设置。 */\n:is(\n  #wiTopBlock,\n  #Backgrounds #bg-header-fixed,\n  #Backgrounds .bg_tab_panel,\n  #PersonaManagement #persona-management-block\n),\n#rm_api_block,\n#AdvancedFormatting > .flex-container.spaceEvenly > div,\n#user-settings-block-content > div,\n#rm_extensions_block .inline-drawer:where(:not(.inline-drawer *)),\n#WorldInfo .wi-card-entry,\n#rm_group_members,\n#rm_group_add_members,\n.prompt_order > div,\n#select_chat_popup .chatBackupsListItem,\n.popup .dataMaidCategoryContent,\n.popup .characterAsset,\n.popup .regex-debugger-rule,\n.popup .regex-debugger-summary,\n.popup .expanded-regex-nav,\n.standoutHeader ~ .inline-drawer-content:where(:not(#right-nav-panel #spoiler_free_desc *)) {\n  background-color: var(--hm-card-bg);\n  --hm-input-bg: var(--hm-card-input-bg);\n  --hm-ui-track: var(--hm-card-track);\n  --hm-entry-toggle-off: var(--hm-card-toggle-off);\n  --hm-button-bg: var(--hm-card-button-bg);\n}\n\n:is(\n  #wiTopBlock,\n  #Backgrounds #bg-header-fixed,\n  #Backgrounds .bg_tab_panel,\n  #PersonaManagement #persona-management-block\n),\n#rm_api_block,\n#AdvancedFormatting > .flex-container.spaceEvenly > div,\n#user-settings-block-content > div,\n#rm_extensions_block .inline-drawer:where(:not(.inline-drawer *)) {\n  min-width: 0;\n  padding: 8px;\n  border: 1px solid var(--SmartThemeBorderColor);\n  border-radius: var(--hm-card-radius);\n}\n\n/* 扩展外卡、内框与标题状态统一使用顶层抽屉范围。 */\n#rm_extensions_block .inline-drawer:where(:not(.inline-drawer *)) {\n  margin-bottom: 8px;\n  padding-block: 0;\n\n  & > .inline-drawer-header {\n    margin-bottom: 0;\n  }\n\n  & > :is(.inline-drawer-toggle.inline-drawer-header, .inline-drawer-content) {\n    background-color: transparent;\n    border-color: transparent;\n  }\n\n  & > .inline-drawer-toggle.inline-drawer-header {\n    & .inline-drawer-icon { color: var(--hm-ui-icon); }\n\n    &:has(.inline-drawer-icon.up) {\n      background-color: var(--hm-light-value, var(--hm-surface)) var(--hm-dark-value, var(--hm-card-button-bg));\n    }\n\n    &:focus-visible,\n    &:has(.inline-drawer-icon:focus-visible),\n    &:hover:not(:has(:is(input, select, textarea, button, a[href], .menu_button, .right_menu_button, .floating_panel_maximize, .inline-drawer-maximize):hover)) {\n      --hm-help-opacity: var(--hm-light-value, 0.9) var(--hm-dark-value, 0.8);\n      background-color: var(--hm-ui-hover-bg);\n\n      & .inline-drawer-icon { color: var(--hm-ui-icon-active); }\n    }\n  }\n}\n\n#user-settings-block h4:not(.inline-drawer-toggle),\n:is(#AdvancedFormatting, #user-settings-block, #Backgrounds, #rm_extensions_block, #PersonaManagement)\n  .standoutHeader:not(.inline-drawer-toggle),\n#right-nav-panel #spoiler_free_desc > .standoutHeader,\n#right-nav-panel #spoiler_free_desc > .standoutHeader ~ .inline-drawer-content {\n  border-color: transparent;\n  background-color: transparent;\n  background-image: none;\n}\n\n/* 世界书面板与分区标题 */\n#WorldInfo {\n  line-height: normal;\n}\n\n#WorldInfo > .flex-container.alignitemscenter {\n  background-color: transparent;\n}\n\n#WorldInfo .standoutHeader:not(h4),\n#WorldInfo > .flex-container.alignitemscenter {\n  background-image: none;\n  border: none;\n  border-bottom: 1px solid var(--SmartThemeBorderColor);\n  border-radius: 0;\n  margin-bottom: calc(var(--mainFontSize) * 0.4);\n  padding: calc(var(--mainFontSize) * 0.2);\n}\n\n#WorldInfo .range-block {\n  margin: calc(var(--mainFontSize) * 0.6) 0;\n}\n\n#WorldInfo .neo-range-input {\n  border-radius: var(--hm-control-radius);\n}\n\n#WorldInfo select:where(:not(.margin0, .select2-hidden-accessible)) {\n  margin: calc(var(--mainFontSize) * 0.3) 0;\n}\n\n@media screen and (max-width: 1000px) {\n  #WorldInfo :is(#WIMultiSelector, #world_popup) {\n    inline-size: 100%;\n    min-inline-size: 0;\n  }\n\n  #WorldInfo #WIMultiSelector > .range-block-range {\n    flex-basis: 100%;\n    min-inline-size: 0;\n  }\n\n  #WorldInfo #world_info[multiple]:not(.select2-hidden-accessible) {\n    background-image: none;\n    box-sizing: border-box;\n    inline-size: 100%;\n    min-inline-size: 0;\n    height: min(120px, 30dvh);\n    max-height: none;\n\n    @supports (appearance: base-select) and (not (-webkit-touch-callout: none)) {\n      appearance: base-select;\n      overflow-x: hidden;\n\n      & > option {\n        white-space: normal;\n        overflow-wrap: anywhere;\n      }\n    }\n  }\n}\n\n#WorldInfo #WIMultiSelector .select2-selection__choice__display {\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n/* 全局世界书多选标签的移除按钮与名称各自占位。 */\n#WorldInfo #WIMultiSelector #world_info + .select2 .select2-selection--multiple {\n  --hm-world-choice-gap: 5px;\n\n  & > .select2-selection__rendered > .select2-selection__choice {\n    display: inline-flex;\n    align-items: flex-start;\n    padding: 0;\n    margin-inline-start: var(--hm-world-choice-gap);\n    margin-inline-end: 0;\n    max-inline-size: calc(100% - var(--hm-world-choice-gap));\n\n    & > .select2-selection__choice__remove {\n      position: static;\n      flex: none;\n    }\n\n    & > .select2-selection__choice__display {\n      min-inline-size: 0;\n      margin-inline-start: 0;\n    }\n  }\n}\n\n#WorldInfo textarea[type=\"search\"] {\n  background-color: transparent;\n  border: none;\n}\n\n#WorldInfo .select2-container :is(.select2-selection--multiple, .select2-selection--single) {\n  border-radius: var(--hm-control-radius);\n}\n\n#WorldInfo .select2-container .select2-selection__choice {\n  border: none;\n  border-radius: 4px;\n  color: var(--SmartThemeBodyColor);\n}\n\n#world_popup_entries_list {\n  container: hm-world-entries / inline-size;\n  min-inline-size: 0;\n  --hm-world-columns: 1rem 1.8rem 1.5rem minmax(7.5rem, 1fr) 3rem minmax(7.5rem, 11rem)\n    repeat(3, minmax(3.5rem, 4rem)) repeat(3, 1.75rem);\n\n  & #WIEntryHeaderTitlesPC {\n    display: none;\n\n    & > [data-i18n=\"Title/Memo\"] { grid-area: title; }\n    & > [data-i18n=\"Strategy\"] { grid-area: strategy; }\n    & > [data-i18n=\"Position\"] { grid-area: position; }\n    & > [data-i18n=\"Depth\"] { grid-area: depth; }\n    & > [data-i18n=\"Order\"] { grid-area: order; }\n    & > [data-i18n=\"Trigger %\"] { grid-area: probability; }\n  }\n\n  & .wi-card-entry > .inline-drawer > .inline-drawer-header {\n    display: grid;\n    grid-template-columns: repeat(12, minmax(0, 1fr));\n    grid-template-areas:\n      \"drag expand enabled title title title title title title title title title\"\n      \"strategy strategy strategy strategy position position position position position position position position\"\n      \"depth depth depth depth order order order order probability probability probability probability\"\n      \". . . . . . move move copy copy remove remove\";\n    gap: 5px;\n    align-items: center;\n    padding: 5px;\n\n    /* 拍扁条目原生外壳以对齐 12 列网格。 */\n    & :is(.world_entry_thin_controls, .world_entry_thin_controls > .flex-container,\n      .WIEntryTitleAndStatus, .WIEntryTitleAndStatus > .flex-container,\n      .WIEnteryHeaderControls, .WIEntryHeaderControls) {\n      display: contents;\n    }\n\n    & > .drag-handle { grid-area: drag; }\n    & .inline-drawer-toggle { grid-area: expand; padding-bottom: 0; }\n    & .killSwitch { grid-area: enabled; }\n    & textarea[name=\"comment\"] { grid-area: title; margin: 0; }\n    & select[name=\"entryStateSelector\"] { grid-area: strategy; align-self: end; }\n    & [name=\"PositionBlock\"] { grid-area: position; }\n    & .world_entry_form_control:has(> input[name=\"depth\"]) { grid-area: depth; }\n    & .world_entry_form_control:has(> input[name=\"order\"]) { grid-area: order; }\n    & .probabilityContainer { grid-area: probability; }\n    & > .move_entry_button { grid-area: move; }\n    & > .duplicate_entry_button { grid-area: copy; }\n    & > .delete_entry_button { grid-area: remove; }\n\n    & :is(select, textarea, input[type=\"number\"]) {\n      box-sizing: border-box;\n      max-inline-size: 100%;\n    }\n\n    & :is(textarea, input[type=\"number\"]) {\n      inline-size: 100%;\n      min-inline-size: 0;\n    }\n\n    & select {\n      inline-size: 100% !important;\n      min-inline-size: 0 !important;\n    }\n\n    & .world_entry_form_control {\n      display: grid;\n      grid-template-columns: minmax(0, 1fr);\n      gap: 2px;\n      min-inline-size: 0;\n    }\n\n    & .WIEntryHeaderTitleMobile {\n      display: block;\n      margin: 0;\n      font-size: var(--hm-meta-size);\n      line-height: 1.2;\n    }\n\n    & :is(.drag-handle, .inline-drawer-toggle, .killSwitch, .menu_button) {\n      justify-self: center;\n      margin: 0;\n    }\n\n  }\n}\n\n@container hm-world-entries (min-width: 43rem) {\n  #world_popup_entries_list :is(#WIEntryHeaderTitlesPC, .wi-card-entry > .inline-drawer > .inline-drawer-header) {\n    display: grid;\n    grid-template-columns: var(--hm-world-columns);\n    grid-template-areas: \"drag expand enabled title strategy position depth order probability move copy remove\";\n    column-gap: 5px;\n    align-items: center;\n  }\n\n  #world_popup_entries_list #WIEntryHeaderTitlesPC {\n    box-sizing: border-box;\n    padding-inline: 11px !important;\n\n    & > small {\n      inline-size: auto !important;\n      min-inline-size: 0;\n      overflow-wrap: anywhere;\n    }\n  }\n\n  #world_popup_entries_list .wi-card-entry > .inline-drawer > .inline-drawer-header {\n    & select[name=\"entryStateSelector\"] { align-self: center; }\n    & .WIEntryHeaderTitleMobile { display: none !important; }\n  }\n}\n\n#WorldInfo .wi-card-entry {\n  margin-bottom: 5px;\n}\n\n@supports (-webkit-touch-callout: none) {\n  #WorldInfo #world_popup {\n    margin-top: 0;\n    width: 100%;\n  }\n}\n", "角色与历史": "/* 角色卡、用户身份与历史聊天 */\n\n.fav_on,\n.ch_fav_icon,\n.group_fav_icon,\n:is(.character_select, .group_select, .group_member).is_fav :is(.avatar, .ch_name),\n.avatar.is_fav {\n  --golden: var(--hm-favorite);\n}\n\n#HotSwapWrapper > .hotswap {\n  min-width: 0;\n  overflow-x: hidden;\n  overflow-y: auto;\n  flex-wrap: wrap;\n  padding-inline-end: 4px;\n  overscroll-behavior: contain;\n}\n\n.welcomeRecent .recentChatList .recentChat {\n  color: var(--hm-ui-text);\n  background-color: var(--hm-light-value, #f7f7f7) var(--hm-dark-value, #292929);\n  --hm-button-bg: var(--hm-light-value, var(--hm-reading-overlay-bg)) var(--hm-dark-value, #313131);\n  --hm-button-hover-bg: var(--hm-light-value, var(--hm-neutral-hover-bg)) var(--hm-dark-value, #393939);\n}\n\n.welcomeRecent .recentChat :is(.chatDate, .chatStats) {\n  color: var(--hm-ui-muted);\n}\n\n#rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select) {\n  background-color: var(--hm-card-bg);\n}\n\n#rm_print_characters_block .character_select.is_fav .ch_name {\n  --golden: var(--hm-light-value, #ae7510) var(--hm-dark-value, var(--hm-favorite));\n}\n\n#rm_print_characters_block .character_select .ch_description {\n  color: var(--hm-ui-muted);\n}\n\n#rm_print_characters_block .character_select:is(:hover, :focus-visible) .ch_description {\n  color: var(--hm-light-value, var(--hm-ui-muted)) var(--hm-dark-value, #acacac);\n}\n\n#rm_print_characters_block :is(.character_select, .group_select) .tags.tags_inline,\n.group_member .tags.tags_inline,\n#bulkTagsList {\n  opacity: 1;\n}\n\n:is(#rm_print_characters_block :is(.character_select, .group_select) .tags_inline,\n    .group_member .tags_inline,\n    #tagList, #groupTagList, #bulkTagList, #bulkTagsList, #import_existing_tags_list,\n    #import_new_tags_list, #import_folder_tags_list, .rm_tag_bogus_drilldown) > .tag:not(:where(.placeholder-expander)) {\n  color: var(--hm-control-muted);\n  background-color: var(--hm-chip-bg);\n  border-color: var(--hm-control-border);\n  opacity: 1;\n\n  & > .tag_remove { color: var(--hm-ui-icon); }\n  & > .tag_remove:is(:hover, :focus-visible) { color: var(--hm-ui-icon-active); }\n}\n\n#featherless_model_card_block .model-card {\n  color: var(--hm-ui-text);\n}\n\n#featherless_model_card_block .model-card:not(.selected) {\n  background-color: var(--hm-card-bg);\n  border-color: var(--SmartThemeBorderColor);\n}\n\n.welcomeRecent .recentChatList .recentChat:is(:hover, :focus-within),\n#rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select):is(:hover, :focus-visible),\n.avatar-container:is(:hover, :focus-within),\n#featherless_model_card_block .model-card:not(.selected):is(:hover, :focus-within) {\n  background-color: var(--hm-ui-hover-bg);\n}\n\n#rm_print_characters_block.group_overlay_mode_select :is(.group_select, .bogus_folder_select),\n#rm_print_characters_block.group_overlay_mode_select :is(.group_select, .bogus_folder_select):hover {\n  background-color: var(--hm-card-bg);\n}\n\n.avatar-container.selected {\n  background-color: var(--hm-selection-bg);\n  border-color: var(--hm-ui-accent);\n\n  & :is(.ch_additional_info, .ch_description.text_muted) {\n    color: var(--hm-light-value, #515151) var(--hm-dark-value, #b8b8b8);\n    opacity: 1;\n  }\n}\n\n.avatar-container.default_persona .avatar {\n  outline-color: var(--hm-favorite);\n}\n\n#rm_button_group_chats h2 {\n  color: var(--hm-ui-text);\n  background-color: var(--hm-special-bg);\n}\n\n.group_select .group_fav_icon {\n  color: var(--hm-favorite);\n  filter: none;\n}\n\n#select_chat_popup .select_chat_block:not([highlight]):is(:hover, :focus-within),\n.swipe_picker_block:not([highlight]):is(:hover, :focus-visible) {\n  background-color: var(--hm-ui-hover-bg);\n}\n\n#character_context_menu {\n  color: var(--hm-ui-text);\n  background-color: var(--hm-surface);\n  border-color: var(--SmartThemeBorderColor);\n}\n\n#character_context_menu li:is(:hover, :focus-within),\n#character_context_menu ul li button:is(:hover, :focus-visible) {\n  background-color: var(--hm-ui-hover-bg);\n}\n", "文本与代码": "/* 聊天文本与代码语法颜色 */\n\n:is(.mes_text, .mes_reasoning) {\n  --SmartThemeBodyColor: var(--hm-reading-color);\n  --SmartThemeEmColor: var(--hm-reading-italic);\n  --hm-control-muted: var(--hm-reading-italic);\n  --SmartThemeUnderlineColor: var(--hm-reading-underline);\n  --SmartThemeQuoteColor: var(--hm-dialogue);\n  --reasoning-em-color: var(--SmartThemeEmColor);\n}\n\n:is(.mes_text, .mes_reasoning) :is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {\n  color: inherit;\n}\n\n:is(.mes_text, .mes_reasoning) a:is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {\n  color: inherit;\n  text-decoration: none;\n}\n\n:is(.mes_text, .mes_reasoning) code {\n  color: var(--hm-reading-code);\n}\n\n:is(.mes_text, .mes_reasoning) :is(kbd, samp, pre code) {\n  color: var(--hm-code-body);\n}\n\n:is(.mes_text, .mes_reasoning) kbd {\n  border-color: var(--hm-reading-muted);\n  background-color: var(--hm-special-bg);\n  box-shadow: none;\n}\n\n:is(.mes_text, .mes_reasoning, body :is(.drawer-content, .popup, .macro-details))\n  :is(pre code, .hljs):not(:where(.language-stscript, .language-stscript *)) {\n  & :is(.hljs-punctuation, .hljs-subst, .hljs-tag, .hljs-template-tag, .hljs-strong, .hljs-emphasis) {\n    color: var(--hm-code-body);\n  }\n\n  & .hljs-operator {\n    color: var(--hm-syntax-operator);\n    opacity: 1;\n  }\n\n  & :is(.hljs-keyword, .hljs-literal, .hljs-type, .hljs-built_in,\n    .hljs-selector-tag) {\n    color: var(--hm-syntax-keyword);\n  }\n\n  & :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-code) {\n    color: var(--hm-reading-code);\n  }\n\n  & :is(.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-attr, .hljs-attribute,\n    .hljs-meta, .hljs-property, .hljs-variable.constant_) {\n    color: var(--hm-code-dialogue);\n  }\n\n  & :is(.hljs-title, .hljs-name, .hljs-selector-id, .hljs-selector-class,\n    .hljs-link, .hljs-section, .hljs-variable:not(.constant_), .hljs-template-variable) {\n    color: var(--hm-status-info);\n  }\n\n  & :is(.hljs-comment, .hljs-quote, .hljs-doctag) {\n    color: var(--hm-code-muted);\n  }\n\n  & .hljs-deletion {\n    color: var(--hm-syntax-deletion);\n  }\n}\n\n:is(.mes_text, .mes_reasoning, body :is(.drawer-content, .popup, .macro-details))\n  :is(pre code, .hljs):not(:where(.language-stscript, .language-stscript *)),\nbody[data-stscript-style=\"theme\"] .hljs.language-stscript {\n  &::selection,\n  & ::selection {\n    background-color: var(--hm-text-selection-bg);\n    color: var(--hm-text-selection-color);\n  }\n}\n\nbody .mes :is(.timestamp, .mesIDDisplay, .tokenCounterDisplay, .mes_timer),\nbody .mes:is(.swipes_visible, .last_swipe) .swipes-counter {\n  color: var(--hm-reading-muted);\n  opacity: 1;\n}\n\nspan.select2-container .select2-selection__choice__display:has(> .regex_item),\nspan.select2-container .select2-results__option:has(> .result_block .regex_item) {\n  background-color: var(--hm-status-info-bg);\n  color: var(--hm-reading-color);\n}\n\n.regex_item .regex_icon {\n  background-color: var(--hm-status-info-bg);\n  color: var(--hm-status-info);\n}\n\n.regex-highlight,\n.regex-brackets {\n  color: var(--hm-reading-color);\n}\n\n.regex-special {\n  color: var(--hm-status-info);\n}\n\n.regex-quantifier,\n.regex-operator {\n  color: var(--hm-syntax-operator);\n}\n\n.regex-flags {\n  color: var(--hm-status-success);\n}\n\n.regex-delimiter {\n  color: var(--hm-syntax-deletion);\n}\n", "顶栏底栏": "/* 通用控件与顶底栏 */\n\n[class~=\"bg-(--SmartThemeBodyColor)\"] {\n  background-color: var(--SmartThemeBodyColor);\n}\n\n.pull-tab,\n[class~=\"bg-(--SmartThemeEmColor)\"] {\n  background-color: var(--hm-control-muted);\n}\n\nbody .drag-grabber,\nbody .select2-container .select2-selection .select2-selection__clear,\nbody .select2-container :is(.select2-selection--multiple, .select2-selection--single) .select2-selection__choice__remove,\nbody span.select2.select2-container .select2-selection__choice__remove {\n  color: var(--hm-ui-icon);\n\n  &:is(:hover, :focus-visible) {\n    color: var(--hm-ui-icon-active);\n  }\n}\n\nbody #qr--bar {\n  --hm-button-bg: var(--hm-light-value, #f5f5f5) var(--hm-dark-value, #292929);\n  transition-property: opacity;\n  opacity: 1;\n}\n\n#qr--bar > :is(#hm-qr-toggle, #qr--popoutTrigger) {\n  --hm-button-bg: var(--hm-reading-overlay-bg);\n}\n\n#qr--bar .qr--buttons.qr--color,\n#qr--popout > .qr--body > .qr--buttons .qr--button {\n  --hm-button-bg: var(--hm-canvas-button-bg);\n}\n\n:where(#qr--bar .qr--button:not(.menu_button, .qr--buttons.qr--color *)) {\n  background-color: var(--hm-button-bg);\n}\n\n#qr--bar:has(> #hm-qr-toggle) {\n  --hm-qr-control-width: 31px;\n  --hm-qr-control-gap: 5px;\n  --hm-qr-control-inset: 4px;\n  --hm-qr-popout-space: 0px;\n  padding-inline-end: var(--hm-qr-base-space, 0px);\n}\n\n:root:not([data-hm-qr-overflow=\"1\"]) #qr--bar > #hm-qr-toggle {\n  display: none;\n}\n\n#qr--bar:has(> #hm-qr-toggle) > :is(#hm-qr-toggle, #qr--popoutTrigger) {\n  inset-block-start: 0;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  width: var(--hm-qr-control-width);\n  height: 26px;\n  min-height: 26px;\n  margin: 2px 0;\n  padding: 0;\n  font-size: 13px;\n  line-height: 1;\n}\n\n#qr--bar > #hm-qr-toggle {\n  position: absolute;\n  inset-inline-end: calc(var(--hm-qr-control-inset) + var(--hm-qr-popout-space));\n  z-index: 2;\n  display: inline-flex;\n  border: 1px solid var(--SmartThemeBorderColor);\n}\n\n:root[data-hm-qr-overflow=\"1\"] #qr--bar:has(> #hm-qr-toggle):not([data-hm-qr-measure]) {\n  min-height: 30px;\n  padding-inline: 0.35em calc(var(--hm-qr-control-inset) + var(--hm-qr-control-width) + var(--hm-qr-control-gap) + var(--hm-qr-popout-space));\n}\n\n@media screen and (width > 1000px) {\n  #qr--bar.popoutVisible:has(> #hm-qr-toggle) {\n    --hm-qr-popout-space: calc(var(--hm-qr-control-width) + var(--hm-qr-control-gap));\n    --hm-qr-base-space: calc(var(--hm-qr-control-inset) + var(--hm-qr-popout-space));\n  }\n\n  #qr--bar:has(> #hm-qr-toggle) > #qr--popoutTrigger {\n    right: auto;\n    inset-inline-end: var(--hm-qr-control-inset);\n    display: inline-flex;\n  }\n}\n\n:root[data-hm-qr-overflow=\"1\"][data-hm-qr-collapsed=\"1\"] #qr--bar {\n  align-items: flex-start;\n  max-height: var(--hm-qr-row-height);\n  overflow: clip;\n}\n\n#qr--bar [data-hm-qr-clipped] {\n  visibility: hidden;\n  pointer-events: none;\n}\n\nbody :is(#qr--bar > .qr--buttons, #qr--popout > .qr--body > .qr--buttons) .qr--button {\n  --SmartThemeBorderColor: var(--hm-ui-border);\n  --hm-button-text-color: var(--hm-light-value, var(--hm-ui-muted)) var(--hm-dark-value, #c2c2c2);\n\n  &:not(.disabled, [disabled], [aria-disabled=\"true\"]):is(:hover, :focus-visible) {\n    background-color: var(--hm-ui-hover-bg);\n    border-color: var(--hm-control-border);\n    --hm-button-text-color: var(--hm-ui-text);\n  }\n}\n\n#tavern_helper :is([data-type=\"script\"], [data-type=\"folder\"]) {\n  --SmartThemeBlurTintColor: var(--hm-card-bg);\n}\n\n#tavern_helper [data-type=\"script\"] > .grow,\n.regex-script-label > .regex_script_name {\n  min-width: 0;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.regex_settings .regex-script-label {\n  align-items: center;\n  margin-block: 0 5px;\n  padding: 5px;\n  background-color: var(--hm-card-bg);\n\n  & > .flex-container {\n    flex-shrink: 0;\n    align-items: center;\n  }\n\n  & .menu_button {\n    margin-block: 0;\n    padding: 5px;\n  }\n}\n\n#chat {\n  border-bottom: 0;\n}\n\n#form_sheld {\n  margin-top: 0;\n}\n\n#top-bar,\n#send_form {\n  --SmartThemeBlurTintColor: var(--hm-toolbar-bg);\n}\n\n:where(#send_form > *) {\n  --SmartThemeBlurTintColor: var(--hm-reading-overlay-bg);\n}\n\n#top-bar {\n  height: var(--topBarBlockSize);\n  box-shadow: none;\n}\n\n#top-settings-holder .drawer-icon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: min(calc(var(--hm-bar-size-base) * 1.25), 10vw);\n  height: var(--topBarBlockSize);\n  opacity: 1;\n}\n\n/* 顶栏图标保留较低优先级以便状态色覆盖。 */\n:where(#top-settings-holder .drawer-icon) {\n  color: var(--hm-toolbar-icon);\n  &:where(:hover) { color: var(--hm-light-value, #666666) var(--hm-dark-value, #bcbcbc); }\n  &:where(.openIcon) { color: var(--hm-light-value, #4a4a4a) var(--hm-dark-value, #d8d8d8); }\n}\n\n/* 低优先级保留扩展激活状态色，跳过脚本徽标。 */\n:where(#leftSendForm > div, #rightSendForm > div:not(.stscript_btn)) {\n  color: var(--hm-toolbar-icon);\n\n  &:where(:hover, :focus-visible) {\n    color: var(--hm-ui-accent);\n  }\n}\n\n#leftSendForm > div:not(.stscript_btn),\n#rightSendForm > div:not(.stscript_btn) {\n  opacity: 1;\n  filter: none;\n}\n\n#rightSendForm > div:not(.mes_send).stscript_btn > .fa-solid {\n  --progColor: var(--hm-status-info);\n}\n\n:where(body.bubblechat .mes:not(.smallSysMes, [ch_name=\"SillyTavern System\"])).last_swipe .swipe_right {\n  opacity: 1;\n}\n\n.inline-drawer-icon,\n#summaryExtensionPopoutButton {\n  color: var(--hm-ui-icon);\n}\n\n/* 只有真正的折叠入口响应标题或箭头的操作。 */\n:is(.inline-drawer-toggle.inline-drawer-icon, .inline-drawer-toggle .inline-drawer-icon):is(:hover, :focus-visible),\n.inline-drawer-toggle.inline-drawer-header:hover:not(:has(:is(input, select, textarea, button, a[href], .menu_button, .right_menu_button, .floating_panel_maximize, .inline-drawer-maximize):hover)) .inline-drawer-icon,\n#summaryExtensionPopoutButton:is(:hover, :focus-visible) {\n  color: var(--hm-ui-icon-active);\n}\n\n.inline-drawer-icon,\n.standoutHeader.inline-drawer-header:hover,\n.menu_button:not(.disabled):not([disabled], [aria-disabled=\"true\"], .toggleable) {\n  filter: none;\n}\n\n@media (width > 1000px) {\n  #rm_button_characters,\n  #rm_button_panel_pin_div,\n  #lm_button_panel_pin_div {\n    font-size: calc(var(--mainFontSize) * 1.5);\n  }\n}\n\n:where(.menu_button) {\n  --white30a: var(--hm-ui-hover-bg);\n  --hm-button-text-color: var(--hm-ui-button-text);\n  --hm-button-icon-color: var(--hm-ui-icon);\n}\n\n:where(.menu_button):not(.red_button, .redWarningBG, .popup-button-ok, .mes_edit_cancel, .mes_reasoning_edit_cancel, .mes_edit_done, .mes_reasoning_edit_done) {\n  --SmartThemeBlurTintColor: var(--hm-button-bg);\n  --SmartThemeBorderColor: var(--hm-control-border);\n  --SmartThemeBodyColor: var(--hm-button-text-color);\n\n  &:not(:where(.disabled, [disabled], [aria-disabled=\"true\"])):is(:hover, :focus-visible) {\n    --hm-button-text-color: var(--hm-ui-button-hover-text);\n    --hm-button-icon-color: var(--hm-ui-icon-active);\n  }\n\n  &:not(:where(.active, .toggleable, .togglable, .api_button, .caution, .text_warning,\n    .success, .failure, .disabled, :disabled, [disabled], [aria-disabled=\"true\"])):is(:hover, :focus-visible) {\n    --white30a: var(--hm-button-hover-bg);\n  }\n\n  &:is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {\n    --SmartThemeBodyColor: var(--hm-button-icon-color);\n  }\n\n  &:not(:where(.caution, .text_warning, .success, .failure)) > :is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {\n    color: var(--hm-button-icon-color);\n  }\n}\n\n:where(.red_button, .redWarningBG, .popup-button-ok, .mes_edit_cancel.menu_button, .mes_reasoning_edit_cancel.menu_button) {\n  --SmartThemeBodyColor: var(--hm-danger-text);\n}\n\n:where(.mes_edit_done, .mes_reasoning_edit_done).menu_button {\n  --SmartThemeBodyColor: var(--hm-success-text);\n}\n\n.menu_button.popup-button-ok:not(.disabled, :disabled, [disabled], [aria-disabled=\"true\"]):is(:hover, :focus-visible) {\n  background-color: var(--crimson-hover);\n  --SmartThemeBodyColor: var(--hm-light-value, var(--hm-danger-text)) var(--hm-dark-value, var(--hm-ui-text));\n}\n\n:where(.red_button, .redWarningBG, .mes_edit_cancel.menu_button, .mes_reasoning_edit_cancel.menu_button, .mes_edit_done.menu_button, .mes_reasoning_edit_done.menu_button):not(.disabled, :disabled, [disabled], [aria-disabled=\"true\"]):is(:hover, :focus-visible) {\n  --SmartThemeBodyColor: var(--hm-checkbox-tick);\n}\n", "按钮与控件": "/* 原生危险底色使用 !important，键盘聚焦与悬停同步。 */\n:is(.red_button, .redWarningBG):not(.disabled, :disabled, [disabled], [aria-disabled=\"true\"]):focus-visible {\n  background-color: var(--fullred) !important;\n}\n\n:is(.mes_edit_cancel, .mes_reasoning_edit_cancel).menu_button:not(.disabled, [disabled], [aria-disabled=\"true\"]):is(:hover, :focus-visible) {\n  background-color: var(--fullred);\n}\n\n:is(.mes_edit_done, .mes_reasoning_edit_done).menu_button:not(.disabled, [disabled], [aria-disabled=\"true\"]):is(:hover, :focus-visible) {\n  background-color: var(--hm-status-success);\n}\n\n@layer base {\n  :where(.drawer-content, .popup, #character_popup, #groupMemberListPopout, #select_chat_popup, #gallery) .right_menu_button {\n    color: var(--hm-ui-icon);\n\n    &:where(:not(.disabled, :disabled, [disabled], [aria-disabled=\"true\"])):is(.active, :hover, :focus-visible) { color: var(--hm-ui-icon-active); }\n  }\n  #WI_panel_pin_div :is(.fa-lock, .fa-unlock),\n  .prompt-manager-edit-action,\n  .mes_buttons .mes_button,\n  .mes_button.showRecentChats,\n  .mes_reasoning_actions :is(.mes_button, .edit_button),\n  .swipe_left,\n  .swipe_right {\n    color: var(--hm-ui-icon);\n  }\n\n  :where(.drawer-content) .selected-right-tab,\n  #WI_panel_pin_div :is(.fa-lock, .fa-unlock):is(:hover, :focus-visible),\n  .prompt-manager-edit-action:is(:hover, :focus-visible) {\n    color: var(--hm-ui-icon-active);\n  }\n\n  .mes_buttons .mes_button:is(:hover, :focus-visible),\n  .mes_button.showRecentChats:is(:hover, :focus-visible),\n  .mes_reasoning_actions :is(.mes_button, .edit_button):is(:hover, :focus-visible),\n  :is(.swipe_left, .swipe_right):is(:hover, :focus-visible) {\n    color: var(--hm-light-value, var(--hm-ui-icon-active)) var(--hm-dark-value, #dedede);\n  }\n}\n\n.tag.excluded {\n  filter: none !important;\n  border-color: var(--hm-status-danger);\n  gap: 4px;\n  max-width: 100%;\n\n  &::after {\n    position: static;\n    order: -1;\n    flex: none;\n    width: 1em;\n    height: auto;\n    color: var(--hm-status-danger);\n    font-size: 1.15em;\n    font-weight: 500;\n    line-height: 1;\n    text-shadow: none;\n  }\n}\n\n.tag_as_folder.right_menu_button .tag_folder_indicator,\n.tag.indicator::after,\n.rm_tag_bogus_drilldown .tag:not(:first-child)::before {\n  text-shadow: none;\n}\n\nbody .avatar-container .avatar_state.menu_button.disabled:is(.locked_to_chat_label, .locked_to_character_label) {\n  opacity: 1;\n  filter: none;\n}\n\n:where(.drawer-content, .popup, #character_popup, #groupMemberListPopout, #select_chat_popup, #gallery) .right_menu_button:where(:not(.disabled, :disabled, [disabled], [aria-disabled=\"true\"])) {\n  &, &:is(.active, :hover, :focus-visible) { filter: none; }\n}\n\n:where(.drawer-content) .selected-right-tab {\n  filter: none;\n}\n\ninput,\ntextarea,\nselect,\nbutton {\n  color-scheme: inherit;\n}\n\n.menu_button,\n.text_pole:where(input, select),\nselect {\n  border-radius: var(--hm-control-radius);\n}\n\ntextarea:not(.select2-search__field):where(:not(#send_textarea)) {\n  border-radius: var(--hm-textarea-radius);\n}\n\ninput[type=\"range\"]:where(#left-nav-panel *, #user-settings-block *, #WorldInfo *, #cfgConfig *, #rm_extensions_block *, #summaryExtensionDrawerContents *, #talkativeness_slider, .neo-range-slider):not(.opacity-0) {\n  background-color: var(--hm-ui-track) !important;\n  box-shadow: none !important;\n  filter: none;\n\n  &::-webkit-slider-thumb {\n    background: var(--hm-light-value, #ffffff) var(--hm-dark-value, var(--hm-ui-text));\n    border: 1px solid var(--hm-light-value, rgba(0, 0, 0, 0.24)) var(--hm-dark-value, rgba(0, 0, 0, 0.35));\n    box-shadow: var(--hm-light-value, 0 1px 2px rgba(0, 0, 0, 0.14)) var(--hm-dark-value, 0 1px 2px rgba(0, 0, 0, 0.45));\n  }\n}\n\ninput[type=\"checkbox\"] {\n  --SmartThemeCheckboxTickColor: var(--SmartThemeBodyColor);\n  background-color: var(--hm-subtle-bg);\n  border-color: var(--hm-ui-icon);\n  box-shadow: none;\n  filter: none;\n}\n\ninput[type=\"checkbox\"]:indeterminate::before {\n  clip-path: inset(42% 10%);\n  transform: scale(1);\n}\n\ninput[type=\"checkbox\"]:disabled {\n  opacity: 0.5;\n}\n\n.text_pole:not(:where(input[type=\"checkbox\"], input[type=\"radio\"], input[type=\"range\"], .menu_button)),\n.neo-range-input,\n.range-block-counter input,\ntextarea:not(#send_textarea, #qr--modal-message, .select2-search__field),\nselect,\n.select2-container :is(.select2-selection--multiple, .select2-selection--single),\n.select2-dropdown .select2-search__field,\nselect.gallery-sort-select {\n  background-color: var(--hm-input-bg);\n  border-color: var(--hm-control-border);\n}\n\n.select2-container.select2-container--focus:not(.select2-container--disabled) :is(.select2-selection--single, .select2-selection--multiple):not([aria-disabled=\"true\"]) {\n  border-color: var(--interactable-outline-color-faint);\n}\n\n.select2-container--default.select2-container--disabled :is(.select2-selection--single, .select2-selection--multiple) {\n  background-color: var(--hm-input-bg);\n  opacity: 0.5;\n}\n\n.select2-container .select2-search--dropdown .select2-search__field {\n  border: 1px solid var(--hm-control-border);\n}\n\n.select2-container .select2-search--inline .select2-search__field {\n  background-color: transparent;\n}\n\n#WIMultiSelector #world_info + .select2-container .select2-search--inline textarea[placeholder]:not([placeholder=\"\"]):placeholder-shown {\n  opacity: 1;\n}\n\nselect option,\nselect option:not(:checked) {\n  background-color: var(--hm-option-bg);\n  color: var(--SmartThemeBodyColor);\n}\n\nselect option:checked {\n  background-color: var(--hm-selection-bg);\n}\n\nselect option[disabled]:not(:checked) {\n  color: var(--hm-ui-muted);\n}\n\n.mes_reasoning_header {\n  background-color: var(--hm-reasoning-header-bg);\n  color: var(--hm-reading-color);\n  border: 1px solid var(--SmartThemeBorderColor);\n}\n\n.standoutHeader {\n  background-color: transparent;\n  background-image: none;\n}\n\n.prompt_order:not(.ui-sortable-disabled) > div:hover {\n  background-color: var(--hm-ui-hover-bg);\n}\n\n.regex-debugger-tester,\n.expanded-regex-container {\n  --highlight_color: var(--hm-selection-bg);\n}\n\n.expanded-regex-container {\n  --SmartThemeMainColor: var(--hm-ui-muted);\n  --background_hover_color: var(--hm-ui-hover-bg);\n  --text_color_black: var(--hm-ui-text);\n}\n\n.popup .regex-debugger-rule:is(:hover, :focus-visible) {\n  background-color: var(--hm-ui-hover-bg);\n  filter: none;\n}\n\n.popup #regex_debugger_steps_output,\n.popup #regex_debugger_final_output,\n.popup :is(.regex-debugger-tester, .expanded-regex-content) .step-output,\n.popup .regex-debugger-rule .rule-scope {\n  background-color: var(--hm-special-bg);\n}\n\n/* 清除酒馆为两列扩展标题设置的高优先级渐变和悬停滤镜。 */\n#rm_extensions_block :is(#extensions_settings, #extensions_settings2) .inline-drawer-toggle.inline-drawer-header {\n  background-image: none;\n\n  &:hover { filter: none; }\n}\n\n/* 行内标题与分区底板共底，独立分区保留标题层次。 */\n:is(.drawer-content, .popup, :where(#character_popup))\n  .inline-drawer-toggle.inline-drawer-header:not(:where(#rm_extensions_block .inline-drawer:not(.inline-drawer *) > *)) {\n  background-color: transparent;\n  background-image: none;\n\n  &:where(.userSettingsInnerExpandable, .standoutHeader:has(~ .inline-drawer-content)):not(:has(:is(input, select, textarea, button, a[href], .menu_button, .right_menu_button, .floating_panel_maximize, .inline-drawer-maximize))) {\n    background-color: var(--hm-button-bg);\n\n    &:is(:hover, :focus-visible) { background-color: var(--hm-button-hover-bg); }\n  }\n}\n\n#viewSecrets {\n  text-decoration: underline;\n  text-underline-offset: 0.15em;\n}\n\n.fa-circle-question:is(.note-link-span, .opacity50p) {\n  opacity: 0.8;\n\n  &:is(:hover, :focus-visible),\n  a:focus-visible & {\n    opacity: 1;\n  }\n}\n\n/* 图像生成标题的文字问号由外层链接接收键盘焦点。 */\n#rm_extensions_block .sd_settings > .inline-drawer > .inline-drawer-header a.notes-link {\n  & > .note-link-span:not(.fa-circle-question) { opacity: var(--hm-help-opacity, 0.8); }\n\n  &:is(:hover, :focus-visible) > .note-link-span:not(.fa-circle-question) { opacity: 1; }\n}\n\n#vertexai_form .note-link-span.fa-circle-question {\n  opacity: 1;\n}\n\n::selection {\n  background-color: var(--hm-text-selection-bg);\n  color: var(--hm-text-selection-color);\n}\n\n#rm_button_panel_pin_div,\n#lm_button_panel_pin_div,\n.swipe_left,\n.swipe_right,\n.mes_button,\n.extraMesButtons > div {\n  opacity: 1;\n}\n\n.mes_button,\n.extraMesButtons > div,\n.mes_edit_buttons,\n.ch_fav_icon,\n.dragClose {\n  filter: none;\n}\n\n.mes_edit_buttons > .menu_button:not(.disabled):not([disabled], [aria-disabled=\"true\"]) {\n  opacity: 1;\n}\n\n#qr--bar > #hm-qr-toggle:focus-visible,\n#leftSendForm > div:focus-visible,\n#rightSendForm > div:focus-visible,\n#top-settings-holder .drawer-icon:focus-visible,\n.mes_edit_buttons > .menu_button:not(.disabled):not([disabled], [aria-disabled=\"true\"]):focus-visible,\n#completion_prompt_manager #completion_prompt_manager_list .prompt_manager_prompt_controls > span:focus-visible,\n.regex_settings :is(.regex-toggle-on, .regex-toggle-off, .regex-script-label .menu_button):focus-visible,\n.world_entry :is(.killSwitch, .inline-drawer-header .menu_button):focus-visible,\n:is(#rm_group_members, #rm_group_add_members) .group_member .right_menu_button:focus-visible,\n.dataBankAttachments .attachmentListItem .right_menu_button:focus-visible {\n  outline: 2px solid var(--interactable-outline-color);\n  outline-offset: 2px;\n}\n\n#qr--bar > #hm-qr-toggle:focus-visible {\n  outline-offset: -2px;\n}\n\n.select2-dropdown,\n.popup,\n.list-group,\n#floatingPrompt,\n#cfgConfig,\n#bulk_tag_popup,\n#dialogue_popup,\n#character_popup,\n#select_chat_popup,\n#character_context_menu,\n#options,\n#extensionsMenu,\n.popup .popper-modal,\n#logprobsViewer,\n#completion_prompt_manager_popup,\n#summaryExtensionPopout,\n#groupMemberListPopout,\n#gallery,\nbody .ui-autocomplete.ui-widget-content {\n  box-shadow: var(--hm-shadow-panel);\n}\n\n.popup,\n#bulk_tag_popup,\n#dialogue_popup,\n#select_chat_popup {\n  border-radius: var(--hm-popup-radius);\n}\n\n:is(#summaryExtensionPopout, #groupMemberListPopout, #gallery).draggable {\n  filter: none;\n}\n\n#gallery .gallery-folder-input {\n  background-color: var(--hm-input-bg);\n}\n\n.avatar img {\n  box-shadow: 0 1px 3px var(--SmartThemeShadowColor);\n}\n\nbody .ui-autocomplete .ui-menu-item:where(:not(.ui-state-disabled, [aria-disabled=\"true\"])) {\n  &:hover { background-color: var(--hm-ui-hover-bg); }\n\n  &:has(> .ui-state-active) {\n    background-color: var(--hm-selection-bg);\n    opacity: 1;\n\n    & > .ui-state-active { color: var(--hm-ui-text); }\n  }\n}\n\n.select2-selection--multiple .select2-selection__choice:not(:where(.disabled, [aria-disabled=\"true\"], :has(.regex_item))) {\n  --hm-select2-choice-bg: var(--hm-light-value, var(--hm-surface)) var(--hm-dark-value, var(--hm-chip-bg));\n}\n\n.select2-container :is(.select2-selection--multiple, .select2-selection--single) .select2-selection__choice,\nspan.select2.select2-container .select2-selection__choice__remove,\n.select2_choice_clickable_buttonstyle + span.select2-container .select2-selection__choice__display {\n  background-color: var(--hm-select2-choice-bg,\n    var(--hm-light-value, var(--hm-special-bg)) var(--hm-dark-value, var(--hm-chip-bg)));\n}\n\n.select2-results .select2-results__option--selectable:not(:where(\n  .select2-results__option--disabled, [aria-disabled=\"true\"], .caution, .text_warning,\n  .success, .failure, :has(.regex_item))) {\n  color: var(--hm-ui-muted);\n  opacity: 1;\n\n  &:is(:hover, .select2-results__option--highlighted, .select2-results__option--selected, [aria-selected=\"true\"]) {\n    color: var(--hm-ui-text);\n  }\n}\n\n.select2-results .select2-results__option--highlighted.select2-results__option--selectable {\n  background-color: var(--hm-selection-bg);\n}\n\n:is(span.select2.select2-container .select2-selection__choice__remove,\n  .select2_choice_clickable_buttonstyle + span.select2-container .select2-selection__choice__display):hover {\n  background-color: var(--hm-selection-bg);\n}\n", "列表与状态": "/* 列表条目与启用状态 */\n\n#completion_prompt_manager .completion_prompt_manager_header,\n#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt\n  .completion_prompt_manager_prompt_name .fa-solid:not(.prompt-manager-overridden) {\n  color: var(--hm-ui-muted);\n}\n\n#completion_prompt_manager .completion_prompt_manager_header_advanced span {\n  filter: none;\n}\n\n#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt,\n:is(#rm_group_members, #rm_group_add_members) .group_member,\n.dataBankAttachments .attachmentListItem {\n  --hm-entry-content-opacity: 1;\n  --hm-entry-name-opacity: 1;\n}\n\n#completion_prompt_manager #completion_prompt_manager_list {\n  & li.completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled {\n    border-color: var(--SmartThemeBorderColor);\n  }\n\n  & > li.completion_prompt_manager_prompt:has(:focus-visible) {\n    --hm-entry-toggle-off: var(--hm-light-value, #797979) var(--hm-dark-value, #8b8b8b);\n    background-color: color-mix(in srgb, var(--hm-ui-hover-bg) 55%, transparent);\n  }\n\n  & .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name,\n  & .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name .prompt-manager-inspect-action {\n    color: var(--SmartThemeBodyColor);\n  }\n\n  & li.completion_prompt_manager_prompt\n    .prompt_manager_prompt_controls > span:not(.disabled, [disabled], [aria-disabled=\"true\"]) {\n    filter: none;\n    opacity: 1;\n  }\n}\n\n#completion_prompt_manager #completion_prompt_manager_list\n  li.completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled,\n:is(#rm_group_members, #rm_group_add_members) .group_member.disabled,\n.dataBankAttachments .attachmentListItem.disabled {\n  --hm-entry-content-opacity: var(--hm-entry-disabled-opacity);\n  --hm-entry-name-opacity: var(--hm-entry-disabled-name-opacity);\n  filter: none;\n}\n\n#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt_disabled:has(:focus-visible),\n:is(#rm_group_members, #rm_group_add_members) .group_member.disabled:has(:focus-visible),\n.dataBankAttachments .attachmentListItem.disabled:has(:focus-visible) {\n  --hm-entry-content-opacity: var(--hm-entry-disabled-focus-opacity);\n  --hm-entry-name-opacity: var(--hm-entry-disabled-focus-opacity);\n}\n\n#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .completion_prompt_manager_prompt_name,\n:is(#rm_group_members, #rm_group_add_members) .group_member .group_member_name {\n  opacity: var(--hm-entry-name-opacity);\n}\n\n#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt_manager_prompt_tokens,\n:is(#rm_group_members, #rm_group_add_members) .group_member .avatar,\n.dataBankAttachments .attachmentListItem :is(.attachmentListItemName, .attachmentFileIcon, .attachmentListItemSize) {\n  opacity: var(--hm-entry-content-opacity);\n}\n\n#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt\n  .prompt_manager_prompt_controls > .prompt-manager-toggle-action.fa-toggle-on,\n#WorldInfo .world_entry .killSwitch.fa-toggle-on,\n.regex_settings .regex-toggle-on,\n#tavern_helper .cursor-pointer > .fa-toggle-on {\n  color: var(--hm-entry-toggle-on);\n}\n\n#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt\n  .prompt_manager_prompt_controls > .prompt-manager-toggle-action.fa-toggle-off,\n#WorldInfo .world_entry .killSwitch.fa-toggle-off,\n.regex_settings .regex-toggle-off,\n#tavern_helper .cursor-pointer > .fa-toggle-off {\n  color: var(--hm-entry-toggle-off);\n}\n\n.regex_settings .regex-toggle-off {\n  opacity: 1;\n\n  &:is(:hover, :focus-visible) { color: var(--hm-ui-icon-active); }\n}\n\n#tavern_helper input[type=\"checkbox\"].peer + label {\n  --color-gray-300: var(--hm-entry-toggle-off);\n  --color-white: var(--hm-checkbox-tick);\n}\n\n:is(#tavern_helper, .TH-custom-tailwind, .TH-popup) input[type=\"checkbox\"].peer:checked + label.rounded-full {\n  background-color: var(--hm-entry-toggle-on);\n}\n\n#rm_group_delete {\n  color: var(--fullred);\n}\n\nbody #rm_group_members .right_menu_button[data-action=\"speak\"]:is(:hover, :focus-visible) {\n  filter: drop-shadow(0 0 5px var(--hm-status-success));\n}\n\nbody #rm_group_members .group_member:not(.disabled) .right_menu_button[data-action=\"disable\"]:is(:hover, :focus-visible),\nbody #rm_group_members .group_member.disabled .right_menu_button[data-action=\"enable\"] {\n  filter: drop-shadow(0 0 5px var(--hm-status-warm));\n}\n\n#bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active {\n  background-color: var(--hm-selection-bg);\n}\n\n/* 输入焦点与状态提示 */\n\n:where(textarea, select, input:is(:not([type]), [type=\"text\"], [type=\"search\"], [type=\"url\"], [type=\"email\"], [type=\"password\"], [type=\"tel\"], [type=\"number\"])):focus-visible {\n  outline-offset: var(--hm-field-focus-offset);\n}\n\n@media (prefers-contrast: more) {\n  :root {\n    --hm-field-focus-offset: -2px;\n  }\n}\n\n#chat .mes.selected {\n  --hm-reading-color: var(--hm-selected-body);\n  --hm-reasoning-text: var(--hm-selected-body);\n  --hm-reading-italic: var(--hm-selected-italic);\n  --hm-reading-underline: var(--hm-selected-underline);\n  --hm-dialogue: var(--hm-selected-dialogue);\n  --hm-reading-muted: var(--hm-selected-muted);\n  background-color: var(--hm-status-danger-bg);\n}\n\n#chat .mes.selected .mes_text {\n  color: var(--hm-normal-reading-color);\n}\n\n.text_pole::placeholder,\ntextarea::placeholder,\n.select2-search__field::placeholder {\n  color: var(--hm-ui-muted) !important;\n  opacity: 1;\n}\n\nbody .highlighted {\n  color: var(--hm-reading-color);\n  background-color: var(--hm-mark-bg);\n}\n\nbody .secretKeyManagerItem:not(.active) {\n  background-color: var(--hm-surface);\n}\n\nbody .text_warning,\n#prompt-manager-reset-character,\n#completion_prompt_manager_popup .completion_prompt_manager_popup_entry_form_footer\n  #completion_prompt_manager_popup_entry_form_reset {\n  color: var(--hm-status-warning);\n}\n\nbody .success {\n  color: var(--hm-success-text);\n}\n\nbody .failure {\n  color: var(--hm-danger-text);\n}\n\nbody .redOverlayGlow {\n  color: var(--hm-status-danger);\n}\n\nbody .online_status_indicator {\n  background-color: var(--hm-status-danger);\n}\n\nbody .online_status_indicator.success {\n  background-color: var(--hm-status-success);\n}\n\n#vertexai_service_account_status .fa-check-circle {\n  color: var(--hm-status-success) !important;\n}\n\nbody .PastChat_cross:not(.disabled):is(:hover, :focus-visible) {\n  color: var(--fullred);\n  filter: drop-shadow(0 0 2px var(--fullred));\n}\n\nbody .reverse_proxy_warning:not(small) {\n  --black70a: var(--hm-subtle-bg);\n}\n\nbody .info-block.hint {\n  background-color: var(--hm-status-info-bg);\n}\n\nbody .info-block.info {\n  background-color: var(--hm-status-warning-bg);\n}\n\nbody .info-block.warning {\n  background-color: var(--hm-status-warm-bg);\n}\n\nbody .info-block.error {\n  background-color: var(--hm-status-danger-bg);\n}\n\n#send_textarea,\nbody .popup .popup-content > #qr--modalEditor > #qr--qrOptions > #qr--modal-executeProgress {\n  --progColor: var(--hm-status-info);\n  --progFlashColor: var(--hm-status-warm);\n  --progSuccessColor: var(--hm-status-success);\n  --progErrorColor: var(--hm-status-danger);\n  --progAbortedColor: var(--hm-status-warm);\n}\n\n#rightSendForm > div:not(.mes_send).stscript_btn:is(.stscript_pause, .stscript_continue) > .fa-solid {\n  color: var(--hm-checkbox-tick);\n  background-color: var(--hm-status-info);\n}\n\n#rightSendForm > div:not(.mes_send).stscript_btn.stscript_stop > .fa-solid {\n  color: var(--hm-checkbox-tick);\n  background-color: var(--hm-status-warm);\n}\n\nbody[data-stscript-style=\"theme\"] .popup .popup-content > #qr--modalEditor #qr--modal-messageHolder {\n  --ac-style-color-background: var(--hm-input-bg);\n  background-color: var(--hm-input-bg);\n\n  & :is(#qr--modal-messageSyntax, #qr--modal-messageSyntaxInner) { background-color: transparent; }\n}\n\nbody .popup .popup-content > #qr--modalEditor {\n  & > #qr--main > .qr--labels > :is(label, .label)\n      #qr--modal-label ~ .qr--modal-switcherList .qr--modal-switcherItem :is(.qr--message, .qr--id) {\n    color: var(--hm-ui-muted);\n    opacity: 1;\n  }\n\n  & > #qr--qrOptions #qr--modal-executeButtons #qr--modal-execute,\n  &.qr--isExecuting.qr--isPaused > #qr--qrOptions #qr--modal-debugButtons .menu_button:not(#qr--modal-minimize, #qr--modal-maximize)#qr--modal-resume {\n    border-color: var(--hm-status-success);\n  }\n}\n\nbody .popup .popup-content > #qr--modalEditor > #qr--qrOptions {\n  overflow-y: auto;\n\n  & #qr--modal-executeButtons #qr--modal-pause {\n    border-color: var(--hm-status-info);\n  }\n\n  & #qr--modal-executeButtons #qr--modal-stop {\n    border-color: var(--hm-status-warm);\n  }\n\n  & #qr--modal-executeProgress {\n    background-color: var(--hm-neutral-selection-bg);\n  }\n\n  & :is(#qr--modal-executeResult, #qr--modal-executeErrors) {\n    flex: 0 0 auto;\n    max-height: 30vh;\n  }\n\n  & #qr--modal-executeResult {\n    color: var(--hm-status-success);\n    background-color: var(--hm-status-success-bg);\n  }\n\n  & #qr--modal-executeErrors {\n    color: var(--hm-error-text);\n    background-color: var(--hm-status-danger-bg);\n  }\n\n  & #qr--modal-debugButtons .qr--modal-debugButton:not(.fa-solid)::after {\n    background-color: var(--SmartThemeBodyColor);\n  }\n\n  & #qr--modal-debugState {\n    color: var(--SmartThemeBodyColor);\n  }\n\n  & #qr--modal-debugState :is(.qr--scope, .qr--stack) .qr--title {\n    background-color: var(--hm-neutral-selection-bg);\n  }\n\n  & #qr--modal-debugState .qr--scope :is(.qr--var, .qr--macro, .qr--pipe):nth-child(2n + 1) :is(.qr--key, .qr--val) {\n    background-color: var(--hm-special-bg);\n  }\n\n  & #qr--modal-debugState .qr--scope :is(.qr--var, .qr--macro, .qr--pipe):nth-child(n) .qr--val:nth-child(2n) {\n    background-color: var(--hm-subtle-bg);\n  }\n\n  & #qr--modal-debugState .qr--scope :is(.qr--var, .qr--macro, .qr--pipe):nth-child(n) .qr--val:hover {\n    background-color: var(--hm-neutral-hover-bg);\n  }\n\n  & #qr--modal-debugState .qr--stack .qr--item:nth-child(2n + 1) :is(.qr--name, .qr--source) {\n    background-color: var(--hm-special-bg);\n  }\n\n  & #qr--modal-debugState .qr--stack .qr--item:nth-child(2n) :is(.qr--name, .qr--source) {\n    background-color: var(--hm-subtle-bg);\n  }\n}\n", "助手编辑器": "/* 酒馆助手与 JSON 编辑器的状态、语法和选择颜色 */\n:is(#tavern_helper, .TH-custom-tailwind, .TH-popup) {\n  --grey50: var(--hm-ui-muted);\n  --grey5050a: var(--SmartThemeBorderColor);\n  --color-green-500: var(--hm-status-success);\n  --color-red-500: var(--fullred);\n  --jse-message-error-background: var(--crimson70a);\n  --jse-message-error-color: var(--hm-error-text);\n  --message-success-background: var(--okGreen70a);\n  --jse-message-success-color: var(--hm-status-success);\n  --jse-message-warning-background: var(--hm-status-warning-bg);\n  --jse-message-warning-color: var(--hm-status-warning);\n  --jse-message-info-background: var(--hm-status-info-bg);\n  --jse-message-info-color: var(--hm-status-info);\n  --jse-search-match-color: var(--hm-mark-bg);\n  --jse-search-match-background-color: var(--hm-text-selection-bg);\n  --jse-value-color-number: var(--hm-code-dialogue);\n  --jse-value-color-boolean: var(--hm-syntax-operator);\n  --jse-value-color-null: var(--hm-syntax-deletion);\n  --jse-value-color-url: var(--hm-status-success);\n\n  & .jse-main {\n    --jse-background-color: var(--hm-surface);\n    --jse-panel-background: var(--hm-surface);\n\n    & .jse-text-mode {\n      --jse-background-color: var(--hm-input-bg);\n\n      /* 同词标记包裹语法节点，搜索命中沿用原色。 */\n      & .cm-searchMatch .cm-selectionMatch { background-color: transparent; }\n\n      & .cm-selectionMatch:not(.cm-searchMatch, .cm-searchMatch *, :has(.cm-searchMatch)) {\n        --internal-key-color: var(--hm-light-value, #635044) var(--hm-dark-value, #e2c7ab);\n        --internal-value-color-number: var(--hm-light-value, #802c2c) var(--hm-dark-value, #f2be98);\n        --internal-value-color-boolean: var(--hm-light-value, #66395a) var(--hm-dark-value, #ecc1df);\n        --internal-value-color-null: var(--hm-light-value, #702824) var(--hm-dark-value, #fac0c6);\n      }\n    }\n  }\n\n  & :is(.jse-message.jse-error, .jse-validation-errors-overview .jse-validation-error) :is(svg, button) {\n    color: var(--hm-status-danger);\n  }\n\n  & .TH-wi-badge--hit {\n    box-shadow: inset 0 0 0 1px var(--SmartThemeBodyColor);\n  }\n}\n\n#tavern_helper .TH-custom-tailwind\n  [class~=\"bg-[color-mix(in_srgb,var(--SmartThemeQuoteColor)_80%,transparent)]\"] {\n  background-color: var(--SmartThemeQuoteColor);\n}\n\n:is(#tavern_helper, .TH-custom-tailwind, .TH-popup) .TH-radio-button--selected,\n#tavern_helper .TH-custom-tailwind\n  [class~=\"bg-[color-mix(in_srgb,var(--SmartThemeQuoteColor)_80%,transparent)]\"] > div {\n  color: var(--hm-checkbox-tick) !important;\n}\n\n#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_name,\n.extensions_info .extension_text_block {\n  min-width: 0;\n  white-space: normal;\n  overflow-wrap: anywhere;\n  overflow: visible;\n}\n\n.extensions_info .extension_text_block .extension_author {\n  max-width: 100%;\n}\n\n.extensions_info .extension_disabled,\n.extensions_info .extension_missing {\n  color: var(--hm-ui-muted);\n}\n\n.extensions_info .toggle_enable {\n  color: var(--hm-status-success);\n}\n\n.extensions_info .toggle_disable {\n  color: var(--hm-status-danger);\n}\n\nbody :is(.drawer-content, .popup, .macro-details) :is(pre, code, kbd, samp) {\n  background-color: var(--hm-special-bg);\n  border-color: var(--SmartThemeBorderColor);\n  color: var(--hm-reading-code);\n  text-shadow: none;\n}\n\nbody :is(.drawer-content, .popup, .macro-details) :is(kbd, pre code),\nbody :is(.drawer-content, .popup, .macro-details) .hljs {\n  background: var(--hm-special-bg);\n  color: var(--hm-code-body);\n}\n\nbody :is(.macroBrowser, .macro-details) .macro-source {\n  opacity: 1;\n}\n\nbody .macroBrowser .macro-source.isExtension.isThirdParty,\nbody .autoComplete > .item.macro-ac-item > .macro-source.isThirdParty {\n  color: var(--hm-status-warm);\n}\n\nbody .macroBrowser .macro-source.isExtension.isCore {\n  color: var(--hm-status-info);\n}\n\nbody .macroBrowser .macro-source.isCore:not(.isExtension) {\n  color: var(--hm-status-success);\n}\n\nbody .macroBrowser .macro-item:hover {\n  background: var(--hm-ui-hover-bg);\n}\n\nbody .macroBrowser :is(.macro-item.selected, .macro-sort-btn.active) {\n  background: var(--hm-selection-bg) !important;\n  color: var(--SmartThemeBodyColor);\n}\n\n.macro-details .macro-alias-of {\n  background-color: var(--hm-card-bg);\n\n  & code { background-color: var(--hm-special-bg); }\n}\n\nbody .macro-details :is(.macro-details-name, .macro-arg-type),\nbody .macro-details .macro-example-list code {\n  background: var(--hm-special-bg);\n}\n\nbody .macro-details .macro-arg-item {\n  border-bottom-color: var(--SmartThemeBorderColor);\n}\n\nbody .macro-details .macro-category-badge {\n  background: var(--hm-selection-bg);\n}\n\nbody :is(.macro-ac-warning, .macro-ac-optional-badge, .macro-ac-optional-badge-small) {\n  color: var(--hm-status-warning);\n  background: var(--hm-status-warning-bg);\n  border-color: var(--hm-status-warning);\n  box-shadow: none;\n}\n\nbody .macro-ac-scoped-info {\n  color: var(--hm-status-info);\n  background: var(--hm-status-info-bg);\n  border-color: var(--hm-status-info);\n}\n\nbody .macro-ac-scoped-info code {\n  background: var(--hm-status-info-bg);\n  color: var(--hm-status-info);\n}\n\nbody[data-stscript-style=\"theme\"] {\n  --ac-style-color-border: var(--hm-reading-structure-border);\n  --ac-style-color-background: var(--hm-reading-overlay-bg);\n  --ac-style-color-text: var(--hm-reading-color);\n  --ac-style-color-matchedBackground: var(--hm-mark-bg);\n  --ac-style-color-matchedText: var(--hm-reading-color);\n  --ac-style-color-selectedBackground: var(--hm-neutral-selection-bg);\n  --ac-style-color-selectedText: var(--hm-reading-color);\n  --ac-style-color-notSelectableBackground: var(--hm-special-bg);\n  --ac-style-color-notSelectableText: var(--hm-reading-muted);\n  --ac-style-color-hoveredBackground: var(--hm-neutral-hover-bg);\n  --ac-style-color-hoveredText: var(--hm-reading-color);\n  --ac-style-color-argName: var(--hm-dialogue);\n  --ac-style-color-type: var(--hm-reading-italic);\n  --ac-style-color-cmd: var(--hm-reading-color);\n  --ac-style-color-symbol: var(--hm-status-info);\n  --ac-style-color-string: var(--hm-reading-code);\n  --ac-style-color-number: var(--hm-dialogue);\n  --ac-style-color-variable: var(--hm-status-info);\n  --ac-style-color-variableLanguage: var(--hm-reading-italic);\n  --ac-style-color-punctuation: var(--hm-reading-muted);\n  --ac-style-color-punctuationL1: var(--hm-reading-code);\n  --ac-style-color-punctuationL2: var(--hm-status-info);\n  --ac-style-color-currentParenthesis: var(--hm-reading-color);\n  --ac-style-color-comment: var(--hm-reading-muted);\n  --ac-style-color-keyword: var(--hm-syntax-keyword);\n  --ac-style-color-abort: var(--hm-status-danger);\n}\n", "通知": "/* 弹出通知 */\n\nbody #toast-container > .toast-success {\n  --hm-toast-bg: var(--hm-status-success-bg);\n  --hm-toast-color: var(--hm-status-success);\n}\n\nbody #toast-container > .toast-error {\n  --hm-toast-bg: var(--hm-status-danger-bg);\n  --hm-toast-color: var(--hm-status-danger);\n\n  & > :is(.toast-title, .toast-message) {\n    color: var(--hm-error-text);\n  }\n}\n\nbody #toast-container > .toast-info {\n  --hm-toast-bg: var(--hm-status-info-bg);\n  --hm-toast-color: var(--hm-status-info);\n}\n\nbody #toast-container > .toast-warning {\n  --hm-toast-bg: var(--hm-status-warm-bg);\n  --hm-toast-color: var(--hm-status-warm);\n}\n\nbody #toast-container > :is(.toast-success, .toast-error, .toast-info, .toast-warning) {\n  background-color: var(--hm-toast-bg);\n  color: var(--hm-toast-color);\n  background-size: 0;\n  border: 1px solid var(--SmartThemeBorderColor);\n  box-shadow: var(--hm-shadow-panel);\n\n  /* 原生图标宽 24px，将同色轮廓投到通知内侧 15px 的位置。 */\n  &::before {\n    content: \"\";\n    position: absolute;\n    inset-block: 0;\n    inset-inline-end: 100%;\n    width: 24px;\n    background: center no-repeat;\n    background-image: inherit;\n    filter: drop-shadow(39px 0 0 currentColor);\n    pointer-events: none;\n  }\n}\n\nbody #toast-container :is(.toast-success, .toast-error, .toast-info, .toast-warning) :is(.toast-message a,\n  .toast-message label, .toast-close-button) {\n  color: inherit;\n  text-shadow: none;\n  filter: none;\n}\n\nbody #toast-container .toast-message a:is(:hover, :focus-visible) {\n  text-decoration: underline;\n}\n\nbody #toast-container .toast-close-button:is(:hover, :focus-visible) {\n  opacity: 1;\n  outline: 2px solid currentColor;\n  outline-offset: 2px;\n}\n\nbody #toast-container .toast-progress {\n  background-color: currentColor;\n}\n\n:is(.jse-highlight.jse-active, .jse-text-mode .cm-searchMatch-selected) {\n  --jse-search-match-outline: 2px solid var(--hm-status-warning);\n}\n\n#image_list .expression_list_item[data-expression-type=\"success\"] .expression_list_title {\n  color: var(--hm-status-success);\n}\n\n#image_list .expression_list_item[data-expression-type=\"additional\"] .expression_list_title {\n  color: var(--hm-success-text);\n}\n\n#image_list .expression_list_item[data-expression-type=\"additional\"] .expression_list_title::before {\n  text-shadow: 0 0 0 var(--hm-success-text);\n}\n\n#image_list .expression_list_item[data-expression-type=\"failure\"] .expression_list_title {\n  color: var(--fullred);\n}\n\n.asset-download-button:active {\n  background: var(--okGreen70a);\n}\n"};
+  /* ---------------- 酒馆皮肤的底子：晦明 v42.1（原作者 @honest_cc） ---------------- */
+  // 底子原样保留，用户的改动都写在它后面，所以升级底子只要换 底子-晦明/ 里的文件。
+  var HM_BASE = Object.keys(HUIMING_CSS).map(function (k) { return HUIMING_CSS[k]; }).join('\n');
+  var HM_FIELDS = JSON.parse(HUIMING_FIELDS);
+
+  // 晦明一份样式管日夜两套，变量都写成 --x: var(--hm-light-value, 日) var(--hm-dark-value, 夜)
+  var HM_VARS = {};
+  HM_BASE.replace(/(--[\w-]+): var\(--hm-light-value, ((?:[^()]|\([^()]*\))*)\) var\(--hm-dark-value, ((?:[^()]|\([^()]*\))*)\)( !important)?;/g, function (_, name, day, night, bang) {
+    if (!HM_VARS[name]) HM_VARS[name] = { day: day, night: night, bang: bang || '' };
+  });
+
+  // 一个颜色带动一组变量：组里其余颜色保持和它原来的深浅、冷暖差距，改一个底色不用再挨个配
+  var THEME_COLORS = [
+    { key: 'canvas', label: '聊天底色', vars: ['--hm-canvas', '--hm-canvas-button-bg', '--hm-special-bg', '--hm-quote-bg'] },
+    { key: 'surface', label: '面板和顶栏', vars: ['--hm-surface', '--hm-toolbar-bg', '--hm-button-bg', '--hm-card-button-bg', '--hm-card-bg', '--hm-subtle-bg', '--hm-input-bg', '--hm-card-input-bg',
+      '--hm-chip-bg', '--hm-neutral-selection-bg', '--hm-selection-bg', '--hm-neutral-hover-bg', '--hm-ui-hover-bg', '--hm-reading-overlay-bg'] },
+    { key: 'text', label: '界面文字和图标', vars: ['--hm-ui-text', '--hm-ui-muted', '--hm-ui-button-text', '--hm-control-muted', '--hm-ui-icon', '--hm-toolbar-icon', '--hm-ui-icon-active',
+      '--hm-ui-track', '--hm-card-track', '--hm-scrollbar-color', '--hm-entry-toggle-off', '--hm-card-toggle-off', '--SmartThemeUnderlineColor'] },
+    { key: 'reading', label: '正文', vars: ['--hm-reading-color', '--hm-text-selection-color', '--hm-reasoning-text', '--hm-reading-muted', '--reasoning-body-color', '--hm-code-body', '--hm-code-muted', '--hm-selected-body'] },
+    { key: 'dialogue', label: '对话', vars: ['--hm-dialogue', '--hm-selected-dialogue', '--hm-code-dialogue'] },
+    { key: 'italic', label: '斜体', vars: ['--hm-reading-italic', '--hm-selected-italic'] },
+    { key: 'accent', label: '强调色', same: true, vars: ['--hm-ui-accent', '--SmartThemeQuoteColor', '--hm-entry-toggle-on', '--hm-quote-rule'] },
+    { key: 'line', label: '边线', same: true, vars: ['--hm-ui-border', '--hm-control-border', '--hm-reading-structure-border', '--hm-reading-control-border'] },
+    { key: 'botBubble', label: '角色气泡', bubble: true, day: '#f8f7f6', night: '#262524' },
+    { key: 'userBubble', label: '我的气泡', bubble: true, day: '#e3e1df', night: '#33312f' }
+  ];
+  THEME_COLORS.forEach(function (c) {
+    if (c.vars) { c.day = readColor(HM_VARS[c.vars[0]].day).hex; c.night = readColor(HM_VARS[c.vars[0]].night).hex; }
+  });
+
+  // '#rrggbb' 或 'rgba(...)' → { hex, a }；引用别的变量的返回 null，它会自己跟着走
+  function readColor(text) {
+    if (/^#[0-9a-f]{6}$/i.test(text)) return { hex: text.toLowerCase(), a: 1 };
+    var m = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(text);
+    return m && { hex: '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + Number(n).toString(16)).slice(-2); }).join(''), a: m[4] === undefined ? 1 : Number(m[4]) };
+  }
+  function hexRgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); }
+  function rgbaText(hex, a) { return 'rgba(' + hexRgb(hex).concat(a).join(', ') + ')'; }
+
+  // OKLab：在人眼觉得均匀的颜色空间里算差距
+  function toLab(hex) {
+    var c = hexRgb(hex).map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
+    var m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
+    var s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function fromLab(lab) {
+    var l = Math.pow(lab[0] + 0.3963377774 * lab[1] + 0.2158037573 * lab[2], 3);
+    var m = Math.pow(lab[0] - 0.1055613458 * lab[1] - 0.0638541728 * lab[2], 3);
+    var s = Math.pow(lab[0] - 0.0894841775 * lab[1] - 1.291485548 * lab[2], 3);
+    return '#' + [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map(function (v) {
+      v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+      return ('0' + Math.round(clampN(v || 0, 0, 1) * 255).toString(16)).slice(-2);
+    }).join('');
+  }
+  function shiftColor(color, from, to) {
+    var a = toLab(from), b = toLab(to);
+    return fromLab(toLab(color).map(function (v, i) { return v + b[i] - a[i]; }));
+  }
+  /* ---------------- 简单调：把左栏的选择写成 CSS，接在底子后面 ---------------- */
+  var THEME_FONTS = [
+    ['', '跟着底子'], ['"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif', '黑体'], ['"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif', '宋体'],
+    ['"LXGW WenKai","Kaiti SC",KaiTi,STKaiti,serif', '楷体'], ['"Yuanti SC","YouYuan","Hiragino Maru Gothic ProN",sans-serif', '圆体'], ['FangSong,STFangsong,serif', '仿宋']
+  ];
+  // 头像形状 → 酒馆自己的头像字段、宽高比、圆角
+  var THEME_AVATARS = { tall: { label: '长方', style: 1, ratio: 1.5 }, round: { label: '圆', style: 0, ratio: 1, radius: '50%' }, square: { label: '方', style: 2, ratio: 1, radius: '0' }, soft: { label: '圆角方', style: 3, ratio: 1, radius: '24%' } };
+
+  function newTheme() {
+    return { base: 'huiming', name: '', author: '', lineage: [], colors: { day: {}, night: {} }, look: 'auto', wall: { day: '', night: '', blur: 0 }, chatAlpha: 100, uiFont: '', readFont: '', fontUrl: '',
+      readSize: 100, lineHeight: 0, radius: 100, bubble: 'flat', avatar: 'tall', avatarSize: 100, width: HM_FIELDS.chat_width, css: '' };
+  }
+  function themeColor(t, mode, key) {
+    return t.colors[mode][key] || THEME_COLORS.filter(function (c) { return c.key === key; })[0][mode];
+  }
+  function bothModes(day, night) { return 'var(--hm-light-value, ' + day + ') var(--hm-dark-value, ' + night + ')'; }
+
+  function colorCss(t) {
+    var out = [];
+    THEME_COLORS.forEach(function (c) {
+      var day = t.colors.day[c.key], night = t.colors.night[c.key];
+      if (!c.vars || (!day && !night)) return;
+      c.vars.forEach(function (name) {
+        var base = HM_VARS[name];
+        var side = function (mode, to) {
+          var was = to && readColor(base[mode]);
+          if (!was) return base[mode];
+          var hex = c.same ? to : shiftColor(was.hex, c[mode], to);
+          return was.a < 1 ? rgbaText(hex, was.a) : hex;
+        };
+        out.push(name + ': ' + bothModes(side('day', day), side('night', night)) + base.bang + ';');
+      });
+      if (c.key !== 'accent') return;
+      // 勾选框的底色是拆成 R G B 三个变量的，勾的颜色按底色深浅选
+      ['R', 'G', 'B'].forEach(function (ch, i) {
+        var base = HM_VARS['--SmartThemeCheckboxBgColor' + ch];
+        out.push('--SmartThemeCheckboxBgColor' + ch + ': ' + bothModes(day ? hexRgb(day)[i] : base.day, night ? hexRgb(night)[i] : base.night) + ' !important;');
+      });
+      var tick = function (hex) { return toLab(hex)[0] > 0.68 ? '#252525' : '#ffffff'; };
+      out.push('--hm-checkbox-tick: ' + bothModes(tick(day || c.day), tick(night || c.night)) + ';');
+    });
+    return out.length ? ':root {\n  ' + out.join('\n  ') + '\n}\n' : '';
+  }
+
+  function wallCss(t) {
+    var day = t.wall.day || t.wall.night, night = t.wall.night || t.wall.day, css = '';
+    if (day) {
+      css += ':root {\n  --bss-wall-day: url("' + day + '");\n  --bss-wall-night: url("' + night + '");\n  --bss-wall: ' + bothModes('var(--bss-wall-day)', 'var(--bss-wall-night)') + ';\n}\n' +
+        ':is(#bg1, #bg_custom) {\n  background-image: var(--bss-wall) !important;\n  background-size: cover !important;\n  background-position: center !important;' +
+        (t.wall.blur ? '\n  filter: blur(' + t.wall.blur + 'px) !important;\n  transform: scale(1.06);' : '') + '\n}\n';
+    }
+    if (t.chatAlpha < 100) {
+      css += ':root { --SmartThemeChatTintColor: color-mix(in srgb, var(--hm-canvas) ' + t.chatAlpha + '%, transparent) !important; }\n' +
+        // 酒馆关掉模糊时会给顶栏和输入框强制上底色，选择器要更重才压得住
+        'html body:is(.bubblechat, .no-blur) :is(#top-bar, #send_form) { background-color: color-mix(in srgb, var(--hm-reading-overlay-bg) ' + Math.round(50 + t.chatAlpha / 2) + '%, transparent) !important; }\n';
+    }
+    return css;
+  }
+
+  function fontCss(t) {
+    var own = t.fontUrl ? '"bss-font", ' : '', css = '';
+    if (t.fontUrl) css += '@font-face { font-family: "bss-font"; src: url("' + t.fontUrl + '"); font-display: swap; }\n';
+    if (t.uiFont) css += ':root { --mainFontFamily: ' + t.uiFont + '; }\n';
+    if (t.readFont || own) css += ':is(#chat .mes_text, #chat .mes_reasoning, #send_textarea) { font-family: ' + own + (t.readFont || 'var(--mainFontFamily)') + '; }\n';
+    if (t.readSize !== 100) css += ':root { --hm-reading-size: calc(var(--fontScale) * clamp(17px, 16px + 0.13vw, 18px) * ' + t.readSize / 100 + '); }\n';
+    if (t.lineHeight) css += ':root, body.bubblechat #chat .mes .mes_block { --hm-reading-line: ' + t.lineHeight + ' !important; }\n';
+    return css;
+  }
+
+  function shapeCss(t) {
+    var css = '', r = t.radius / 100, avatar = THEME_AVATARS[t.avatar], size = t.avatarSize / 100;
+    if (r !== 1) css += ':root {\n  --hm-control-radius: ' + 6 * r + 'px;\n  --hm-textarea-radius: ' + 8 * r + 'px;\n  --hm-card-radius: ' + 10 * r + 'px;\n  --hm-popup-radius: ' + 12 * r + 'px;\n}\n';
+    if (t.avatar !== 'tall' || size !== 1) {
+      // 头像右边有名字和三行小字，头像再矮也要给它们留够高度，不然会压到正文
+      css += ':root {\n  --hm-avatar-width: calc(var(--mainFontSize) * ' + 3.75 * size + ');\n  --hm-avatar-height: calc(var(--mainFontSize) * ' + 3.75 * avatar.ratio * size + ');\n' +
+        '  --bss-head: max(var(--hm-avatar-height), calc(var(--hm-name-line) + 3 * var(--hm-meta-line)));\n' +
+        '  --hm-message-header-space: calc(var(--hm-avatar-offset) + var(--bss-head) + var(--hm-header-gap));\n}\n' +
+        'body #chat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]) :is(.mesAvatarWrapper, .ch_name) { min-block-size: var(--bss-head); }\n';
+      if (avatar.radius) css += 'body #chat .mes .avatar, body #chat .mes .avatar img { border-radius: ' + avatar.radius + '; }\n';
+    }
+    if (t.bubble === 'card') {
+      var mes = 'body.bubblechat #chat > .mes:not(.smallSysMes, [is_system="true"], [ch_name="SillyTavern System"])';
+      css += ':root {\n  --bss-bot: ' + bothModes(themeColor(t, 'day', 'botBubble'), themeColor(t, 'night', 'botBubble')) + ';\n  --bss-user: ' + bothModes(themeColor(t, 'day', 'userBubble'), themeColor(t, 'night', 'userBubble')) + ';\n}\n' +
+        mes + ' {\n  width: auto;\n  margin: 10px clamp(6px, 2cqi, 14px) 0;\n  border: 1px solid var(--hm-ui-border);\n  border-radius: calc(var(--hm-card-radius) * 1.4);\n  background-color: var(--bss-bot);\n}\n' +
+        mes + '[is_user="true"] { background-color: var(--bss-user); }\n' +
+        mes + '::before { display: none !important; }\n';
+    }
+    return css;
+  }
+  // 晦明默认跟着系统日夜走；也能锁成一套
+  function lookCss(t) {
+    if (t.look === 'auto') return '';
+    var day = t.look === 'day';
+    return ':root:root {\n  color-scheme: only ' + (day ? 'light' : 'dark') + ' !important;\n  --hm-light-value: ' + (day ? 'initial' : '') + ';\n  --hm-dark-value: ' + (day ? '' : 'initial') + ';\n}\n';
+  }
+  function tuneCss(t) { return lookCss(t) + colorCss(t) + wallCss(t) + fontCss(t) + shapeCss(t); }
+
+  function themeContrast(t) {
+    var out = [];
+    [['day', '日间'], ['night', '夜间']].forEach(function (m) {
+      if (t.look !== 'auto' && t.look !== m[0]) return;
+      var bubble = t.bubble === 'card';
+      [['reading', bubble ? 'botBubble' : 'canvas'], ['dialogue', bubble ? 'botBubble' : 'canvas'], ['italic', bubble ? 'botBubble' : 'canvas'], ['reading', bubble ? 'userBubble' : ''], ['text', 'surface']].forEach(function (pair) {
+        if (!pair[1]) return;
+        var ratio = Core.contrast(themeColor(t, m[0], pair[0]), themeColor(t, m[0], pair[1]));
+        var label = function (key) { return THEME_COLORS.filter(function (c) { return c.key === key; })[0].label; };
+        if (ratio < 4) out.push(m[1] + '「' + label(pair[0]) + '」放在「' + label(pair[1]) + '」上有点看不清（' + ratio.toFixed(1) + '，建议 4.5 以上）');
+      });
+    });
+    return out;
+  }
+  /* ---------------- 酒馆主题文件（.json）：拼出来、导出、导入 ---------------- */
+  // 左栏的选择也写进样式末尾的注释里，导回来能接着调。酒馆另存主题时会丢掉不认识的字段，注释不会丢。
+  var THEME_MARK = '\n/* bss-theme ';
+  var HM_AUTHOR = '@honest_cc';
+
+  function textHash(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  function handle(author) { author = String(author || '').replace(/^@+/, '').trim(); return author ? '@' + author : ''; }
+  function commentSafe(text) { return String(text).replace(/\*\//g, '* /'); }
+
+  function themeHeader(t) {
+    var steps = t.lineage.concat([{ name: t.name || '未命名', author: t.author }]).map(function (x) { return '「' + x.name + '」' + handle(x.author); });
+    if (t.base === 'import') return '/*\n' + commentSafe('二改：' + steps.join(' → ')) + '\n用蓝图皮肤工坊制作\n*/\n';
+    return '/*\n' + commentSafe('原版：「' + HM_FIELDS.name + '」' + HM_AUTHOR + '（Discord）\n二改：' + steps.join(' → ')) +
+      '\n用蓝图皮肤工坊制作，酒馆皮肤部分融合自 @芝士 的 tavern-theme-studio\n继续二改请保留这段和下面的原作者声明；非营利分享，禁止商用\n*/\n\n' + HM_NOTICE + '\n';
+  }
+  // 预览只要样式，不带署名和记录，拖滑块时少拼一遍
+  function themeCss(t) {
+    return t.base === 'import' ? t.css : HM_BASE + '\n/* ---- 以下是二改 ---- */\n' + tuneCss(t) + (t.css ? '\n/* ---- 自己写的 ---- */\n' + t.css + '\n' : '');
+  }
+  function buildTheme(t) {
+    var fields, css;
+    if (t.base === 'import') {
+      css = t.css;
+      // 导进来时带着的作者声明，删了也补回去
+      t.notices.forEach(function (n) { if (css.indexOf(n) < 0) css = n + '\n' + css; });
+      if (t.author) css = themeHeader(t) + css;
+      fields = Object.assign({}, t.fields);
+    } else {
+      var day = t.look === 'night' ? 'night' : 'day', color = function (key) { return rgbaText(themeColor(t, day, key), 1); };
+      css = themeHeader(t) + '\n' + themeCss(t);
+      var keep = Object.assign({}, t, { wall: Object.assign({}, t.wall) });
+      ['day', 'night'].forEach(function (m) { if (/^data:/.test(keep.wall[m])) keep.wall[m] = '样式里'; });   // 图已经在样式里，不存第二份
+      css += THEME_MARK + textHash(css) + ' ' + JSON.stringify(keep).replace(/\*\//g, '*\\/') + ' */\n';
+      fields = Object.assign({}, HM_FIELDS, {
+        main_text_color: color('text'), quote_text_color: color('accent'), blur_tint_color: color('surface'),
+        chat_tint_color: color('canvas'), user_mes_blur_tint_color: color('canvas'), bot_mes_blur_tint_color: color('canvas'),
+        avatar_style: THEME_AVATARS[t.avatar].style, chat_width: t.width
+      });
+    }
+    return Object.assign(fields, { name: t.name.trim(), custom_css: css });
+  }
+
+  function parseTheme(text) {
+    var json = JSON.parse(text);
+    if (json && json.kind === 'blueprint-skin') throw new Error('这是蓝图皮肤，请切到「蓝图」那边导入');
+    if (!json || typeof json.name !== 'string' || (json.custom_css === undefined && json.main_text_color === undefined)) throw new Error('这不是酒馆的 UI 主题文件');
+    var css = String(json.custom_css || ''), at = css.lastIndexOf(THEME_MARK), found = at >= 0 && /^\n\/\* bss-theme ([0-9a-f]+) ([^]*) \*\/\s*$/.exec(css.slice(at)), changed = false;
+    if (found) {
+      if (textHash(css.slice(0, at)) === found[1]) {
+        var saved = Object.assign(newTheme(), JSON.parse(found[2]));
+        ['day', 'night'].forEach(function (m) {
+          if (saved.wall[m] === '样式里') saved.wall[m] = (new RegExp('--bss-wall-' + m + ': url\\("([^"]+)"\\)').exec(css) || ['', ''])[1];
+        });
+        saved.parent = { name: saved.name, author: saved.author };
+        return { theme: saved };
+      }
+      changed = true;
+      css = css.slice(0, at);
+    }
+    var fields = Object.assign({}, json); delete fields.custom_css;
+    return { changed: changed, theme: Object.assign(newTheme(), { base: 'import', name: json.name, css: css, fields: fields, parent: { name: json.name, author: '' }, notices: authorNotices(css) }) };
+  }
+  // 开头那几段注释，和任何写着作者、授权的注释
+  function authorNotices(css) {
+    return (css.match(/\/\*[^]*?\*\//g) || []).filter(function (n, i) {
+      return (i === 0 && css.trim().indexOf(n) === 0) || /作者|原版|授权|禁止|商用|二改|author|licen[sc]e|copyright|©/i.test(n);
+    }).slice(0, 12);
+  }
+  // 换了作者才算新一代，自己反复改不加
+  function settleLineage(t) {
+    var p = t.parent;
+    if (!p || handle(p.author) === handle(t.author)) return t;
+    return Object.assign({}, t, { parent: undefined, lineage: t.lineage.concat([p]) });
+  }
+
+  function exportTheme() {
+    var t = S.theme, need = !t.name.trim() ? '#t-name' : t.base === 'huiming' && !handle(t.author) ? '#t-author' : '';
+    if (!need && t.base === 'huiming' && /^晦明\s*v?[\d.]*$/i.test(t.name.trim())) need = '#t-name';
+    if (need) {
+      $(need).scrollIntoView({ block: 'center' }); $(need).focus({ preventScroll: true }); $(need).classList.add('bad');
+      toast(need === '#t-author' ? '写上你的署名再导出' : t.name.trim() ? '二改请起个自己的名字，别和原版「晦明」重名' : '给主题起个名字再导出', 'err');
+      return;
+    }
+    var json = buildTheme(settleLineage(t));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(json, null, 4)], { type: 'application/json' }));
+    a.download = '酒馆主题-' + (json.name + (handle(t.author) ? ' ' + handle(t.author) : '')).replace(/[\\/:*?"<>|\r\n\t]/g, '_') + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('已导出「' + json.name + '」。酒馆里：用户设置 → UI 主题 → 导入；同名的要先删掉旧的', 'ok');
+  }
+  function importTheme(text) {
+    try {
+      var got = parseTheme(text.replace(/^\uFEFF/, ''));
+      loadTheme(got.theme);
+      toast('已载入「' + got.theme.name + '」' + (got.changed ? '。它在酒馆里又改过，这里按别人的主题打开，改动都留着' : got.theme.base === 'import' ? '，可以改基本颜色和 CSS' : '，接着调吧'), 'ok');
+    } catch (e) { toast('导入失败：' + (e instanceof SyntaxError ? '文件内容不完整' : e.message), 'err'); }
+  }
+  /* ---------------- 酒馆皮肤的预览：官方样例页，不放蓝图的东西 ---------------- */
+  var THEME_DRAWERS = { settings: '#user-settings-button', world: '#WI-SP-button', characters: '#rightNavHolder' };
+  function themeDoc() { return SAMPLE_PAGE.replace('</head>', '<style id="tavern"></style><style id="custom-style"></style></head>'); }
+
+  function fillThemeSample(st) {
+    var doc = st.fr.contentDocument, chat = sampleChat(doc);
+    chat({ id: 12, name: '安娜', letter: '安', color: '#5b6577', time: '1873年2月10日 23:41', tokens: '412t', timer: '18.6s', think: '她在找一个不用回答的理由。先写站台上的风，再写他追上来。',
+      html: '<p>火车顶着暴风雪进站的时候，安娜走下车厢，想在风里透一口气。站台上的灯被雪吹得一明一暗，车轮边冒着白汽。</p>' +
+        '<p><q>“您怎么也在这趟车上？”</q>她问，手还扶着冰凉的栏杆。</p><p><em>她其实知道答案，只是想听他亲口说出来。</em></p>' +
+        '<p><q>“您在哪儿，我就想在哪儿。”</q>渥伦斯基摘下帽子，<u>雪落在他的肩上</u>，他没有去掸。</p>' +
+        '<blockquote><p>站长室的电报：前方大雪封路，列车晚点三小时。</p></blockquote>' +
+        '<ul><li>地点：<strong>莫斯科往彼得堡的中途小站</strong></li><li>天气：<code>暴风雪</code></li></ul>' });
+    chat({ id: 13, name: '你', letter: '你', color: '#6d5a45', time: '1873年2月10日 23:43', tokens: '36t', timer: '', user: true, html: '<p>她把披肩裹紧，<q>“请您忘掉刚才说的话，我也会忘掉。”</q></p>' });
+    chat({ id: 14, name: '安娜', letter: '安', color: '#5b6577', time: '1873年2月10日 23:44', tokens: '205t', timer: '9.2s',
+      html: '<p>她说完就转身上了车。车厢里很暖，她却坐了很久才觉出手指是冷的。</p><p><q>“一个字也忘不掉。”</q>窗外的人影说了什么，被汽笛盖了过去。</p>' }).classList.add('last_mes');
+
+    var characters = doc.getElementById('rm_print_characters_block'), card = doc.getElementById('sample-character').content.firstElementChild;
+    characters.replaceChildren();
+    [['安娜', '#5b6577', '彼得堡贵妇，笑起来眼睛先亮。', true], ['渥伦斯基', '#6b4f4a', '近卫军官，说话直接，不习惯被拒绝。'], ['吉提', '#8a6d7c', '第一次参加大舞会的姑娘。'], ['列文', '#5f6b4c', '住在乡下，正为一件事反复打腹稿。'], ['奥勃朗斯基', '#7a6640', '好脾气，家里正闹得一团糟。']].forEach(function (c) {
+      var el = doc.importNode(card, true);
+      el.querySelector('img').src = avatarUrl(c[0][0], c[1]);
+      el.querySelector('.ch_name').textContent = c[0]; el.querySelector('.ch_description').textContent = c[2];
+      el.classList.toggle('is_fav', !!c[3]);
+      characters.appendChild(el);
+    });
+    ['车站初遇', '奥勃朗斯基一家', '彼得堡的规矩', '舞会那一晚'].forEach(function (name, i) {
+      var title = doc.querySelectorAll('#world_popup_entries_list textarea[name=comment]')[i];
+      if (title) title.value = name;
+    });
+    doc.querySelectorAll('#WorldInfo option, #WorldInfo .select2-selection__choice__display').forEach(function (el) { if (el.textContent.trim() === 'Eldoria') el.textContent = '安娜·卡列尼娜'; });
+    doc.querySelectorAll('#world_popup_entries_list .killSwitch')[2].classList.replace('fa-toggle-on', 'fa-toggle-off');
+    doc.getElementById('customCSS').value = '/* 这里会是主题自带的样式 */';
+
+    doc.addEventListener('click', function (e) {
+      if (e.target.closest('a')) e.preventDefault();
+      var toggle = e.target.closest('.drawer-toggle');
+      if (toggle) {
+        var id = '#' + toggle.closest('.drawer').id, view = Object.keys(THEME_DRAWERS).filter(function (k) { return THEME_DRAWERS[k] === id; })[0];
+        if (view) setThemeView(S.themeView === view ? 'chat' : view); else toast('样例里只放了用户设置、世界书、角色列表这三个面板');
+      }
+      var fold = e.target.closest('.inline-drawer-toggle');
+      if (fold) {
+        var body = fold.closest('.inline-drawer').querySelector('.inline-drawer-content'), icon = fold.closest('.inline-drawer').querySelector('.inline-drawer-icon');
+        if (body) body.style.display = doc.defaultView.getComputedStyle(body).display === 'none' ? 'block' : 'none';
+        if (icon) { icon.classList.toggle('down'); icon.classList.toggle('up'); icon.classList.toggle('fa-circle-chevron-down'); icon.classList.toggle('fa-circle-chevron-up'); }
+      }
+    });
+    syncStageScroll(st);
+  }
+
+  // 照酒馆 power-user.js 的办法，把主题字段变成变量和 body 上的类名
+  function applyTheme(st) {
+    if (!st.ready) return;
+    var doc = st.fr.contentDocument, root = doc.documentElement, t = S.theme, f = t.base === 'import' ? t.fields : Object.assign({}, HM_FIELDS, { avatar_style: THEME_AVATARS[t.avatar].style, chat_width: t.width });
+    var night = (t.base === 'huiming' && t.look !== 'auto' ? t.look : st.mode) === 'night';
+    root.setAttribute('data-hm-scheme', night ? 'dark' : 'light');   // 晦明认这个属性，没有就跟系统走
+    var set = function (name, value) { if (value !== undefined && value !== null) root.style.setProperty(name, value); };
+    var check = /\(([^)]+)\)/.exec(f.main_text_color || '');
+    if (check) check[1].split(',').forEach(function (v, i) { set('--SmartThemeCheckboxBgColor' + 'RGBA'[i], v.trim()); });
+    [['BodyColor', 'main_text_color'], ['EmColor', 'italics_text_color'], ['UnderlineColor', 'underline_text_color'], ['QuoteColor', 'quote_text_color'], ['BlurTintColor', 'blur_tint_color'], ['ChatTintColor', 'chat_tint_color'],
+      ['UserMesBlurTintColor', 'user_mes_blur_tint_color'], ['BotMesBlurTintColor', 'bot_mes_blur_tint_color'], ['ShadowColor', 'shadow_color'], ['BorderColor', 'border_color']].forEach(function (p) { set('--SmartTheme' + p[0], f[p[1]]); });
+    set('--blurStrength', f.blur_strength); set('--shadowWidth', f.shadow_width); set('--fontScale', f.font_scale); set('--sheldWidth', (f.chat_width || 50) + 'vw');
+    var on = function (name, value) { doc.body.classList.toggle(name, !!value); };
+    on('no-blur', f.fast_ui_mode); on('noShadows', f.noShadows); on('waifuMode', f.waifuMode); on('reduced-motion', f.reduced_motion);
+    on('big-avatars', f.avatar_style === 1); on('square-avatars', f.avatar_style === 2); on('rounded-avatars', f.avatar_style === 3);
+    on('bubblechat', f.chat_display === 1); on('documentstyle', f.chat_display === 2);
+    on('no-timer', f.timer_enabled === false); on('no-timestamps', f.timestamps_enabled === false); on('no-tokenCount', f.message_token_count_enabled === false); on('no-mesIDDisplay', f.mesIDDisplay_enabled === false);
+    on('no-hotswap', f.hotswap_enabled === false); on('hideChatAvatars', f.hideChatAvatars_enabled); on('expandMessageActions', f.expand_message_actions);
+    doc.getElementById('send_form').classList.toggle('compact', !!f.compact_input_area);
+    doc.getElementById('tavern').textContent = '#bg1{background:' + (night ? 'linear-gradient(160deg,#2a2d33,#1b1d22)' : 'linear-gradient(160deg,#dfe3e6,#c9ced3)') + '}';
+    var style = doc.getElementById('custom-style'), css = themeCss(t);
+    if (style.textContent !== css) style.textContent = css;
+    applyThemeView(st);
+  }
+
+  function setThemeView(view) {
+    S.themeView = view;
+    $$('#theme-view-seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.tview === view); });
+    applyThemeView(STAGES.day); applyThemeView(STAGES.night);
+  }
+  function applyThemeView(st) {
+    if (!st.ready) return;
+    var doc = st.fr.contentDocument;
+    Object.keys(THEME_DRAWERS).forEach(function (k) {
+      var drawer = doc.querySelector(THEME_DRAWERS[k]), open = S.themeView === k, content = drawer.querySelector('.drawer-content'), icon = drawer.querySelector('.drawer-icon');
+      content.classList.toggle('openDrawer', open); content.classList.toggle('closedDrawer', !open);
+      icon.classList.toggle('openIcon', open); icon.classList.toggle('closedIcon', !open);
+    });
+  }
+  /* ---------------- 酒馆皮肤的左栏：起点、表单、草稿 ---------------- */
+  var THEME_DRAFT_KEY = 'bp-studio-theme-draft-v1';
+  var THEME_STARTERS = [
+    { key: 'plain', label: '晦明', note: '原样，黑白灰', colors: { day: {}, night: {} } },
+    { key: 'mist', label: '雾港', note: '灰蓝，安静', bubble: 'flat', colors: {
+      day: { canvas: '#e6ebf0', surface: '#edf1f5', text: '#25303c', reading: '#36424f', dialogue: '#23618f', italic: '#5d6f85', accent: '#4d7396', line: '#4a6480' },
+      night: { canvas: '#151a20', surface: '#1d242c', text: '#dfe7ef', reading: '#bfc9d4', dialogue: '#9cc6e6', italic: '#93a5b8', accent: '#8fb4d3', line: '#a9c4de' } } },
+    { key: 'rouge', label: '胭脂', note: '暖粉，气泡卡片', bubble: 'card', avatar: 'round', radius: 160, colors: {
+      day: { canvas: '#f3e7e4', surface: '#f8efec', text: '#40292b', reading: '#4c3a39', dialogue: '#a33f55', italic: '#7d6a58', accent: '#b0576b', line: '#8a4a52', botBubble: '#fdf8f6', userBubble: '#f2d9d8' },
+      night: { canvas: '#1c1617', surface: '#272021', text: '#f0e2e0', reading: '#d6c6c3', dialogue: '#f0a5b0', italic: '#c2ae98', accent: '#e39aa8', line: '#e8b8bd', botBubble: '#282021', userBubble: '#3c2a2e' } } },
+    { key: 'moss', label: '苔原', note: '灰绿，圆角方头像', bubble: 'card', avatar: 'soft', colors: {
+      day: { canvas: '#e7ebdf', surface: '#eff2e8', text: '#2b3327', reading: '#3b4236', dialogue: '#4a6b2a', italic: '#7a6a4a', accent: '#64804c', line: '#5d6f4c', botBubble: '#f8faf3', userBubble: '#dbe4cc' },
+      night: { canvas: '#151915', surface: '#1e241e', text: '#e2e8dc', reading: '#c4ccbd', dialogue: '#b3d08e', italic: '#c4b68f', accent: '#a5c38a', line: '#bcd0a8', botBubble: '#1f251f', userBubble: '#2c3829' } } }
+  ];
+  var THEME_FIELDS = [['main_text_color', '主要文字'], ['italics_text_color', '斜体'], ['underline_text_color', '下划线'], ['quote_text_color', '引用和对话'], ['blur_tint_color', '面板底色'], ['chat_tint_color', '聊天底色'],
+    ['user_mes_blur_tint_color', '我的楼层'], ['bot_mes_blur_tint_color', '角色楼层'], ['border_color', '边线'], ['shadow_color', '阴影']];
+
+  function getAt(o, path) { return path.split('.').reduce(function (x, k) { return x[k]; }, o); }
+  function setAt(o, path, v) { var ks = path.split('.'), last = ks.pop(); ks.reduce(function (x, k) { return x[k]; }, o)[last] = v; }
+
+  function loadTheme(t) { snapshot(); S.theme = t; fillThemeForm(); updateTheme(); }
+  function updateTheme() {
+    applyAllStages();
+    syncThemeForm();
+    clearTimeout(updateTheme.t);
+    updateTheme.t = setTimeout(function () {
+      try { localStorage.setItem(THEME_DRAFT_KEY, JSON.stringify(S.theme)); }
+      catch (e) { if (!S.themeDraftWarned) { toast('浏览器存不下草稿了（多半是壁纸太大），离开前记得导出', 'err'); S.themeDraftWarned = true; } }
+    }, 300);
+  }
+  function bootTheme() {
+    S.theme = newTheme();
+    try {
+      var saved = JSON.parse(localStorage.getItem(THEME_DRAFT_KEY) || 'null');
+      if (saved && saved.colors) S.theme = Object.assign(newTheme(), saved);
+      if (!IS_FILE && localStorage.getItem(KIND_KEY) === 'theme') S.kind = 'theme';
+    } catch (_) {}
+    var fonts = THEME_FONTS.map(function (f) { return '<option value="' + esc(f[0]) + '">' + f[1] + '</option>'; }).join('');
+    $('#t-uifont').innerHTML = $('#t-readfont').innerHTML = fonts;
+    $('#theme-starters').innerHTML = THEME_STARTERS.map(function (s) {
+      var c = function (mode, key) { return '<span style="background:' + themeColor(s, mode, key) + '"></span>'; };
+      return '<button class="st-card" data-tstart="' + s.key + '" title="换成「' + s.label + '」的配色和形状，名字、壁纸、字体不动"><span class="st-sw">' + c('day', 'canvas') + c('day', 'accent') + c('day', 'dialogue') + c('night', 'canvas') + c('night', 'accent') + '</span><b>' + s.label + '</b><i>' + s.note + '</i></button>';
+    }).join('');
+    $('#theme-pal').innerHTML = '<span class="ph">颜色</span><span class="ph">☀️ 日间</span><span class="ph">🌙 夜间</span><span></span>' + THEME_COLORS.map(function (c) {
+      var cell = function (mode) { return '<span class="cc"' + (c.bubble ? ' data-bubble' : '') + '><input type="color" data-tc="' + mode + '.' + c.key + '" aria-label="' + c.label + (mode === 'day' ? '日间' : '夜间') + '"><input class="in" data-th="' + mode + '.' + c.key + '" maxlength="7" spellcheck="false"></span>'; };
+      return '<span' + (c.bubble ? ' data-bubble' : '') + '>' + c.label + '</span>' + cell('day') + cell('night') + '<button class="back" data-tback="' + c.key + '" title="回到原来的颜色">↺</button>';
+    }).join('');
+    $('#theme-walls').innerHTML = [['day', '☀️ 日间'], ['night', '🌙 夜间']].map(function (m) {
+      return '<div class="wall"><span>' + m[1] + '</span><button class="pic" data-wpick="' + m[0] + '">选一张图</button><input class="in" data-wurl="' + m[0] + '" placeholder="或贴 https 链接" inputmode="url"><div class="acts"><button class="btn sm" data-wdel="' + m[0] + '">去掉</button></div></div>';
+    }).join('');
+    $('#theme-fields').innerHTML = THEME_FIELDS.map(function (f) { return '<label>' + f[1] + '<input type="color" data-tf="' + f[0] + '"></label>'; }).join('');
+    fillThemeForm(); syncThemeForm(); markKind();
+  }
+
+  // 文字框只在换主题、撤销时重填，打字时不动它
+  function fillThemeForm() {
+    var t = S.theme;
+    $('#theme-left').dataset.base = t.base;
+    $('#t-name').value = t.name; $('#t-author').value = String(t.author || '').replace(/^@+/, ''); $('#t-css').value = t.css;
+    $$('#t-name,#t-author').forEach(function (el) { el.classList.remove('bad'); });
+    $$('#theme-left [data-t]').forEach(function (el) { var v = getAt(t, el.dataset.t); el.value = v || (el.dataset.zero || v); });
+    $$('#theme-pal [data-th]').forEach(function (el) { var p = el.dataset.th.split('.'); el.value = themeColor(t, p[0], p[1]); el.classList.remove('bad'); });
+    $$('#theme-walls [data-wurl]').forEach(function (el) { var u = t.wall[el.dataset.wurl]; el.value = /^data:/.test(u) ? '' : u; el.placeholder = /^data:/.test(u) ? '用的是本地图' : '或贴 https 链接'; });
+    if (t.base === 'import') $$('#theme-fields [data-tf]').forEach(function (el) { var c = readCssColor(t.fields[el.dataset.tf]); el.value = c.hex; });
+    $('#theme-css-title').textContent = t.base === 'import' ? '主题的 CSS' : '自己写 CSS';
+  }
+  function syncThemeForm() {
+    var t = S.theme;
+    $$('#theme-left [data-tseg]').forEach(function (seg) { $$('button', seg).forEach(function (b) { b.classList.toggle('on', b.dataset.v === t[seg.dataset.tseg]); }); });
+    $$('#theme-left input[type=range]').forEach(function (el) { el.nextElementSibling.textContent = !getAt(t, el.dataset.t) && el.dataset.zero ? '默认' : el.value + (el.dataset.unit || ''); });
+    $$('#theme-pal [data-tc]').forEach(function (el) { var p = el.dataset.tc.split('.'); el.value = themeColor(t, p[0], p[1]); });
+    $$('#theme-pal [data-tback]').forEach(function (b) { b.classList.toggle('on', !!(t.colors.day[b.dataset.tback] || t.colors.night[b.dataset.tback])); });
+    $$('#theme-pal [data-bubble]').forEach(function (el) { el.style.opacity = t.bubble === 'card' ? '' : .45; });
+    $$('#theme-walls .pic').forEach(function (b) { var u = t.wall[b.dataset.wpick]; b.style.backgroundImage = u ? 'url("' + u + '")' : ''; b.classList.toggle('on', !!u); });
+    var steps = t.lineage.concat(t.parent ? [t.parent] : []).map(function (x) { return '「<b>' + esc(x.name) + '</b>」' + esc(handle(x.author)); });
+    if (t.base === 'huiming') steps.unshift('「<b>晦明</b>」' + HM_AUTHOR);
+    $('#theme-from').innerHTML = '在 ' + steps.join(' → ') + ' 上改。导出时会自动写进 CSS 开头，原作者的声明也会一直留着。';
+    var bad = t.base === 'huiming' ? themeContrast(t) : [];
+    $('#theme-contrast').innerHTML = bad.map(function (x) { return '<div class="note warn">' + x + '</div>'; }).join('');
+    if (S.kind === 'theme') syncThemeStage();
+  }
+  // 只有一套颜色的主题，不用分日夜看
+  function syncThemeStage() {
+    var one = S.theme.base === 'import' ? S.theme.css.indexOf('data-hm-scheme') < 0 : S.theme.look !== 'auto';
+    $('#stage-seg').hidden = one;
+    if (one && S.stage === 'both') setStageMode('day');
+  }
+
+  // 聊天底色盖满时看不见壁纸，第一次放壁纸先让它透一点
+  function letWallShow() {
+    var t = S.theme;
+    if (t.wall.day || t.wall.night || t.chatAlpha < 100) return;
+    t.chatAlpha = 75; $('[data-t=chatAlpha]').value = 75;
+  }
+  // 酒馆的颜色字段可能是任何 CSS 写法，借浏览器认一遍
+  function readCssColor(text) {
+    var ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = text || '#000000';
+    var v = ctx.fillStyle;
+    return /^#/.test(v) ? { hex: v, a: 1 } : readColor(v) || { hex: '#000000', a: 1 };
+  }
+
+  function bindTheme() {
+    var left = $('#theme-left'), t = function () { return S.theme; };
+    var edit = function (path, v) { markEdit(); setAt(t(), path, v); updateTheme(); };
+    $('#theme-view-seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setThemeView(b.dataset.tview); });
+    $('#t-undo').addEventListener('click', undo);
+    $('#t-export').addEventListener('click', exportTheme);
+    $('#t-import').addEventListener('click', function () { $('#t-file').click(); });
+    $('#t-file').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(importTheme); });
+    $('#t-reset').addEventListener('click', function () { loadTheme(Object.assign(newTheme(), { author: t().author })); toast('已回到晦明原样，点撤销可找回'); });
+    left.addEventListener('input', function (e) {
+      var el = e.target, d = el.dataset;
+      if (el.id === 't-name' || el.id === 't-author' || el.id === 't-css') { el.classList.remove('bad'); edit(el.id.slice(2), el.value); }
+      else if (d.t) {
+        if (d.t === 'fontUrl') { var ok = !el.value || /^https:\/\/[^\s"'()\\]+$/.test(el.value); el.classList.toggle('bad', !ok); if (!ok) return; }
+        edit(d.t, el.type === 'range' ? Number(el.value) : el.value);
+      } else if (d.tc) { edit('colors.' + d.tc, el.value); $('[data-th="' + d.tc + '"]').value = el.value; }
+      else if (d.th) { var hex = Core.cleanHex(el.value); el.classList.toggle('bad', !hex); if (hex) edit('colors.' + d.th, hex); }
+      else if (d.wurl) { var good = !el.value || /^https:\/\/[^\s"'()\\]+$/.test(el.value); el.classList.toggle('bad', !good); if (!good) return; if (el.value) { markEdit(); letWallShow(); } edit('wall.' + d.wurl, el.value); }
+      else if (d.tf) edit('fields.' + d.tf, rgbaText(el.value, readCssColor(t().fields[d.tf]).a));
+    });
+    left.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var d = b.dataset, seg = b.closest('[data-tseg]');
+      if (seg) { snapshot(); t()[seg.dataset.tseg] = d.v; updateTheme(); }
+      else if (d.tstart) {
+        var s = THEME_STARTERS.filter(function (x) { return x.key === d.tstart; })[0], old = t().base === 'import' ? newTheme() : t();
+        loadTheme(Object.assign(newTheme(), clone(old), { colors: clone(s.colors), bubble: s.bubble || 'flat', avatar: s.avatar || 'tall', radius: s.radius || 100 }));
+      } else if (d.tback) { snapshot(); delete t().colors.day[d.tback]; delete t().colors.night[d.tback]; fillThemeForm(); updateTheme(); }
+      else if (d.wdel) { snapshot(); t().wall[d.wdel] = ''; fillThemeForm(); updateTheme(); }
+      else if (d.wpick) { $('#t-wall').dataset.mode = d.wpick; $('#t-wall').click(); }
+    });
+    $('#t-wall').addEventListener('change', function (e) {
+      var file = e.target.files[0], mode = e.target.dataset.mode; e.target.value = '';
+      if (!file) return;
+      shrinkImage(file, 'asset').then(function (small) {
+        return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.readAsDataURL(small); }).then(function (url) {
+          snapshot(); letWallShow(); t().wall[mode] = url;
+          fillThemeForm(); updateTheme();
+          toast('壁纸会直接存进主题文件里，不用另外找图床' + shrinkNote(file, small), 'ok');
+        });
+      }).catch(function (err) { toast(err.message, 'err'); });
+    });
+  }
   /* ---------------- V1.6.4 分享长图 ---------------- */
   var SHARE_AUTO_BG = {
     day: { key: 'auto-day', label: '自动配景', bg: 'linear-gradient(160deg,#f5f2ea,#eae5d9)', body: '#2c2924', em: '#5b5347', quote: '#8d4c23', tint: '#f3efe6e8', chat: '#faf8f2d4', border: '#463d2d24', input: '#ffffff' },
@@ -5021,7 +5676,7 @@ window.BP_STARTERS = [
 
   /* ---------------- 事件 ---------------- */
   function bind() {
-    bindShape(); bindAssets(); bindStickers();
+    bindShape(); bindAssets(); bindStickers(); bindKind(); bindTheme();
     $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('.tab'); if (b) setTab(b.dataset.tab); });
     $('#starters').addEventListener('click', function (e) {
       var b = e.target.closest('[data-starter]'); if (!b) return;
@@ -5209,7 +5864,7 @@ window.BP_STARTERS = [
       if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); $('#m-gal').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); if ($('#m-publish').classList.contains('on')) closePublish(); }
       var tag = (e.target.tagName || '').toLowerCase();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); undo(); }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doExport(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.kind === 'theme') exportTheme(); else doExport(); }
     });
     $('#stage-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-sm]'); if (b) setStageMode(b.dataset.sm); });
     $('#b-lite').addEventListener('click', function () {
@@ -5246,6 +5901,7 @@ window.BP_STARTERS = [
     } catch (e) { restored = false; }
     if (!restored) { loadPack(clone(window.BP_STARTERS[0].pack), { blankId: true, snapshot: false }); }
     else { fillForm(); update(); }
+    bootTheme();
     initStages();
     renderGuideContent();
     var seenGuide = false;

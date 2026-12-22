@@ -24,6 +24,7 @@
     } catch (e) { restored = false; }
     if (!restored) { loadPack(clone(window.BP_STARTERS[0].pack), { blankId: true, snapshot: false }); }
     else { fillForm(); update(); }
+    bootTheme();
     initStages();
     renderGuideContent();
     var seenGuide = false;

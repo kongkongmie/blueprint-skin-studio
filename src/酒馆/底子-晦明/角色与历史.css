@@ -1,0 +1,125 @@
+/* 角色卡、用户身份与历史聊天 */
+
+.fav_on,
+.ch_fav_icon,
+.group_fav_icon,
+:is(.character_select, .group_select, .group_member).is_fav :is(.avatar, .ch_name),
+.avatar.is_fav {
+  --golden: var(--hm-favorite);
+}
+
+#HotSwapWrapper > .hotswap {
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  flex-wrap: wrap;
+  padding-inline-end: 4px;
+  overscroll-behavior: contain;
+}
+
+.welcomeRecent .recentChatList .recentChat {
+  color: var(--hm-ui-text);
+  background-color: var(--hm-light-value, #f7f7f7) var(--hm-dark-value, #292929);
+  --hm-button-bg: var(--hm-light-value, var(--hm-reading-overlay-bg)) var(--hm-dark-value, #313131);
+  --hm-button-hover-bg: var(--hm-light-value, var(--hm-neutral-hover-bg)) var(--hm-dark-value, #393939);
+}
+
+.welcomeRecent .recentChat :is(.chatDate, .chatStats) {
+  color: var(--hm-ui-muted);
+}
+
+#rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select) {
+  background-color: var(--hm-card-bg);
+}
+
+#rm_print_characters_block .character_select.is_fav .ch_name {
+  --golden: var(--hm-light-value, #ae7510) var(--hm-dark-value, var(--hm-favorite));
+}
+
+#rm_print_characters_block .character_select .ch_description {
+  color: var(--hm-ui-muted);
+}
+
+#rm_print_characters_block .character_select:is(:hover, :focus-visible) .ch_description {
+  color: var(--hm-light-value, var(--hm-ui-muted)) var(--hm-dark-value, #acacac);
+}
+
+#rm_print_characters_block :is(.character_select, .group_select) .tags.tags_inline,
+.group_member .tags.tags_inline,
+#bulkTagsList {
+  opacity: 1;
+}
+
+:is(#rm_print_characters_block :is(.character_select, .group_select) .tags_inline,
+    .group_member .tags_inline,
+    #tagList, #groupTagList, #bulkTagList, #bulkTagsList, #import_existing_tags_list,
+    #import_new_tags_list, #import_folder_tags_list, .rm_tag_bogus_drilldown) > .tag:not(:where(.placeholder-expander)) {
+  color: var(--hm-control-muted);
+  background-color: var(--hm-chip-bg);
+  border-color: var(--hm-control-border);
+  opacity: 1;
+
+  & > .tag_remove { color: var(--hm-ui-icon); }
+  & > .tag_remove:is(:hover, :focus-visible) { color: var(--hm-ui-icon-active); }
+}
+
+#featherless_model_card_block .model-card {
+  color: var(--hm-ui-text);
+}
+
+#featherless_model_card_block .model-card:not(.selected) {
+  background-color: var(--hm-card-bg);
+  border-color: var(--SmartThemeBorderColor);
+}
+
+.welcomeRecent .recentChatList .recentChat:is(:hover, :focus-within),
+#rm_print_characters_block :is(.character_select, .group_select, .bogus_folder_select):is(:hover, :focus-visible),
+.avatar-container:is(:hover, :focus-within),
+#featherless_model_card_block .model-card:not(.selected):is(:hover, :focus-within) {
+  background-color: var(--hm-ui-hover-bg);
+}
+
+#rm_print_characters_block.group_overlay_mode_select :is(.group_select, .bogus_folder_select),
+#rm_print_characters_block.group_overlay_mode_select :is(.group_select, .bogus_folder_select):hover {
+  background-color: var(--hm-card-bg);
+}
+
+.avatar-container.selected {
+  background-color: var(--hm-selection-bg);
+  border-color: var(--hm-ui-accent);
+
+  & :is(.ch_additional_info, .ch_description.text_muted) {
+    color: var(--hm-light-value, #515151) var(--hm-dark-value, #b8b8b8);
+    opacity: 1;
+  }
+}
+
+.avatar-container.default_persona .avatar {
+  outline-color: var(--hm-favorite);
+}
+
+#rm_button_group_chats h2 {
+  color: var(--hm-ui-text);
+  background-color: var(--hm-special-bg);
+}
+
+.group_select .group_fav_icon {
+  color: var(--hm-favorite);
+  filter: none;
+}
+
+#select_chat_popup .select_chat_block:not([highlight]):is(:hover, :focus-within),
+.swipe_picker_block:not([highlight]):is(:hover, :focus-visible) {
+  background-color: var(--hm-ui-hover-bg);
+}
+
+#character_context_menu {
+  color: var(--hm-ui-text);
+  background-color: var(--hm-surface);
+  border-color: var(--SmartThemeBorderColor);
+}
+
+#character_context_menu li:is(:hover, :focus-within),
+#character_context_menu ul li button:is(:hover, :focus-visible) {
+  background-color: var(--hm-ui-hover-bg);
+}

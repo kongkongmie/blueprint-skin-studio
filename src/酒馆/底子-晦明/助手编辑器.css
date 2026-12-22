@@ -1,0 +1,189 @@
+/* 酒馆助手与 JSON 编辑器的状态、语法和选择颜色 */
+:is(#tavern_helper, .TH-custom-tailwind, .TH-popup) {
+  --grey50: var(--hm-ui-muted);
+  --grey5050a: var(--SmartThemeBorderColor);
+  --color-green-500: var(--hm-status-success);
+  --color-red-500: var(--fullred);
+  --jse-message-error-background: var(--crimson70a);
+  --jse-message-error-color: var(--hm-error-text);
+  --message-success-background: var(--okGreen70a);
+  --jse-message-success-color: var(--hm-status-success);
+  --jse-message-warning-background: var(--hm-status-warning-bg);
+  --jse-message-warning-color: var(--hm-status-warning);
+  --jse-message-info-background: var(--hm-status-info-bg);
+  --jse-message-info-color: var(--hm-status-info);
+  --jse-search-match-color: var(--hm-mark-bg);
+  --jse-search-match-background-color: var(--hm-text-selection-bg);
+  --jse-value-color-number: var(--hm-code-dialogue);
+  --jse-value-color-boolean: var(--hm-syntax-operator);
+  --jse-value-color-null: var(--hm-syntax-deletion);
+  --jse-value-color-url: var(--hm-status-success);
+
+  & .jse-main {
+    --jse-background-color: var(--hm-surface);
+    --jse-panel-background: var(--hm-surface);
+
+    & .jse-text-mode {
+      --jse-background-color: var(--hm-input-bg);
+
+      /* 同词标记包裹语法节点，搜索命中沿用原色。 */
+      & .cm-searchMatch .cm-selectionMatch { background-color: transparent; }
+
+      & .cm-selectionMatch:not(.cm-searchMatch, .cm-searchMatch *, :has(.cm-searchMatch)) {
+        --internal-key-color: var(--hm-light-value, #635044) var(--hm-dark-value, #e2c7ab);
+        --internal-value-color-number: var(--hm-light-value, #802c2c) var(--hm-dark-value, #f2be98);
+        --internal-value-color-boolean: var(--hm-light-value, #66395a) var(--hm-dark-value, #ecc1df);
+        --internal-value-color-null: var(--hm-light-value, #702824) var(--hm-dark-value, #fac0c6);
+      }
+    }
+  }
+
+  & :is(.jse-message.jse-error, .jse-validation-errors-overview .jse-validation-error) :is(svg, button) {
+    color: var(--hm-status-danger);
+  }
+
+  & .TH-wi-badge--hit {
+    box-shadow: inset 0 0 0 1px var(--SmartThemeBodyColor);
+  }
+}
+
+#tavern_helper .TH-custom-tailwind
+  [class~="bg-[color-mix(in_srgb,var(--SmartThemeQuoteColor)_80%,transparent)]"] {
+  background-color: var(--SmartThemeQuoteColor);
+}
+
+:is(#tavern_helper, .TH-custom-tailwind, .TH-popup) .TH-radio-button--selected,
+#tavern_helper .TH-custom-tailwind
+  [class~="bg-[color-mix(in_srgb,var(--SmartThemeQuoteColor)_80%,transparent)]"] > div {
+  color: var(--hm-checkbox-tick) !important;
+}
+
+#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt_name,
+.extensions_info .extension_text_block {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+
+.extensions_info .extension_text_block .extension_author {
+  max-width: 100%;
+}
+
+.extensions_info .extension_disabled,
+.extensions_info .extension_missing {
+  color: var(--hm-ui-muted);
+}
+
+.extensions_info .toggle_enable {
+  color: var(--hm-status-success);
+}
+
+.extensions_info .toggle_disable {
+  color: var(--hm-status-danger);
+}
+
+body :is(.drawer-content, .popup, .macro-details) :is(pre, code, kbd, samp) {
+  background-color: var(--hm-special-bg);
+  border-color: var(--SmartThemeBorderColor);
+  color: var(--hm-reading-code);
+  text-shadow: none;
+}
+
+body :is(.drawer-content, .popup, .macro-details) :is(kbd, pre code),
+body :is(.drawer-content, .popup, .macro-details) .hljs {
+  background: var(--hm-special-bg);
+  color: var(--hm-code-body);
+}
+
+body :is(.macroBrowser, .macro-details) .macro-source {
+  opacity: 1;
+}
+
+body .macroBrowser .macro-source.isExtension.isThirdParty,
+body .autoComplete > .item.macro-ac-item > .macro-source.isThirdParty {
+  color: var(--hm-status-warm);
+}
+
+body .macroBrowser .macro-source.isExtension.isCore {
+  color: var(--hm-status-info);
+}
+
+body .macroBrowser .macro-source.isCore:not(.isExtension) {
+  color: var(--hm-status-success);
+}
+
+body .macroBrowser .macro-item:hover {
+  background: var(--hm-ui-hover-bg);
+}
+
+body .macroBrowser :is(.macro-item.selected, .macro-sort-btn.active) {
+  background: var(--hm-selection-bg) !important;
+  color: var(--SmartThemeBodyColor);
+}
+
+.macro-details .macro-alias-of {
+  background-color: var(--hm-card-bg);
+
+  & code { background-color: var(--hm-special-bg); }
+}
+
+body .macro-details :is(.macro-details-name, .macro-arg-type),
+body .macro-details .macro-example-list code {
+  background: var(--hm-special-bg);
+}
+
+body .macro-details .macro-arg-item {
+  border-bottom-color: var(--SmartThemeBorderColor);
+}
+
+body .macro-details .macro-category-badge {
+  background: var(--hm-selection-bg);
+}
+
+body :is(.macro-ac-warning, .macro-ac-optional-badge, .macro-ac-optional-badge-small) {
+  color: var(--hm-status-warning);
+  background: var(--hm-status-warning-bg);
+  border-color: var(--hm-status-warning);
+  box-shadow: none;
+}
+
+body .macro-ac-scoped-info {
+  color: var(--hm-status-info);
+  background: var(--hm-status-info-bg);
+  border-color: var(--hm-status-info);
+}
+
+body .macro-ac-scoped-info code {
+  background: var(--hm-status-info-bg);
+  color: var(--hm-status-info);
+}
+
+body[data-stscript-style="theme"] {
+  --ac-style-color-border: var(--hm-reading-structure-border);
+  --ac-style-color-background: var(--hm-reading-overlay-bg);
+  --ac-style-color-text: var(--hm-reading-color);
+  --ac-style-color-matchedBackground: var(--hm-mark-bg);
+  --ac-style-color-matchedText: var(--hm-reading-color);
+  --ac-style-color-selectedBackground: var(--hm-neutral-selection-bg);
+  --ac-style-color-selectedText: var(--hm-reading-color);
+  --ac-style-color-notSelectableBackground: var(--hm-special-bg);
+  --ac-style-color-notSelectableText: var(--hm-reading-muted);
+  --ac-style-color-hoveredBackground: var(--hm-neutral-hover-bg);
+  --ac-style-color-hoveredText: var(--hm-reading-color);
+  --ac-style-color-argName: var(--hm-dialogue);
+  --ac-style-color-type: var(--hm-reading-italic);
+  --ac-style-color-cmd: var(--hm-reading-color);
+  --ac-style-color-symbol: var(--hm-status-info);
+  --ac-style-color-string: var(--hm-reading-code);
+  --ac-style-color-number: var(--hm-dialogue);
+  --ac-style-color-variable: var(--hm-status-info);
+  --ac-style-color-variableLanguage: var(--hm-reading-italic);
+  --ac-style-color-punctuation: var(--hm-reading-muted);
+  --ac-style-color-punctuationL1: var(--hm-reading-code);
+  --ac-style-color-punctuationL2: var(--hm-status-info);
+  --ac-style-color-currentParenthesis: var(--hm-reading-color);
+  --ac-style-color-comment: var(--hm-reading-muted);
+  --ac-style-color-keyword: var(--hm-syntax-keyword);
+  --ac-style-color-abort: var(--hm-status-danger);
+}

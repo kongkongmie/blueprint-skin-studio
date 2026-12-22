@@ -32,7 +32,9 @@
     { key: 'black', label: '纯黑', sw: '#000', bg: '#000', body: '#d6d6d6', em: '#9a9a9a', quote: '#e6b35c', tint: '#0b0b0be6', chat: '#000000', border: '#ffffff1c', input: '#111' }
   ];
 
+  // kind：skin = 蓝图皮肤，theme = 酒馆皮肤
   var S = {
+    kind: 'skin', theme: null, themeView: 'chat',
     pack: null, idAuto: true, tab: 'a', palMode: 'both', slot: 'panel', outView: 'slot',
     stage: 'day', scene: '', view: 'panel', size: 'phone', lite: false, bg: 'auto', compiled: null, history: [], editing: false, editTimer: 0
   };

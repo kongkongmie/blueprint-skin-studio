@@ -37,4 +37,5 @@ node scripts/smoke.mjs            # 另开终端；脚本自己签身份头
 ## 署名与许可
 
 - 预览用的酒馆样例页取自 [SillyTavern](https://github.com/SillyTavern/SillyTavern/tree/1.19.0) 1.19.0，AGPL-3.0，见 `src/预览/样例/酒馆/LICENSE`。
-- 酒馆皮肤工作台（制作中）融合自 @芝士 的 [tavern-theme-studio](https://github.com/demilich1117/tavern-theme-studio)，MIT，已获授权。
+- 酒馆皮肤的底子是 @honest_cc 的「晦明」v42.1（`src/酒馆/底子-晦明/`），作者同意在工坊里使用和二改；仅限非营利分享，禁止商用，二改要保留原作者声明。
+- 酒馆皮肤部分融合自 @芝士 的 [tavern-theme-studio](https://github.com/demilich1117/tavern-theme-studio)，MIT，已获授权。

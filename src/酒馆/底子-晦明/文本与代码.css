@@ -1,0 +1,121 @@
+/* 聊天文本与代码语法颜色 */
+
+:is(.mes_text, .mes_reasoning) {
+  --SmartThemeBodyColor: var(--hm-reading-color);
+  --SmartThemeEmColor: var(--hm-reading-italic);
+  --hm-control-muted: var(--hm-reading-italic);
+  --SmartThemeUnderlineColor: var(--hm-reading-underline);
+  --SmartThemeQuoteColor: var(--hm-dialogue);
+  --reasoning-em-color: var(--SmartThemeEmColor);
+}
+
+:is(.mes_text, .mes_reasoning) :is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {
+  color: inherit;
+}
+
+:is(.mes_text, .mes_reasoning) a:is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(.mes_text, .mes_reasoning) code {
+  color: var(--hm-reading-code);
+}
+
+:is(.mes_text, .mes_reasoning) :is(kbd, samp, pre code) {
+  color: var(--hm-code-body);
+}
+
+:is(.mes_text, .mes_reasoning) kbd {
+  border-color: var(--hm-reading-muted);
+  background-color: var(--hm-special-bg);
+  box-shadow: none;
+}
+
+:is(.mes_text, .mes_reasoning, body :is(.drawer-content, .popup, .macro-details))
+  :is(pre code, .hljs):not(:where(.language-stscript, .language-stscript *)) {
+  & :is(.hljs-punctuation, .hljs-subst, .hljs-tag, .hljs-template-tag, .hljs-strong, .hljs-emphasis) {
+    color: var(--hm-code-body);
+  }
+
+  & .hljs-operator {
+    color: var(--hm-syntax-operator);
+    opacity: 1;
+  }
+
+  & :is(.hljs-keyword, .hljs-literal, .hljs-type, .hljs-built_in,
+    .hljs-selector-tag) {
+    color: var(--hm-syntax-keyword);
+  }
+
+  & :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-code) {
+    color: var(--hm-reading-code);
+  }
+
+  & :is(.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-attr, .hljs-attribute,
+    .hljs-meta, .hljs-property, .hljs-variable.constant_) {
+    color: var(--hm-code-dialogue);
+  }
+
+  & :is(.hljs-title, .hljs-name, .hljs-selector-id, .hljs-selector-class,
+    .hljs-link, .hljs-section, .hljs-variable:not(.constant_), .hljs-template-variable) {
+    color: var(--hm-status-info);
+  }
+
+  & :is(.hljs-comment, .hljs-quote, .hljs-doctag) {
+    color: var(--hm-code-muted);
+  }
+
+  & .hljs-deletion {
+    color: var(--hm-syntax-deletion);
+  }
+}
+
+:is(.mes_text, .mes_reasoning, body :is(.drawer-content, .popup, .macro-details))
+  :is(pre code, .hljs):not(:where(.language-stscript, .language-stscript *)),
+body[data-stscript-style="theme"] .hljs.language-stscript {
+  &::selection,
+  & ::selection {
+    background-color: var(--hm-text-selection-bg);
+    color: var(--hm-text-selection-color);
+  }
+}
+
+body .mes :is(.timestamp, .mesIDDisplay, .tokenCounterDisplay, .mes_timer),
+body .mes:is(.swipes_visible, .last_swipe) .swipes-counter {
+  color: var(--hm-reading-muted);
+  opacity: 1;
+}
+
+span.select2-container .select2-selection__choice__display:has(> .regex_item),
+span.select2-container .select2-results__option:has(> .result_block .regex_item) {
+  background-color: var(--hm-status-info-bg);
+  color: var(--hm-reading-color);
+}
+
+.regex_item .regex_icon {
+  background-color: var(--hm-status-info-bg);
+  color: var(--hm-status-info);
+}
+
+.regex-highlight,
+.regex-brackets {
+  color: var(--hm-reading-color);
+}
+
+.regex-special {
+  color: var(--hm-status-info);
+}
+
+.regex-quantifier,
+.regex-operator {
+  color: var(--hm-syntax-operator);
+}
+
+.regex-flags {
+  color: var(--hm-status-success);
+}
+
+.regex-delimiter {
+  color: var(--hm-syntax-deletion);
+}

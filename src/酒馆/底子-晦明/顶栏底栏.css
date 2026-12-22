@@ -1,0 +1,276 @@
+/* 通用控件与顶底栏 */
+
+[class~="bg-(--SmartThemeBodyColor)"] {
+  background-color: var(--SmartThemeBodyColor);
+}
+
+.pull-tab,
+[class~="bg-(--SmartThemeEmColor)"] {
+  background-color: var(--hm-control-muted);
+}
+
+body .drag-grabber,
+body .select2-container .select2-selection .select2-selection__clear,
+body .select2-container :is(.select2-selection--multiple, .select2-selection--single) .select2-selection__choice__remove,
+body span.select2.select2-container .select2-selection__choice__remove {
+  color: var(--hm-ui-icon);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--hm-ui-icon-active);
+  }
+}
+
+body #qr--bar {
+  --hm-button-bg: var(--hm-light-value, #f5f5f5) var(--hm-dark-value, #292929);
+  transition-property: opacity;
+  opacity: 1;
+}
+
+#qr--bar > :is(#hm-qr-toggle, #qr--popoutTrigger) {
+  --hm-button-bg: var(--hm-reading-overlay-bg);
+}
+
+#qr--bar .qr--buttons.qr--color,
+#qr--popout > .qr--body > .qr--buttons .qr--button {
+  --hm-button-bg: var(--hm-canvas-button-bg);
+}
+
+:where(#qr--bar .qr--button:not(.menu_button, .qr--buttons.qr--color *)) {
+  background-color: var(--hm-button-bg);
+}
+
+#qr--bar:has(> #hm-qr-toggle) {
+  --hm-qr-control-width: 31px;
+  --hm-qr-control-gap: 5px;
+  --hm-qr-control-inset: 4px;
+  --hm-qr-popout-space: 0px;
+  padding-inline-end: var(--hm-qr-base-space, 0px);
+}
+
+:root:not([data-hm-qr-overflow="1"]) #qr--bar > #hm-qr-toggle {
+  display: none;
+}
+
+#qr--bar:has(> #hm-qr-toggle) > :is(#hm-qr-toggle, #qr--popoutTrigger) {
+  inset-block-start: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--hm-qr-control-width);
+  height: 26px;
+  min-height: 26px;
+  margin: 2px 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+
+#qr--bar > #hm-qr-toggle {
+  position: absolute;
+  inset-inline-end: calc(var(--hm-qr-control-inset) + var(--hm-qr-popout-space));
+  z-index: 2;
+  display: inline-flex;
+  border: 1px solid var(--SmartThemeBorderColor);
+}
+
+:root[data-hm-qr-overflow="1"] #qr--bar:has(> #hm-qr-toggle):not([data-hm-qr-measure]) {
+  min-height: 30px;
+  padding-inline: 0.35em calc(var(--hm-qr-control-inset) + var(--hm-qr-control-width) + var(--hm-qr-control-gap) + var(--hm-qr-popout-space));
+}
+
+@media screen and (width > 1000px) {
+  #qr--bar.popoutVisible:has(> #hm-qr-toggle) {
+    --hm-qr-popout-space: calc(var(--hm-qr-control-width) + var(--hm-qr-control-gap));
+    --hm-qr-base-space: calc(var(--hm-qr-control-inset) + var(--hm-qr-popout-space));
+  }
+
+  #qr--bar:has(> #hm-qr-toggle) > #qr--popoutTrigger {
+    right: auto;
+    inset-inline-end: var(--hm-qr-control-inset);
+    display: inline-flex;
+  }
+}
+
+:root[data-hm-qr-overflow="1"][data-hm-qr-collapsed="1"] #qr--bar {
+  align-items: flex-start;
+  max-height: var(--hm-qr-row-height);
+  overflow: clip;
+}
+
+#qr--bar [data-hm-qr-clipped] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body :is(#qr--bar > .qr--buttons, #qr--popout > .qr--body > .qr--buttons) .qr--button {
+  --SmartThemeBorderColor: var(--hm-ui-border);
+  --hm-button-text-color: var(--hm-light-value, var(--hm-ui-muted)) var(--hm-dark-value, #c2c2c2);
+
+  &:not(.disabled, [disabled], [aria-disabled="true"]):is(:hover, :focus-visible) {
+    background-color: var(--hm-ui-hover-bg);
+    border-color: var(--hm-control-border);
+    --hm-button-text-color: var(--hm-ui-text);
+  }
+}
+
+#tavern_helper :is([data-type="script"], [data-type="folder"]) {
+  --SmartThemeBlurTintColor: var(--hm-card-bg);
+}
+
+#tavern_helper [data-type="script"] > .grow,
+.regex-script-label > .regex_script_name {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.regex_settings .regex-script-label {
+  align-items: center;
+  margin-block: 0 5px;
+  padding: 5px;
+  background-color: var(--hm-card-bg);
+
+  & > .flex-container {
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  & .menu_button {
+    margin-block: 0;
+    padding: 5px;
+  }
+}
+
+#chat {
+  border-bottom: 0;
+}
+
+#form_sheld {
+  margin-top: 0;
+}
+
+#top-bar,
+#send_form {
+  --SmartThemeBlurTintColor: var(--hm-toolbar-bg);
+}
+
+:where(#send_form > *) {
+  --SmartThemeBlurTintColor: var(--hm-reading-overlay-bg);
+}
+
+#top-bar {
+  height: var(--topBarBlockSize);
+  box-shadow: none;
+}
+
+#top-settings-holder .drawer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(calc(var(--hm-bar-size-base) * 1.25), 10vw);
+  height: var(--topBarBlockSize);
+  opacity: 1;
+}
+
+/* 顶栏图标保留较低优先级以便状态色覆盖。 */
+:where(#top-settings-holder .drawer-icon) {
+  color: var(--hm-toolbar-icon);
+  &:where(:hover) { color: var(--hm-light-value, #666666) var(--hm-dark-value, #bcbcbc); }
+  &:where(.openIcon) { color: var(--hm-light-value, #4a4a4a) var(--hm-dark-value, #d8d8d8); }
+}
+
+/* 低优先级保留扩展激活状态色，跳过脚本徽标。 */
+:where(#leftSendForm > div, #rightSendForm > div:not(.stscript_btn)) {
+  color: var(--hm-toolbar-icon);
+
+  &:where(:hover, :focus-visible) {
+    color: var(--hm-ui-accent);
+  }
+}
+
+#leftSendForm > div:not(.stscript_btn),
+#rightSendForm > div:not(.stscript_btn) {
+  opacity: 1;
+  filter: none;
+}
+
+#rightSendForm > div:not(.mes_send).stscript_btn > .fa-solid {
+  --progColor: var(--hm-status-info);
+}
+
+:where(body.bubblechat .mes:not(.smallSysMes, [ch_name="SillyTavern System"])).last_swipe .swipe_right {
+  opacity: 1;
+}
+
+.inline-drawer-icon,
+#summaryExtensionPopoutButton {
+  color: var(--hm-ui-icon);
+}
+
+/* 只有真正的折叠入口响应标题或箭头的操作。 */
+:is(.inline-drawer-toggle.inline-drawer-icon, .inline-drawer-toggle .inline-drawer-icon):is(:hover, :focus-visible),
+.inline-drawer-toggle.inline-drawer-header:hover:not(:has(:is(input, select, textarea, button, a[href], .menu_button, .right_menu_button, .floating_panel_maximize, .inline-drawer-maximize):hover)) .inline-drawer-icon,
+#summaryExtensionPopoutButton:is(:hover, :focus-visible) {
+  color: var(--hm-ui-icon-active);
+}
+
+.inline-drawer-icon,
+.standoutHeader.inline-drawer-header:hover,
+.menu_button:not(.disabled):not([disabled], [aria-disabled="true"], .toggleable) {
+  filter: none;
+}
+
+@media (width > 1000px) {
+  #rm_button_characters,
+  #rm_button_panel_pin_div,
+  #lm_button_panel_pin_div {
+    font-size: calc(var(--mainFontSize) * 1.5);
+  }
+}
+
+:where(.menu_button) {
+  --white30a: var(--hm-ui-hover-bg);
+  --hm-button-text-color: var(--hm-ui-button-text);
+  --hm-button-icon-color: var(--hm-ui-icon);
+}
+
+:where(.menu_button):not(.red_button, .redWarningBG, .popup-button-ok, .mes_edit_cancel, .mes_reasoning_edit_cancel, .mes_edit_done, .mes_reasoning_edit_done) {
+  --SmartThemeBlurTintColor: var(--hm-button-bg);
+  --SmartThemeBorderColor: var(--hm-control-border);
+  --SmartThemeBodyColor: var(--hm-button-text-color);
+
+  &:not(:where(.disabled, [disabled], [aria-disabled="true"])):is(:hover, :focus-visible) {
+    --hm-button-text-color: var(--hm-ui-button-hover-text);
+    --hm-button-icon-color: var(--hm-ui-icon-active);
+  }
+
+  &:not(:where(.active, .toggleable, .togglable, .api_button, .caution, .text_warning,
+    .success, .failure, .disabled, :disabled, [disabled], [aria-disabled="true"])):is(:hover, :focus-visible) {
+    --white30a: var(--hm-button-hover-bg);
+  }
+
+  &:is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {
+    --SmartThemeBodyColor: var(--hm-button-icon-color);
+  }
+
+  &:not(:where(.caution, .text_warning, .success, .failure)) > :is(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands) {
+    color: var(--hm-button-icon-color);
+  }
+}
+
+:where(.red_button, .redWarningBG, .popup-button-ok, .mes_edit_cancel.menu_button, .mes_reasoning_edit_cancel.menu_button) {
+  --SmartThemeBodyColor: var(--hm-danger-text);
+}
+
+:where(.mes_edit_done, .mes_reasoning_edit_done).menu_button {
+  --SmartThemeBodyColor: var(--hm-success-text);
+}
+
+.menu_button.popup-button-ok:not(.disabled, :disabled, [disabled], [aria-disabled="true"]):is(:hover, :focus-visible) {
+  background-color: var(--crimson-hover);
+  --SmartThemeBodyColor: var(--hm-light-value, var(--hm-danger-text)) var(--hm-dark-value, var(--hm-ui-text));
+}
+
+:where(.red_button, .redWarningBG, .mes_edit_cancel.menu_button, .mes_reasoning_edit_cancel.menu_button, .mes_edit_done.menu_button, .mes_reasoning_edit_done.menu_button):not(.disabled, :disabled, [disabled], [aria-disabled="true"]):is(:hover, :focus-visible) {
+  --SmartThemeBodyColor: var(--hm-checkbox-tick);
+}

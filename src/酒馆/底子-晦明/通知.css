@@ -1,0 +1,91 @@
+/* 弹出通知 */
+
+body #toast-container > .toast-success {
+  --hm-toast-bg: var(--hm-status-success-bg);
+  --hm-toast-color: var(--hm-status-success);
+}
+
+body #toast-container > .toast-error {
+  --hm-toast-bg: var(--hm-status-danger-bg);
+  --hm-toast-color: var(--hm-status-danger);
+
+  & > :is(.toast-title, .toast-message) {
+    color: var(--hm-error-text);
+  }
+}
+
+body #toast-container > .toast-info {
+  --hm-toast-bg: var(--hm-status-info-bg);
+  --hm-toast-color: var(--hm-status-info);
+}
+
+body #toast-container > .toast-warning {
+  --hm-toast-bg: var(--hm-status-warm-bg);
+  --hm-toast-color: var(--hm-status-warm);
+}
+
+body #toast-container > :is(.toast-success, .toast-error, .toast-info, .toast-warning) {
+  background-color: var(--hm-toast-bg);
+  color: var(--hm-toast-color);
+  background-size: 0;
+  border: 1px solid var(--SmartThemeBorderColor);
+  box-shadow: var(--hm-shadow-panel);
+
+  /* 原生图标宽 24px，将同色轮廓投到通知内侧 15px 的位置。 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    width: 24px;
+    background: center no-repeat;
+    background-image: inherit;
+    filter: drop-shadow(39px 0 0 currentColor);
+    pointer-events: none;
+  }
+}
+
+body #toast-container :is(.toast-success, .toast-error, .toast-info, .toast-warning) :is(.toast-message a,
+  .toast-message label, .toast-close-button) {
+  color: inherit;
+  text-shadow: none;
+  filter: none;
+}
+
+body #toast-container .toast-message a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+body #toast-container .toast-close-button:is(:hover, :focus-visible) {
+  opacity: 1;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+body #toast-container .toast-progress {
+  background-color: currentColor;
+}
+
+:is(.jse-highlight.jse-active, .jse-text-mode .cm-searchMatch-selected) {
+  --jse-search-match-outline: 2px solid var(--hm-status-warning);
+}
+
+#image_list .expression_list_item[data-expression-type="success"] .expression_list_title {
+  color: var(--hm-status-success);
+}
+
+#image_list .expression_list_item[data-expression-type="additional"] .expression_list_title {
+  color: var(--hm-success-text);
+}
+
+#image_list .expression_list_item[data-expression-type="additional"] .expression_list_title::before {
+  text-shadow: 0 0 0 var(--hm-success-text);
+}
+
+#image_list .expression_list_item[data-expression-type="failure"] .expression_list_title {
+  color: var(--fullred);
+}
+
+.asset-download-button:active {
+  background: var(--okGreen70a);
+}

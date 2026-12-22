@@ -6,6 +6,7 @@
       fr.addEventListener('load', function () {
         var st = STAGES[m], doc = fr.contentDocument;
         if (!doc.getElementById('tavern')) return;   // 还是空白页
+        if (S.kind === 'theme') { st.ready = true; fillThemeSample(st); applyTheme(st); return; }
         if (S.scene === 'tavern') fillSample(doc);
         st.ready = true; wireStage(st); wireStageStickers(st); applyStage(st);
       });

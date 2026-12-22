@@ -1,0 +1,381 @@
+/* 设置面板布局 */
+
+:where(#summaryExtensionPopout) small,
+:where(.drawer-content, .popup) small:where(:not(#WorldInfo *)) {
+  color: var(--hm-ui-muted);
+  opacity: 1;
+}
+
+:where(.drawer-content, .popup) small:where(:not(#WorldInfo *)) {
+  font-size: var(--hm-meta-size);
+  line-height: 1.5;
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --topBarIconSize: min(calc(var(--mainFontSize) * 1.7), 8vw);
+  }
+
+  #left-nav-panel.openDrawer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  #left-nav-panel > #clickSlidersTips {
+    position: static;
+    grid-area: 1 / 1;
+    align-self: center;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 0.25em 0.5em;
+    text-align: start;
+  }
+
+  #left-nav-panel > .topRightInset {
+    position: static;
+    grid-area: 1 / 2;
+    align-self: center;
+    margin-inline-end: 0.75em;
+  }
+
+  #left-nav-panel > #labModeWarning {
+    grid-area: 2 / 1 / auto / -1;
+  }
+
+  #left-nav-panel > .scrollableInner {
+    grid-area: 3 / 1 / auto / -1;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+  }
+
+  #respective-presets-block .title_restorable {
+    flex-wrap: wrap;
+    gap: 0.25em 0.5em;
+  }
+
+  #respective-presets-block .title_restorable > .flex-container {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
+  }
+}
+
+/* 卡片共用控件配色，外框与留白按容器设置。 */
+:is(
+  #wiTopBlock,
+  #Backgrounds #bg-header-fixed,
+  #Backgrounds .bg_tab_panel,
+  #PersonaManagement #persona-management-block
+),
+#rm_api_block,
+#AdvancedFormatting > .flex-container.spaceEvenly > div,
+#user-settings-block-content > div,
+#rm_extensions_block .inline-drawer:where(:not(.inline-drawer *)),
+#WorldInfo .wi-card-entry,
+#rm_group_members,
+#rm_group_add_members,
+.prompt_order > div,
+#select_chat_popup .chatBackupsListItem,
+.popup .dataMaidCategoryContent,
+.popup .characterAsset,
+.popup .regex-debugger-rule,
+.popup .regex-debugger-summary,
+.popup .expanded-regex-nav,
+.standoutHeader ~ .inline-drawer-content:where(:not(#right-nav-panel #spoiler_free_desc *)) {
+  background-color: var(--hm-card-bg);
+  --hm-input-bg: var(--hm-card-input-bg);
+  --hm-ui-track: var(--hm-card-track);
+  --hm-entry-toggle-off: var(--hm-card-toggle-off);
+  --hm-button-bg: var(--hm-card-button-bg);
+}
+
+:is(
+  #wiTopBlock,
+  #Backgrounds #bg-header-fixed,
+  #Backgrounds .bg_tab_panel,
+  #PersonaManagement #persona-management-block
+),
+#rm_api_block,
+#AdvancedFormatting > .flex-container.spaceEvenly > div,
+#user-settings-block-content > div,
+#rm_extensions_block .inline-drawer:where(:not(.inline-drawer *)) {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--SmartThemeBorderColor);
+  border-radius: var(--hm-card-radius);
+}
+
+/* 扩展外卡、内框与标题状态统一使用顶层抽屉范围。 */
+#rm_extensions_block .inline-drawer:where(:not(.inline-drawer *)) {
+  margin-bottom: 8px;
+  padding-block: 0;
+
+  & > .inline-drawer-header {
+    margin-bottom: 0;
+  }
+
+  & > :is(.inline-drawer-toggle.inline-drawer-header, .inline-drawer-content) {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  & > .inline-drawer-toggle.inline-drawer-header {
+    & .inline-drawer-icon { color: var(--hm-ui-icon); }
+
+    &:has(.inline-drawer-icon.up) {
+      background-color: var(--hm-light-value, var(--hm-surface)) var(--hm-dark-value, var(--hm-card-button-bg));
+    }
+
+    &:focus-visible,
+    &:has(.inline-drawer-icon:focus-visible),
+    &:hover:not(:has(:is(input, select, textarea, button, a[href], .menu_button, .right_menu_button, .floating_panel_maximize, .inline-drawer-maximize):hover)) {
+      --hm-help-opacity: var(--hm-light-value, 0.9) var(--hm-dark-value, 0.8);
+      background-color: var(--hm-ui-hover-bg);
+
+      & .inline-drawer-icon { color: var(--hm-ui-icon-active); }
+    }
+  }
+}
+
+#user-settings-block h4:not(.inline-drawer-toggle),
+:is(#AdvancedFormatting, #user-settings-block, #Backgrounds, #rm_extensions_block, #PersonaManagement)
+  .standoutHeader:not(.inline-drawer-toggle),
+#right-nav-panel #spoiler_free_desc > .standoutHeader,
+#right-nav-panel #spoiler_free_desc > .standoutHeader ~ .inline-drawer-content {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+}
+
+/* 世界书面板与分区标题 */
+#WorldInfo {
+  line-height: normal;
+}
+
+#WorldInfo > .flex-container.alignitemscenter {
+  background-color: transparent;
+}
+
+#WorldInfo .standoutHeader:not(h4),
+#WorldInfo > .flex-container.alignitemscenter {
+  background-image: none;
+  border: none;
+  border-bottom: 1px solid var(--SmartThemeBorderColor);
+  border-radius: 0;
+  margin-bottom: calc(var(--mainFontSize) * 0.4);
+  padding: calc(var(--mainFontSize) * 0.2);
+}
+
+#WorldInfo .range-block {
+  margin: calc(var(--mainFontSize) * 0.6) 0;
+}
+
+#WorldInfo .neo-range-input {
+  border-radius: var(--hm-control-radius);
+}
+
+#WorldInfo select:where(:not(.margin0, .select2-hidden-accessible)) {
+  margin: calc(var(--mainFontSize) * 0.3) 0;
+}
+
+@media screen and (max-width: 1000px) {
+  #WorldInfo :is(#WIMultiSelector, #world_popup) {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  #WorldInfo #WIMultiSelector > .range-block-range {
+    flex-basis: 100%;
+    min-inline-size: 0;
+  }
+
+  #WorldInfo #world_info[multiple]:not(.select2-hidden-accessible) {
+    background-image: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    height: min(120px, 30dvh);
+    max-height: none;
+
+    @supports (appearance: base-select) and (not (-webkit-touch-callout: none)) {
+      appearance: base-select;
+      overflow-x: hidden;
+
+      & > option {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}
+
+#WorldInfo #WIMultiSelector .select2-selection__choice__display {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 全局世界书多选标签的移除按钮与名称各自占位。 */
+#WorldInfo #WIMultiSelector #world_info + .select2 .select2-selection--multiple {
+  --hm-world-choice-gap: 5px;
+
+  & > .select2-selection__rendered > .select2-selection__choice {
+    display: inline-flex;
+    align-items: flex-start;
+    padding: 0;
+    margin-inline-start: var(--hm-world-choice-gap);
+    margin-inline-end: 0;
+    max-inline-size: calc(100% - var(--hm-world-choice-gap));
+
+    & > .select2-selection__choice__remove {
+      position: static;
+      flex: none;
+    }
+
+    & > .select2-selection__choice__display {
+      min-inline-size: 0;
+      margin-inline-start: 0;
+    }
+  }
+}
+
+#WorldInfo textarea[type="search"] {
+  background-color: transparent;
+  border: none;
+}
+
+#WorldInfo .select2-container :is(.select2-selection--multiple, .select2-selection--single) {
+  border-radius: var(--hm-control-radius);
+}
+
+#WorldInfo .select2-container .select2-selection__choice {
+  border: none;
+  border-radius: 4px;
+  color: var(--SmartThemeBodyColor);
+}
+
+#world_popup_entries_list {
+  container: hm-world-entries / inline-size;
+  min-inline-size: 0;
+  --hm-world-columns: 1rem 1.8rem 1.5rem minmax(7.5rem, 1fr) 3rem minmax(7.5rem, 11rem)
+    repeat(3, minmax(3.5rem, 4rem)) repeat(3, 1.75rem);
+
+  & #WIEntryHeaderTitlesPC {
+    display: none;
+
+    & > [data-i18n="Title/Memo"] { grid-area: title; }
+    & > [data-i18n="Strategy"] { grid-area: strategy; }
+    & > [data-i18n="Position"] { grid-area: position; }
+    & > [data-i18n="Depth"] { grid-area: depth; }
+    & > [data-i18n="Order"] { grid-area: order; }
+    & > [data-i18n="Trigger %"] { grid-area: probability; }
+  }
+
+  & .wi-card-entry > .inline-drawer > .inline-drawer-header {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      "drag expand enabled title title title title title title title title title"
+      "strategy strategy strategy strategy position position position position position position position position"
+      "depth depth depth depth order order order order probability probability probability probability"
+      ". . . . . . move move copy copy remove remove";
+    gap: 5px;
+    align-items: center;
+    padding: 5px;
+
+    /* 拍扁条目原生外壳以对齐 12 列网格。 */
+    & :is(.world_entry_thin_controls, .world_entry_thin_controls > .flex-container,
+      .WIEntryTitleAndStatus, .WIEntryTitleAndStatus > .flex-container,
+      .WIEnteryHeaderControls, .WIEntryHeaderControls) {
+      display: contents;
+    }
+
+    & > .drag-handle { grid-area: drag; }
+    & .inline-drawer-toggle { grid-area: expand; padding-bottom: 0; }
+    & .killSwitch { grid-area: enabled; }
+    & textarea[name="comment"] { grid-area: title; margin: 0; }
+    & select[name="entryStateSelector"] { grid-area: strategy; align-self: end; }
+    & [name="PositionBlock"] { grid-area: position; }
+    & .world_entry_form_control:has(> input[name="depth"]) { grid-area: depth; }
+    & .world_entry_form_control:has(> input[name="order"]) { grid-area: order; }
+    & .probabilityContainer { grid-area: probability; }
+    & > .move_entry_button { grid-area: move; }
+    & > .duplicate_entry_button { grid-area: copy; }
+    & > .delete_entry_button { grid-area: remove; }
+
+    & :is(select, textarea, input[type="number"]) {
+      box-sizing: border-box;
+      max-inline-size: 100%;
+    }
+
+    & :is(textarea, input[type="number"]) {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+
+    & select {
+      inline-size: 100% !important;
+      min-inline-size: 0 !important;
+    }
+
+    & .world_entry_form_control {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      min-inline-size: 0;
+    }
+
+    & .WIEntryHeaderTitleMobile {
+      display: block;
+      margin: 0;
+      font-size: var(--hm-meta-size);
+      line-height: 1.2;
+    }
+
+    & :is(.drag-handle, .inline-drawer-toggle, .killSwitch, .menu_button) {
+      justify-self: center;
+      margin: 0;
+    }
+
+  }
+}
+
+@container hm-world-entries (min-width: 43rem) {
+  #world_popup_entries_list :is(#WIEntryHeaderTitlesPC, .wi-card-entry > .inline-drawer > .inline-drawer-header) {
+    display: grid;
+    grid-template-columns: var(--hm-world-columns);
+    grid-template-areas: "drag expand enabled title strategy position depth order probability move copy remove";
+    column-gap: 5px;
+    align-items: center;
+  }
+
+  #world_popup_entries_list #WIEntryHeaderTitlesPC {
+    box-sizing: border-box;
+    padding-inline: 11px !important;
+
+    & > small {
+      inline-size: auto !important;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  #world_popup_entries_list .wi-card-entry > .inline-drawer > .inline-drawer-header {
+    & select[name="entryStateSelector"] { align-self: center; }
+    & .WIEntryHeaderTitleMobile { display: none !important; }
+  }
+}
+
+#WorldInfo .wi-card-entry {
+  margin-bottom: 5px;
+}
+
+@supports (-webkit-touch-callout: none) {
+  #WorldInfo #world_popup {
+    margin-top: 0;
+    width: 100%;
+  }
+}

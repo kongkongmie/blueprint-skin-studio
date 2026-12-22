@@ -1,0 +1,501 @@
+/* 阅读、发送区和快捷栏沿用原有底色及交互。 */
+:where(#chat, #top-bar, #send_form, #dialogue_del_mes, #qr--bar, #qr--popout) {
+  --hm-surface: var(--hm-reading-overlay-bg);
+  --hm-button-bg: var(--hm-reading-overlay-bg);
+  --hm-input-bg: var(--hm-subtle-bg);
+  --hm-option-bg: var(--hm-subtle-bg);
+  --hm-ui-hover-bg: var(--hm-neutral-hover-bg);
+  --hm-button-hover-bg: var(--hm-neutral-hover-bg);
+  --hm-selection-bg: var(--hm-neutral-selection-bg);
+  --hm-ui-border: var(--hm-reading-structure-border);
+  --hm-control-border: var(--hm-reading-control-border);
+  --SmartThemeBorderColor: var(--hm-reading-structure-border);
+  --SmartThemeBlurTintColor: var(--hm-reading-overlay-bg);
+}
+
+/* 透明聊天 iframe 保留独立色彩模式。 */
+#chat .mes_text iframe[data-hm-transparent] {
+  color-scheme: normal;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-thumb:vertical,
+::-webkit-scrollbar-thumb:horizontal {
+  border-width: 0;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: var(--hm-scrollbar-color);
+  box-shadow: none;
+}
+
+/* 页面底色、输入框与阅读排版 */
+
+body {
+  color-scheme: inherit !important;
+  background-color: var(--hm-canvas);
+  line-height: 1.5;
+}
+
+:where(textarea:not(.textarea_compact):not(.select2-search__field):not(#WorldInfo *)) {
+  line-height: 1.5;
+}
+
+#leftSendForm,
+#rightSendForm {
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+textarea.textarea_compact {
+  line-height: 1.35;
+}
+
+.select2-container .select2-search--inline textarea.select2-search__field:where(:not(#WorldInfo *)) {
+  box-sizing: border-box;
+  min-height: calc(1.5em + 8px);
+  height: auto;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+:is(.mes_text, .mes_reasoning),
+#creator_notes_spoiler {
+  font-size: var(--hm-reading-size);
+  line-height: var(--hm-reading-line);
+}
+
+#chat .name_text,
+.mes_text {
+  color: var(--hm-reading-color);
+}
+
+.mes_reasoning {
+  color: var(--hm-reasoning-text);
+}
+
+#send_textarea {
+  min-width: 0;
+  background-color: var(--hm-toolbar-bg);
+}
+
+#send_textarea,
+#chat :is(.edit_textarea, .reasoning_edit_textarea) {
+  font-size: var(--hm-reading-size);
+}
+
+#send_textarea,
+.edit_textarea,
+.reasoning_edit_textarea {
+  color: var(--hm-reading-color);
+  line-height: 1.55;
+}
+
+#chat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]) .mes_text {
+  text-align: justify;
+  text-align-last: auto;
+}
+
+#chat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]) .mes_text :is(h1, h2, h3, h4, h5, h6, pre, table) {
+  text-align: start;
+}
+
+:is(.mes_text, .mes_reasoning) {
+  & p {
+    margin-bottom: var(--hm-reading-paragraph-gap);
+  }
+
+  & :is(ul, ol) {
+    margin-block: 0.45em 0.65em;
+    padding-inline-start: 1.6em;
+  }
+
+  & li {
+    margin-block: 0.18em;
+  }
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: calc(var(--hm-reading-size) * 1.05) calc(var(--hm-reading-size) * 0.45);
+    line-height: 1.4;
+  }
+
+  & h1 { font-size: 1.35em; }
+  & h2 { font-size: 1.18em; }
+  & h3 { font-size: 1.10em; }
+  & h4 { font-size: 1.05em; }
+  & :is(h5, h6) { font-size: 1em; }
+}
+
+#chat :is(.mes_text, .mes_reasoning) blockquote {
+  margin-block: 0.8em;
+  padding-block: 0.6em;
+  padding-inline: 0.9em;
+  border: 0;
+  border-inline-start: 3px solid var(--hm-quote-rule);
+  border-radius: 0 6px 6px 0;
+  background: var(--hm-quote-bg) !important;
+
+  & > :first-child { margin-top: 0; }
+  & > :last-child { margin-bottom: 0; }
+}
+
+
+#chat :is(.mes_text, .mes_reasoning) :not(pre) > code {
+  padding: 0.12em 0.38em;
+  line-height: inherit;
+  border: 0;
+  border-radius: 4px;
+  background-color: var(--hm-special-bg);
+}
+
+#chat :is(.mes_text, .mes_reasoning) pre {
+  margin-block: 0.8em;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hm-special-bg) !important;
+
+  & :is(code, .hljs) {
+    padding: 0.85em 1em;
+    border: 0;
+    background: transparent !important;
+    line-height: 1.5;
+  }
+}
+
+#chat :is(.mes_text, .mes_reasoning) > table:not([id], [class], [style], [width], [align]) {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+#chat :is(.mes_text, .mes_reasoning) table {
+  font-size: var(--mainFontSize);
+  line-height: calc(var(--mainFontSize) + .5rem);
+}
+
+#chat :is(.mes_text, .mes_reasoning) table:not([id], [class], [style], [width], [align]) :is(th, td):not([class], [style]) {
+  border-color: var(--hm-control-border);
+}
+
+/* 仅统一原生内容首尾间距。 */
+#chat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]) :is(.mes_text, .mes_reasoning)
+  > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table, hr):not([id], [class], [style], [width], [align]) {
+  &:first-child { margin-block-start: 0; }
+  &:last-child { margin-block-end: 0; }
+  &:is(ul, ol):first-child > li:first-child:where(:not([id], [class], [style])) { margin-block-start: 0; }
+  &:is(ul, ol):last-child > li:last-child:where(:not([id], [class], [style])) { margin-block-end: 0; }
+}
+
+body.bubblechat #chat {
+  container: hm-chat-reading / inline-size;
+  scrollbar-gutter: stable both-edges;
+  --hm-button-bg: var(--hm-canvas-button-bg);
+}
+
+body.bubblechat #chat::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body.bubblechat #chat > .mes:not(.smallSysMes, [is_system="true"], [ch_name="SillyTavern System"])
+  + .mes:not(.smallSysMes, [is_system="true"], [ch_name="SillyTavern System"]):is(
+    [is_user="true"] + [is_user="false"],
+    [is_user="false"] + [is_user="true"]
+  )::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--hm-reading-inset);
+  block-size: 1px;
+  background-color: var(--hm-control-border);
+  pointer-events: none;
+}
+
+body.bubblechat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]) {
+  --hm-reading-inset: clamp(12px, 4cqi, 28px);
+  --hm-swipe-size: 44px;
+  --hm-info-inline-start: calc(var(--hm-reading-inset) + var(--hm-avatar-width) + var(--hm-info-gap));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--hm-message-padding) 0;
+  border: 0;
+  background-color: transparent;
+
+  & > :is(.swipe_left, .swipeRightBlock) {
+    position: static;
+    grid-area: 2 / 1;
+  }
+
+  & > .swipe_left {
+    justify-self: start;
+    margin-inline-start: var(--hm-reading-inset);
+  }
+
+  /* 左侧留出等宽空间，单条回复隐藏左箭头时计数也保持居中。 */
+  & > .swipeRightBlock {
+    display: grid;
+    grid-template-columns: 1fr max-content 1fr;
+    margin-inline: var(--hm-reading-inset);
+
+    & > .swipe_right {
+      grid-area: 1 / 3;
+      justify-self: end;
+    }
+
+    & > .swipes-counter { grid-area: 1 / 2; }
+  }
+
+  & :is(.swipe_left, .swipe_right, .swipes-counter) {
+    display: flex;
+    align-items: center;
+    min-inline-size: var(--hm-swipe-size);
+    height: var(--hm-swipe-size);
+    font-size: 16px;
+  }
+
+  & .swipes-counter {
+    font-size: min(calc(var(--mainFontSize) * 0.8125), 11cqi);
+    margin: 0;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  & .mesAvatarWrapper {
+    position: absolute;
+    inset-block-start: var(--hm-avatar-block-start);
+    inset-inline: var(--hm-reading-inset);
+    z-index: 5;
+    display: grid;
+    grid-template-columns: var(--hm-avatar-width) minmax(0, max-content) minmax(0, max-content) minmax(0, 1fr);
+    grid-template-rows: minmax(var(--hm-name-line), auto) repeat(3, minmax(var(--hm-meta-line), auto));
+    row-gap: var(--hm-meta-row-gap);
+    column-gap: var(--hm-info-gap);
+    align-items: center;
+    min-block-size: var(--hm-avatar-height);
+    padding: 0;
+    pointer-events: none;
+  }
+
+  & .avatar,
+  & .avatar img {
+    inline-size: var(--hm-avatar-width);
+    block-size: var(--hm-avatar-height);
+  }
+
+  & .avatar {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+    pointer-events: auto;
+  }
+
+  & .ch_name {
+    position: absolute;
+    inset-block-start: var(--hm-avatar-block-start);
+    inset-inline-start: var(--hm-info-inline-start);
+    inset-inline-end: var(--hm-reading-inset);
+    z-index: 15;
+    min-block-size: var(--hm-avatar-height);
+    pointer-events: none;
+  }
+
+  & .ch_name > .flex-container.flex1 {
+    min-width: 0;
+  }
+
+  & .mes_buttons {
+    padding-inline: 0;
+  }
+
+  & .ch_name .alignItemsBaseline {
+    min-width: 0;
+    width: 100%;
+  }
+
+  & .name_text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--mainFontSize);
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & :is(.mesIDDisplay, .tokenCounterDisplay,
+    .mes_timer, .timestamp) {
+    min-height: var(--hm-meta-line);
+    margin: 0;
+    padding: 0;
+    font-size: var(--hm-meta-size);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  & :is(.mesIDDisplay, .tokenCounterDisplay,
+    .mes_timer) {
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
+  }
+
+  & .mesIDDisplay {
+    grid-column: 2 / span 2;
+    grid-row: 2;
+  }
+
+  & .tokenCounterDisplay {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  & .mes_timer {
+    grid-column: 3;
+    grid-row: 3;
+  }
+
+  & .timestamp {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & > :is(.for_checkbox, .del_checkbox) {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  & > .del_checkbox {
+    z-index: 20;
+  }
+
+  & .mes_block {
+    grid-area: 1 / 1 / auto / -1;
+    min-width: 0;
+    padding-block: var(--hm-message-header-space) 6px;
+    padding-inline: var(--hm-reading-inset);
+  }
+
+  & .mes_reasoning_details {
+    inline-size: auto;
+    margin-inline: 0;
+    text-align: start;
+  }
+
+  & .mes_text {
+    padding: 0;
+  }
+
+  & :is(.mes_reasoning_summary, .mes_reasoning_header) {
+    margin-inline: 0;
+  }
+
+  & .mes_reasoning_header {
+    margin-block-start: 0;
+  }
+
+  & .ch_name :is(.name_text, .timestamp,
+    .mes_buttons, .mes_edit_buttons, .mes_ghost) {
+    pointer-events: auto;
+  }
+
+  &:is(body.expandMessageActions .mes,
+    :has(> .mes_block > .mes_text > .edit_textarea),
+    :has(> .mes_block > .ch_name > .mes_buttons > .extraMesButtons.visible)) {
+    & .ch_name {
+      position: static;
+      min-block-size: 0;
+      block-size: auto;
+      margin-block: 0 var(--hm-header-gap);
+      margin-inline: 0;
+      flex-wrap: nowrap;
+      text-align: start;
+    }
+
+    & .ch_name > .flex-container.flex1 {
+      position: absolute;
+      inset-block-start: var(--hm-avatar-block-start);
+      inset-inline-start: var(--hm-info-inline-start);
+      inset-inline-end: var(--hm-reading-inset);
+      z-index: 15;
+      block-size: var(--hm-avatar-height);
+      align-items: flex-start;
+    }
+  }
+
+  &:has(> .mes_block > .mes_text > .edit_textarea) .mes_edit_buttons {
+    float: none;
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 0;
+
+    & > .menu_button {
+      flex: 0 0 2rem;
+      width: 2rem;
+      height: 2rem;
+      min-width: 0;
+    }
+  }
+
+  &:is(body.expandMessageActions .mes,
+    :has(> .mes_block > .ch_name > .mes_buttons > .extraMesButtons.visible)) {
+    & .ch_name {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    & .mes_buttons {
+      float: none;
+      flex: 0 0 auto;
+      min-inline-size: 0;
+      inline-size: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.375em;
+      overflow: visible;
+      padding: 0;
+    }
+
+    & .extraMesButtons {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      overflow: visible;
+    }
+  }
+
+  @container hm-chat-reading (min-width: 601px) {
+    & .mes_block {
+      padding-block-end: 8px;
+      --hm-reading-line: 1.75;
+      --hm-reading-paragraph-gap: 0.80em;
+    }
+  }
+}
+
+body.bubblechat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]):is(
+  body:not(.swipeAllMessages) .mes:not(.last_mes),
+  :not(.swipes_visible, .last_swipe):has(> .swipeRightBlock > .swipes-counter[hidden]),
+  body.hideAllSwipeButtons .mes:has(> .swipeRightBlock > .swipes-counter[hidden])
+) {
+  & > :is(.swipe_left, .swipeRightBlock) { position: absolute; }
+  & > .mes_block { padding-block-end: var(--hm-header-gap); }
+}

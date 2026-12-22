@@ -1,0 +1,185 @@
+/* 字体、字号与共享变量 */
+
+:root {
+  color-scheme: only light !important;
+  --hm-light-value: initial;
+  --hm-dark-value: ;
+
+  --mainFontFamily: sans-serif;
+  --monoFontFamily: monospace;
+  --mainFontSize: calc(var(--fontScale) * clamp(16px, 15px + 0.13vw, 18px));
+  --hm-reading-size: calc(var(--fontScale) * clamp(17px, 16px + 0.13vw, 18px));
+  --hm-reading-line: 1.70;
+  --hm-reading-paragraph-gap: 0.72em;
+
+  --hm-meta-size: calc(var(--mainFontSize) * 0.875);
+  --hm-meta-line: calc(var(--hm-meta-size) * 1.5);
+  --hm-name-line: calc(var(--mainFontSize) * 1.5);
+  --hm-message-padding: calc(var(--mainFontSize) * 0.625);
+  --hm-avatar-offset: calc(var(--mainFontSize) * 0.5);
+  --hm-avatar-width: calc(var(--mainFontSize) * 3.75);
+  --hm-avatar-height: calc(var(--mainFontSize) * 5.625);
+  --hm-info-gap: calc(var(--mainFontSize) * 0.75);
+  --hm-header-gap: calc(var(--mainFontSize) * 0.75);
+
+  --hm-meta-row-gap: max(0px, calc((var(--hm-avatar-height) - var(--hm-name-line) - 3 * var(--hm-meta-line)) / 3));
+  --hm-avatar-block-start: calc(var(--hm-message-padding) + var(--hm-avatar-offset));
+  --hm-message-header-space: calc(var(--hm-avatar-offset) + var(--hm-avatar-height) + var(--hm-header-gap));
+
+  /* 栏高与点击区域独立于图标字号，内边距沿用原生变量。 */
+  --hm-bar-size-base: calc(var(--mainFontSize) * 2);
+  --topBarIconSize: calc(var(--mainFontSize) * 1.7);
+  --bottomFormIconSize: var(--topBarIconSize);
+  --topBarBlockSize: calc(var(--hm-bar-size-base) + var(--topBarBlockPadding));
+  --bottomFormBlockSize: calc(var(--hm-bar-size-base) + var(--bottomFormBlockPadding));
+
+  --hm-entry-disabled-focus-opacity: 0.78;
+
+  --SmartThemeBodyColor: var(--hm-ui-text) !important;
+  --SmartThemeEmColor: var(--hm-ui-muted) !important;
+  --hm-field-focus-offset: -1px;
+  --hm-control-radius: 6px;
+  --hm-textarea-radius: 8px;
+  --hm-card-radius: 10px;
+  --hm-popup-radius: 12px;
+
+  --hm-control-muted: var(--hm-light-value, #4d4d4d) var(--hm-dark-value, #c6c6c6);
+  --reasoning-body-color: var(--hm-light-value, #7e7b78) var(--hm-dark-value, #6e6a66);
+  --hm-scrollbar-color: var(--hm-light-value, #a0a0a0) var(--hm-dark-value, #606060);
+
+  --hm-shadow-panel: 0 4px 18px var(--SmartThemeShadowColor);
+  --hm-status-danger: var(--fullred);
+  --hm-status-warning-bg: var(--hm-mark-bg);
+  --hm-status-success-bg: var(--okGreen70a);
+  --hm-status-danger-bg: var(--crimson70a);
+
+  --interactable-outline-color: var(--hm-ui-accent);
+  --interactable-outline-color-faint: var(--hm-light-value, var(--hm-ui-icon)) var(--hm-dark-value, #7d7d7d);
+  --grey7070a: var(--hm-ui-muted);
+  --active: var(--hm-status-success);
+  --golden: var(--hm-status-warning);
+  --warning: var(--fullred);
+  --cobalt30a: var(--hm-text-selection-bg);
+  --info-color: var(--hm-status-info);
+  --default-color: var(--hm-status-warning);
+  --warning-color: var(--hm-status-warm);
+  --error-color: var(--hm-status-danger);
+
+  accent-color: var(--hm-ui-accent);
+
+  /* 借 initial/空值切换浅深色，避免受子组件 color-scheme 影响。 */
+  --hm-canvas: var(--hm-light-value, #eeedec) var(--hm-dark-value, #1b1a19);
+  --hm-surface: var(--hm-light-value, #efefef) var(--hm-dark-value, #242424);
+  --hm-toolbar-bg: var(--hm-light-value, #eaeaea) var(--hm-dark-value, #202020);
+  --hm-button-bg: var(--hm-light-value, #f7f7f7) var(--hm-dark-value, #303030);
+  --hm-card-button-bg: var(--hm-light-value, #fcfcfc) var(--hm-dark-value, #383838);
+  --hm-canvas-button-bg: var(--hm-light-value, #f1f1f1) var(--hm-dark-value, #262626);
+  --hm-subtle-bg: var(--hm-light-value, #e6e6e6) var(--hm-dark-value, #2e2e2e);
+  --hm-input-bg: var(--hm-light-value, var(--hm-subtle-bg)) var(--hm-dark-value, #222222);
+  --hm-card-input-bg: var(--hm-light-value, var(--hm-subtle-bg)) var(--hm-dark-value, #282828);
+  --hm-option-bg: var(--hm-surface);
+  --hm-chip-bg: var(--hm-light-value, #e5e5e5) var(--hm-dark-value, #383838);
+  --hm-special-bg: var(--hm-light-value, #e4e3e2) var(--hm-dark-value, #252423);
+  --hm-mark-bg: var(--hm-light-value, #f0e5be) var(--hm-dark-value, #49422f);
+  --hm-neutral-selection-bg: var(--hm-light-value, #d3d3d3) var(--hm-dark-value, #404040);
+  --hm-selection-bg: var(--hm-light-value, var(--hm-neutral-selection-bg)) var(--hm-dark-value, #484848);
+  --hm-text-selection-bg: var(--hm-light-value, #b9cee2) var(--hm-dark-value, #3f5266);
+  --hm-favorite: var(--hm-light-value, #c08212) var(--hm-dark-value, #c5a24f);
+  --hm-card-bg: var(--hm-light-value, #f7f7f7) var(--hm-dark-value, #2f2f2f);
+  --hm-ui-text: var(--hm-light-value, #262626) var(--hm-dark-value, #eaeaea);
+  --hm-ui-muted: var(--hm-light-value, #5e5e5e) var(--hm-dark-value, #a0a0a0);
+  --hm-reading-color: var(--hm-light-value, #403e3c) var(--hm-dark-value, #c9c5c1);
+  --hm-text-selection-color: var(--hm-light-value, #383634) var(--hm-dark-value, #d5d1cd);
+  --hm-normal-reading-color: var(--hm-reading-color);
+  --hm-reasoning-text: var(--hm-light-value, #53504d) var(--hm-dark-value, #b0aca8);
+  --hm-reading-italic: var(--hm-light-value, #276143) var(--hm-dark-value, #a2b590);
+  --hm-reading-underline: var(--hm-light-value, #8b4656) var(--hm-dark-value, #c49da6);
+  --hm-dialogue: var(--hm-light-value, #824520) var(--hm-dark-value, #d4a684);
+  --hm-reasoning-header-bg: var(--hm-light-value, var(--hm-special-bg)) var(--hm-dark-value, var(--hm-surface));
+  --hm-quote-bg: var(--hm-light-value, #e7e6e5) var(--hm-dark-value, #222120);
+  --hm-reading-muted: var(--hm-light-value, #676461) var(--hm-dark-value, #9f9b97);
+  --hm-reading-code: var(--hm-light-value, #694588) var(--hm-dark-value, #b6a9c4);
+  --hm-quote-rule: var(--hm-light-value, #668699) var(--hm-dark-value, #627886);
+  --hm-syntax-deletion: var(--hm-light-value, #7d3935) var(--hm-dark-value, #d19ca4);
+  --hm-ui-icon: var(--hm-light-value, #838383) var(--hm-dark-value, #9a9a9a);
+  --hm-toolbar-icon: var(--hm-light-value, #868686) var(--hm-dark-value, var(--hm-ui-icon));
+  --hm-ui-icon-active: var(--hm-light-value, #393939) var(--hm-dark-value, #f2f2f2);
+  --hm-ui-accent: var(--hm-light-value, #525252) var(--hm-dark-value, #d6d6d6);
+  --hm-ui-track: var(--hm-light-value, #8d8d8d) var(--hm-dark-value, #707070);
+  --hm-card-track: var(--hm-light-value, var(--hm-ui-track)) var(--hm-dark-value, #787878);
+  --hm-neutral-hover-bg: var(--hm-light-value, #dfdfdf) var(--hm-dark-value, #363636);
+  --hm-ui-hover-bg: var(--hm-light-value, var(--hm-neutral-hover-bg)) var(--hm-dark-value, #404040);
+  --hm-button-hover-bg: var(--hm-ui-hover-bg);
+  --hm-entry-toggle-off: var(--hm-light-value, var(--hm-ui-icon)) var(--hm-dark-value, #7d7d7d);
+  --hm-card-toggle-off: var(--hm-light-value, #8d8d8d) var(--hm-dark-value, var(--hm-entry-toggle-off));
+  --hm-entry-toggle-on: var(--hm-light-value, #7d685b) var(--hm-dark-value, var(--SmartThemeQuoteColor));
+  --hm-checkbox-tick: var(--hm-light-value, #ffffff) var(--hm-dark-value, #252525);
+  --hm-entry-disabled-opacity: var(--hm-light-value, 0.58) var(--hm-dark-value, 0.5);
+  --hm-entry-disabled-name-opacity: var(--hm-light-value, 0.67) var(--hm-dark-value, 0.6);
+  --fullred: var(--hm-light-value, #94362e) var(--hm-dark-value, #df9389);
+  --crimson70a: var(--hm-light-value, #eed1cb) var(--hm-dark-value, #5a3430);
+  --okGreen70a: var(--hm-light-value, #dce5d4) var(--hm-dark-value, #343f30);
+  --hm-status-success: var(--hm-light-value, #2f6b1b) var(--hm-dark-value, #91b878);
+  --hm-status-warning: var(--hm-light-value, #79580d) var(--hm-dark-value, #dfc173);
+  --hm-status-info-bg: var(--hm-light-value, #e4ebef) var(--hm-dark-value, #303c43);
+  --hm-selected-body: var(--hm-light-value, #343033) var(--hm-dark-value, #eae8e7);
+  --hm-selected-italic: var(--hm-light-value, #1c4f37) var(--hm-dark-value, #ccd9b6);
+  --hm-selected-underline: var(--hm-light-value, var(--hm-reading-underline)) var(--hm-dark-value, #c8a1aa);
+  --hm-selected-dialogue: var(--hm-light-value, #77283a) var(--hm-dark-value, #edceb3);
+  --hm-code-body: var(--hm-light-value, #4d4a48) var(--hm-dark-value, #c6c2be);
+  --hm-selected-muted: var(--hm-light-value, #4f4843) var(--hm-dark-value, #c3c3c3);
+  --hm-code-dialogue: var(--hm-light-value, #913838) var(--hm-dark-value, #cca284);
+  --hm-code-muted: var(--hm-light-value, #63605d) var(--hm-dark-value, #999591);
+  --hm-success-text: var(--hm-light-value, #345126) var(--hm-dark-value, #99ba80);
+  --hm-danger-text: var(--hm-light-value, #793531) var(--hm-dark-value, #dfa49a);
+  --hm-error-text: var(--hm-light-value, var(--hm-status-danger)) var(--hm-dark-value, var(--hm-danger-text));
+  --hm-status-info: var(--hm-light-value, #2a556e) var(--hm-dark-value, #93afc4);
+  --hm-syntax-keyword: var(--hm-reading-italic);
+  --hm-syntax-operator: var(--hm-light-value, #79526e) var(--hm-dark-value, #c6a5bc);
+  --SmartThemeUnderlineColor: var(--hm-light-value, #1e1a1a) var(--hm-dark-value, #e3e3e3) !important;
+  --SmartThemeQuoteColor: var(--hm-light-value, #7a6a5f) var(--hm-dark-value, #c2aa96) !important;
+  --SmartThemeShadowColor: var(--hm-light-value, rgba(0, 0, 0, 0.12)) var(--hm-dark-value, rgba(0, 0, 0, 0.5)) !important;
+  --hm-ui-border: var(--hm-light-value, rgba(0, 0, 0, 0.09)) var(--hm-dark-value, rgba(255, 255, 255, 0.08));
+  --hm-control-border: var(--hm-light-value, rgba(0, 0, 0, 0.16)) var(--hm-dark-value, rgba(255, 255, 255, 0.14));
+
+  /* 阅读与快捷操作沿用自己的底色和细边。 */
+  --hm-reading-overlay-bg: var(--hm-light-value, #efefef) var(--hm-dark-value, #202020);
+  --hm-reading-structure-border: var(--hm-light-value, var(--hm-ui-border)) var(--hm-dark-value, rgba(255, 255, 255, 0.09));
+  --hm-reading-control-border: var(--hm-light-value, var(--hm-control-border)) var(--hm-dark-value, rgba(255, 255, 255, 0.15));
+  --SmartThemeBorderColor: var(--hm-ui-border) !important;
+  --SmartThemeBlurTintColor: var(--hm-surface) !important;
+  --hm-status-warm: var(--hm-light-value, #914321) var(--hm-dark-value, #e4a079);
+  --hm-status-warm-bg: var(--hm-light-value, #f1ddd1) var(--hm-dark-value, #51382f);
+  --crimson-hover: var(--hm-light-value, #e4b8af) var(--hm-dark-value, #6b3934);
+  --SmartThemeCheckboxBgColorR: var(--hm-light-value, 38) var(--hm-dark-value, 227) !important;
+  --SmartThemeCheckboxBgColorG: var(--hm-light-value, 38) var(--hm-dark-value, 227) !important;
+  --SmartThemeCheckboxBgColorB: var(--hm-light-value, 38) var(--hm-dark-value, 227) !important;
+  --SmartThemeChatTintColor: var(--hm-canvas) !important;
+  --SmartThemeUserMesBlurTintColor: var(--SmartThemeChatTintColor) !important;
+  --SmartThemeBotMesBlurTintColor: var(--SmartThemeChatTintColor) !important;
+  --hm-ui-button-text: var(--hm-light-value, #393939) var(--hm-dark-value, #d4d4d4);
+  --hm-ui-button-hover-text: var(--hm-light-value, var(--hm-ui-text)) var(--hm-dark-value, var(--hm-ui-icon-active));
+}
+
+:root[data-hm-font-scope="global"] {
+  --mainFontFamily: var(--hm-font-family);
+}
+
+:root[data-hm-font-scope="reading"] #chat :is(.mes_text, .mes_reasoning) {
+  --mainFontFamily: var(--hm-font-family);
+  font-family: var(--mainFontFamily);
+}
+
+:root:where([data-hm-scheme="dark"]) {
+  color-scheme: only dark !important;
+  --hm-light-value: ;
+  --hm-dark-value: initial;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-hm-scheme])) {
+    color-scheme: only dark !important;
+    --hm-light-value: ;
+    --hm-dark-value: initial;
+  }
+}

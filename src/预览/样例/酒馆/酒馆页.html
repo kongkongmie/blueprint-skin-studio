@@ -4,61 +4,1583 @@
 <div id="top-bar">
     </div>
 <div id="top-settings-holder">
-        <!-- background selection menu -->
         <div id="ai-config-button" class="drawer">
             <div class="drawer-toggle drawer-header">
-                <div id="leftNavDrawerIcon" class="drawer-icon fa-solid fa-sliders fa-fw closedIcon" title="AI Response Configuration"></div>
+                <div id="leftNavDrawerIcon" class="drawer-icon fa-solid fa-sliders fa-fw closedIcon" title="AI 响应配置"></div>
             </div>
             <div id="left-nav-panel" class="drawer-content fillLeft closedDrawer"></div>
         </div>
         <div id="sys-settings-button" class="drawer">
             <div class="drawer-toggle drawer-header">
-                <div id="API-status-top" class="drawer-icon fa-solid fa-plug fa-fw closedIcon" title="API Connections" no_connection_text="No connection..."></div>
+                <div id="API-status-top" class="drawer-icon fa-solid fa-plug fa-fw closedIcon" title="API 连接" no_connection_text="无连接..."></div>
             </div>
             <div id="rm_api_block" class="drawer-content closedDrawer"></div>
         </div>
         <div id="advanced-formatting-button" class="drawer">
             <div class="drawer-toggle">
-                <div class="drawer-icon fa-solid fa-font fa-fw closedIcon" title="AI Response Formatting"></div>
+                <div class="drawer-icon fa-solid fa-font fa-fw closedIcon" title="AI 回复格式化"></div>
             </div>
             <div id="AdvancedFormatting" class="drawer-content closedDrawer"></div>
         </div>
         <div id="WI-SP-button" class="drawer">
             <div class="drawer-toggle drawer-header">
-                <div id="WIDrawerIcon" class="drawer-icon fa-solid fa-book-atlas fa-fw closedIcon " title="World Info"></div>
+                <div id="WIDrawerIcon" class="drawer-icon fa-solid fa-book-atlas fa-fw closedIcon " title="世界书"></div>
             </div>
-            <div id="WorldInfo" class="drawer-content closedDrawer"></div>
+            <div id="WorldInfo" class="drawer-content closedDrawer">
+                <div id="WorldInfoheader" class="fa-solid fa-grip drag-grabber"></div>
+                <div class="flex-container alignitemscenter gap10px">
+                    <div id="WI_panel_pin_div" title="锁定 = 世界编辑器将保持打开状态">
+                        <input type="checkbox" id="WI_panel_pin">
+                        <label for="WI_panel_pin">
+                            <div class="unchecked fa-solid fa-unlock "></div>
+                            <div class="checked fa-solid fa-lock "></div>
+                        </label>
+                    </div>
+                    <h3 class="margin0">
+                        <span>世界书</span>
+                        <a href="https://docs.sillytavern.app/usage/core-concepts/worldinfo/" class="notes-link" target="_blank">
+                            <span class="fa-solid fa-circle-question note-link-span"></span>
+                        </a>
+                    </h3>
+                </div>
+                <div id="wi-holder" class="margin5">
+                    <div id="wiTopBlock" class="flex-container">
+                        <div id="WIMultiSelector" class="flex1 flex alignSelfStart range-block">
+                            <div class="range-block-title justifyLeft">
+                                <span>
+                                    <small>已启用的世界书（全局有效）</small>
+                                </span>
+                            </div>
+                            <div class="range-block-range">
+                                <select id="world_info" multiple=""><option value="0">Eldoria</option></select>
+                            </div>
+                        </div>
+                        <div class="flex1 flex alignSelfStart range-block">
+                            <div class="range-block-title justifyLeft">
+                                <small>全局世界书激活设置</small>
+                            </div>
+                            <div class="inline-drawer wide100p flexFlowColumn">
+                                <div class="standoutHeader inline-drawer-toggle inline-drawer-header">
+                                    <b><span>单击展开</span></b>
+                                    <div class="fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                </div>
+                                <div class="inline-drawer-content">
+                                    <div id="wiActivationSettings" class="flex-container">
+                                        <div id="wiSliders" class="flex2 flex-container">
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p">
+                                                <small>
+                                                    <span>扫描深度</span>
+                                                </small>
+                                                <input class="neo-range-slider" type="range" id="world_info_depth" name="world_info_depth" min="0" max="1000" step="1" value="2">
+                                                <input class="neo-range-input" type="number" min="0" max="1000" step="1" data-for="world_info_depth" id="world_info_depth_counter" value="2">
+                                            </div>
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p">
+                                                <small>
+                                                    <span>上下文百分比</span>
+                                                </small>
+                                                <input class="neo-range-slider" type="range" id="world_info_budget" name="world_info_budget" min="1" max="100" step="1" value="25">
+                                                <input class="neo-range-input" type="number" min="1" max="100" step="1" data-for="world_info_budget" id="world_info_budget_counter" value="25">
+                                            </div>
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p">
+                                                <small>
+                                                    <span>Token 预算上限</span>
+                                                    <div class="fa-solid fa-circle-info opacity50p" title="（“0”为禁用）"></div>
+                                                </small>
+                                                <input class="neo-range-slider" type="range" id="world_info_budget_cap" name="world_info_budget_cap" min="0" max="65536" step="1" value="0">
+                                                <input class="neo-range-input" type="number" min="0" max="65536" step="1" data-for="world_info_budget_cap" id="world_info_budget_cap_counter" value="0">
+                                            </div>
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p" title="按时间顺序扫描直到达到最少条目或 Token 预算。">
+                                                <small>
+                                                    <span>最小激活数</span>
+                                                    <div class="fa-solid fa-triangle-exclamation opacity50p" title="（当使用最大递归步数时禁用）"></div>
+                                                </small>
+                                                <input class="neo-range-slider" type="range" id="world_info_min_activations" name="world_info_min_activations" min="0" max="100" step="1" value="0">
+                                                <input class="neo-range-input" type="number" min="0" max="100" step="1" data-for="world_info_min_activations" id="world_info_min_activations_counter" value="0">
+                                            </div>
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p" title="按时间顺序扫描直到达到最少条目或 Token 预算。">
+                                                <small>
+                                                    <span>最大深度</span>
+                                                    <div class="fa-solid fa-circle-info opacity50p" title="（“0”为无限制，使用预算）"></div>
+                                                </small>
+                                                <input class="neo-range-slider" type="range" id="world_info_min_activations_depth_max" name="volume" min="0" max="100" step="1" value="0">
+                                                <input class="neo-range-input" type="number" min="0" max="100" step="1" data-for="world_info_min_activations_depth_max" id="world_info_min_activations_depth_max_counter" value="0">
+                                            </div>
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink gap0 flexBasis48p" title="限制条目激活递归的次数">
+                                                <small>
+                                                    <span>最大递归深度</span>
+                                                    <div class="fa-solid fa-triangle-exclamation opacity50p" title="“0”为无限制，“1”为扫描一次且不递归，“2”为扫描一次且递归一次，依此类推
+（当使用最小激活次数时，此功能被禁用）"></div>
+                                                </small>
+                                                <input class="neo-range-slider" type="range" id="world_info_max_recursion_steps" name="world_info_max_recursion_steps" min="0" max="10" step="1" value="0">
+                                                <input class="neo-range-input" type="number" min="0" max="10" step="1" data-for="world_info_max_recursion_steps" id="world_info_max_recursion_steps_counter" value="0">
+                                            </div>
+                                            <div class="alignitemscenter flex-container flexFlowColumn flexGrow flexShrink flexBasis48p">
+                                                <small>插入策略</small>
+                                                <select id="world_info_character_strategy" class="flexGrow margin0">
+                                                    <option value="0">均匀排序</option>
+                                                    <option value="1" selected="">角色世界书优先</option>
+                                                    <option value="2">全局世界书优先</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="wiCheckboxes" class="flex1 flex-container flexFlowColumn">
+                                            <label title="将每条消息的名称纳入上下文中以供扫描" class="checkbox_label flex1">
+                                                <input id="world_info_include_names" type="checkbox" checked="">
+                                                <small class="whitespacenowrap flex1">包括名称</small>
+                                            </label>
+                                            <label title="条目可以通过提及它们的关键字来激活其他条目" class="checkbox_label flex1">
+                                                <input id="world_info_recursive" type="checkbox" checked="">
+                                                <small class="whitespacenowrap flex1">递归扫描</small>
+                                            </label>
+                                            <label title="在上下文中查找条目键将继续区分大小写" class="checkbox_label flex1">
+                                                <input id="world_info_case_sensitive" type="checkbox">
+                                                <small class="whitespacenowrap flex1">区分大小写</small>
+                                            </label>
+                                            <label title="如果条目键只由一个单词组成，则不会作为其他单词的一部分匹配" class="checkbox_label flex1">
+                                                <input id="world_info_match_whole_words" type="checkbox" checked="">
+                                                <small class="whitespacenowrap flex1">匹配整个单词</small>
+                                            </label>
+                                            <label title="仅选择具有最多关键匹配项的条目进行包含组过滤" class="checkbox_label flex1">
+                                                <input id="world_info_use_group_scoring" type="checkbox">
+                                                <small class="whitespacenowrap flex1">使用群组评分</small>
+                                            </label>
+                                            <label title="如果您的世界书大于分配的预算，则会发出警报。" class="checkbox_label flex1">
+                                                <input id="world_info_overflow_alert" type="checkbox">
+                                                <small class="whitespacenowrap flex1">溢出警报</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="world_popup">
+                        <hr>
+                        <div class="flex-container alignitemscenter">
+                            <input type="file" id="world_import_file" accept=".json,.lorebook,.png" name="avatar" hidden="">
+                            <div id="world_create_button" class="menu_button menu_button_icon">
+                                <i class="fa-solid fa-globe"></i>
+                                <span>创建</span>
+                            </div>
+                            <small>或</small>
+                            <select id="world_editor_select">
+                                <option value="" selected="">--- 选择以编辑 ---</option>
+                            <option value="0">Eldoria</option></select>
+                            <div id="world_import_button" class="menu_button fa-solid fa-file-import" title="导入世界书"></div>
+                            <div id="world_popup_export" class="menu_button fa-solid fa-file-export" title="导出世界书"></div>
+                            <div id="world_popup_name_button" class="menu_button fa-pencil fa-solid" title="重命名世界书"></div>
+                            <div id="world_duplicate" class="menu_button fa-solid fa-paste" title="复制世界书"></div>
+                            <div id="world_popup_delete" class="menu_button fa-solid fa-trash-can redWarningBG" title="删除世界书"></div>
+                        </div>
+                        <div class="flex-container alignitemscenter">
+                            <div id="world_popup_new" class="menu_button fa-solid fa-plus" title="新条目"></div>
+                            <div id="OpenAllWIEntries" class="menu_button fa-solid fa-expand" title="打开所有条目"></div>
+                            <div id="CloseAllWIEntries" class="menu_button fa-solid fa-compress" title="关闭所有条目"></div>
+                            <div id="world_backfill_memos" class="menu_button fa-solid fa-notes-medical" title="使用关键字填充空的备忘录/标题"></div>
+                            <div id="world_apply_current_sorting" class="menu_button fa-solid fa-solid fa-arrow-down-9-1" title="应用当前排序作为顺序"></div>
+                            <input type="search" class="text_pole textarea_compact" id="world_info_search" placeholder="搜索..." value="">
+                            <select id="world_info_sort_order" class="text_pole textarea_compact">
+                                <option data-rule="search" value="14" hidden="">搜索</option>
+                                <option data-rule="priority" value="0" selected="">优先级</option>
+                                <option data-rule="custom" value="13">自定义</option>
+                                <option data-order="asc" data-field="comment" value="1">标题 A 到 Z</option>
+                                <option data-order="desc" data-field="comment" value="2">标题 Z 到 A</option>
+                                <option data-order="asc" data-field="content" data-rule="length" value="3">Token ↗</option>
+                                <option data-order="desc" data-field="content" data-rule="length" value="4">Token ↘</option>
+                                <option data-order="asc" data-field="depth" value="5">深度 ↗</option>
+                                <option data-order="desc" data-field="depth" value="6">深度 ↘</option>
+                                <option data-order="asc" data-field="order" value="7">顺序 ↗</option>
+                                <option data-order="desc" data-field="order" value="8">顺序 ↘</option>
+                                <option data-order="asc" data-field="uid" value="9">UID ↗</option>
+                                <option data-order="desc" data-field="uid" value="10">UID ↘</option>
+                                <option data-order="asc" data-field="probability" value="11">触发频率% ↗</option>
+                                <option data-order="desc" data-field="probability" value="12">触发频率% ↘</option>
+                            </select>
+                            <div id="world_refresh" class="menu_button fa-solid fa-arrows-rotate" title="刷新"></div>
+                            <div id="world_info_pagination"></div>
+                        </div>
+                        <div id="world_popup_entries_list">
+                        <div class="world_entry" uid="0">
+                <form class="world_entry_form  wi-card-entry">
+                    <div class="inline-drawer wide100p">
+                        <div class="inline-drawer-header gap5px padding0">
+                            <span class="drag-handle">☰</span>
+                            <div class="gap5px world_entry_thin_controls wide100p alignitemscenter">
+                                <div class="inline-drawer-toggle fa-fw fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                <div class="fa-solid fa-toggle-on killSwitch" name="entryKillSwitch" title="切换条目激活状态。"></div>
+                                <div class="flex-container alignitemscenter wide100p">
+                                    <div class="WIEntryTitleAndStatus flex-container flex1 alignitemscenter">
+                                        <div class="flex-container flex1">
+                                            <textarea class="text_pole" rows="1" name="comment" placeholder="条目标题/备忘录"></textarea>
+                                        </div>
+                                        <select title="世界书条目状态：
+🔵 永久
+🟢 关键词
+🔗 向量化" name="entryStateSelector" class="text_pole widthNatural margin0">
+                                            <option value="constant" title="永久">🔵</option>
+                                            <option value="normal" title="关键词">🟢</option>
+                                            <option value="vectorized" title="向量化">🔗</option>
+                                        </select>
+                                    </div>
+                                    <div class="WIEnteryHeaderControls flex-container">
+                                        <div name="PositionBlock" class="world_entry_form_control world_entry_form_radios wi-enter-footer-text">
+                                            <label for="position" class="WIEntryHeaderTitleMobile">位置：</label>
+                                            <select name="position" class="text_pole widthNatural margin0" title="↑Char：在角色定义之前
+↓Char：在角色定义之后
+↑AN：在作者注释之前
+↓AN：在作者注释之后
+@D：在指定深度D">
+                                                <option value="0" data-role="">角色定义前（↑Char）</option>
+                                                <option value="1" data-role="">角色定义后（↓Char）</option>
+                                                <option value="5" data-role="">示例消息前（↑EM）</option>
+                                                <option value="6" data-role="">示例消息后（↓EM）</option>
+                                                <option value="2" data-role="">作者注释前（↑AN）</option>
+                                                <option value="3" data-role="">作者注释后（↓AN）</option>
+                                                <option value="4" data-role="0">[系统⚙] 插入深度 @D</option>
+                                                <option value="4" data-role="1">[用户👤] 插入深度 @D</option>
+                                                <option value="4" data-role="2">[AI🤖] 插入深度 @D</option>
+                                                <option value="7" data-role="">➡️ 锚点</option>
+                                            </select>
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap">
+                                            <label for="depth" class="WIEntryHeaderTitleMobile">深度：</label>
+                                            <input title="深度" class="text_pole wideMax100px margin0" type="number" name="depth" placeholder="" min="0" max="9999" disabled="" style="width: calc(3em + 15px); visibility: hidden;">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text  flex-container flexNoGap">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">顺序：</label>
+                                            <input title="顺序" class="text_pole wideMax100px margin0" type="number" name="order" placeholder="" min="0" max="9999" style="width: calc(3em + 15px);">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap probabilityContainer">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">触发 %：</label>
+                                            <input title="概率" class="text_pole wideMax100px margin0" type="number" name="probability" placeholder="" min="0" max="100" style="width: calc(3em + 15px);">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="menu_button move_entry_button fa-solid fa-right-left" title="移动或复制条目到其他世界书" data-uid="0" data-current-world="Eldoria"></i>
+                            <i class="menu_button duplicate_entry_button fa-solid fa-paste" title="重复的世界书条目" type="submit" value=""></i>
+                            <i class="menu_button delete_entry_button fa-solid fa-trash-can" title="删除世界书条目" type="submit" value=""></i>
+                        </div>
+                        <div class="inline-drawer-content inline-drawer-outlet flex-container paddingBottom5px wide100p " style="display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div><div class="world_entry" uid="1">
+                <form class="world_entry_form  wi-card-entry">
+                    <div class="inline-drawer wide100p">
+                        <div class="inline-drawer-header gap5px padding0">
+                            <span class="drag-handle">☰</span>
+                            <div class="gap5px world_entry_thin_controls wide100p alignitemscenter">
+                                <div class="inline-drawer-toggle fa-fw fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                <div class="fa-solid fa-toggle-on killSwitch" name="entryKillSwitch" title="切换条目激活状态。"></div>
+                                <div class="flex-container alignitemscenter wide100p">
+                                    <div class="WIEntryTitleAndStatus flex-container flex1 alignitemscenter">
+                                        <div class="flex-container flex1">
+                                            <textarea class="text_pole" rows="1" name="comment" placeholder="条目标题/备忘录"></textarea>
+                                        </div>
+                                        <select title="世界书条目状态：
+🔵 永久
+🟢 关键词
+🔗 向量化" name="entryStateSelector" class="text_pole widthNatural margin0">
+                                            <option value="constant" title="永久">🔵</option>
+                                            <option value="normal" title="关键词">🟢</option>
+                                            <option value="vectorized" title="向量化">🔗</option>
+                                        </select>
+                                    </div>
+                                    <div class="WIEnteryHeaderControls flex-container">
+                                        <div name="PositionBlock" class="world_entry_form_control world_entry_form_radios wi-enter-footer-text">
+                                            <label for="position" class="WIEntryHeaderTitleMobile">位置：</label>
+                                            <select name="position" class="text_pole widthNatural margin0" title="↑Char：在角色定义之前
+↓Char：在角色定义之后
+↑AN：在作者注释之前
+↓AN：在作者注释之后
+@D：在指定深度D">
+                                                <option value="0" data-role="">角色定义前（↑Char）</option>
+                                                <option value="1" data-role="">角色定义后（↓Char）</option>
+                                                <option value="5" data-role="">示例消息前（↑EM）</option>
+                                                <option value="6" data-role="">示例消息后（↓EM）</option>
+                                                <option value="2" data-role="">作者注释前（↑AN）</option>
+                                                <option value="3" data-role="">作者注释后（↓AN）</option>
+                                                <option value="4" data-role="0">[系统⚙] 插入深度 @D</option>
+                                                <option value="4" data-role="1">[用户👤] 插入深度 @D</option>
+                                                <option value="4" data-role="2">[AI🤖] 插入深度 @D</option>
+                                                <option value="7" data-role="">➡️ 锚点</option>
+                                            </select>
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap">
+                                            <label for="depth" class="WIEntryHeaderTitleMobile">深度：</label>
+                                            <input title="深度" class="text_pole wideMax100px margin0" type="number" name="depth" placeholder="" min="0" max="9999" disabled="" style="width: calc(3em + 15px); visibility: hidden;">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text  flex-container flexNoGap">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">顺序：</label>
+                                            <input title="顺序" class="text_pole wideMax100px margin0" type="number" name="order" placeholder="" min="0" max="9999" style="width: calc(3em + 15px);">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap probabilityContainer">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">触发 %：</label>
+                                            <input title="概率" class="text_pole wideMax100px margin0" type="number" name="probability" placeholder="" min="0" max="100" style="width: calc(3em + 15px);">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="menu_button move_entry_button fa-solid fa-right-left" title="移动或复制条目到其他世界书" data-uid="1" data-current-world="Eldoria"></i>
+                            <i class="menu_button duplicate_entry_button fa-solid fa-paste" title="重复的世界书条目" type="submit" value=""></i>
+                            <i class="menu_button delete_entry_button fa-solid fa-trash-can" title="删除世界书条目" type="submit" value=""></i>
+                        </div>
+                        <div class="inline-drawer-content inline-drawer-outlet flex-container paddingBottom5px wide100p " style="display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div><div class="world_entry" uid="2">
+                <form class="world_entry_form  wi-card-entry">
+                    <div class="inline-drawer wide100p">
+                        <div class="inline-drawer-header gap5px padding0">
+                            <span class="drag-handle">☰</span>
+                            <div class="gap5px world_entry_thin_controls wide100p alignitemscenter">
+                                <div class="inline-drawer-toggle fa-fw fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                <div class="fa-solid fa-toggle-on killSwitch" name="entryKillSwitch" title="切换条目激活状态。"></div>
+                                <div class="flex-container alignitemscenter wide100p">
+                                    <div class="WIEntryTitleAndStatus flex-container flex1 alignitemscenter">
+                                        <div class="flex-container flex1">
+                                            <textarea class="text_pole" rows="1" name="comment" placeholder="条目标题/备忘录"></textarea>
+                                        </div>
+                                        <select title="世界书条目状态：
+🔵 永久
+🟢 关键词
+🔗 向量化" name="entryStateSelector" class="text_pole widthNatural margin0">
+                                            <option value="constant" title="永久">🔵</option>
+                                            <option value="normal" title="关键词">🟢</option>
+                                            <option value="vectorized" title="向量化">🔗</option>
+                                        </select>
+                                    </div>
+                                    <div class="WIEnteryHeaderControls flex-container">
+                                        <div name="PositionBlock" class="world_entry_form_control world_entry_form_radios wi-enter-footer-text">
+                                            <label for="position" class="WIEntryHeaderTitleMobile">位置：</label>
+                                            <select name="position" class="text_pole widthNatural margin0" title="↑Char：在角色定义之前
+↓Char：在角色定义之后
+↑AN：在作者注释之前
+↓AN：在作者注释之后
+@D：在指定深度D">
+                                                <option value="0" data-role="">角色定义前（↑Char）</option>
+                                                <option value="1" data-role="">角色定义后（↓Char）</option>
+                                                <option value="5" data-role="">示例消息前（↑EM）</option>
+                                                <option value="6" data-role="">示例消息后（↓EM）</option>
+                                                <option value="2" data-role="">作者注释前（↑AN）</option>
+                                                <option value="3" data-role="">作者注释后（↓AN）</option>
+                                                <option value="4" data-role="0">[系统⚙] 插入深度 @D</option>
+                                                <option value="4" data-role="1">[用户👤] 插入深度 @D</option>
+                                                <option value="4" data-role="2">[AI🤖] 插入深度 @D</option>
+                                                <option value="7" data-role="">➡️ 锚点</option>
+                                            </select>
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap">
+                                            <label for="depth" class="WIEntryHeaderTitleMobile">深度：</label>
+                                            <input title="深度" class="text_pole wideMax100px margin0" type="number" name="depth" placeholder="" min="0" max="9999" disabled="" style="width: calc(3em + 15px); visibility: hidden;">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text  flex-container flexNoGap">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">顺序：</label>
+                                            <input title="顺序" class="text_pole wideMax100px margin0" type="number" name="order" placeholder="" min="0" max="9999" style="width: calc(3em + 15px);">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap probabilityContainer">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">触发 %：</label>
+                                            <input title="概率" class="text_pole wideMax100px margin0" type="number" name="probability" placeholder="" min="0" max="100" style="width: calc(3em + 15px);">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="menu_button move_entry_button fa-solid fa-right-left" title="移动或复制条目到其他世界书" data-uid="2" data-current-world="Eldoria"></i>
+                            <i class="menu_button duplicate_entry_button fa-solid fa-paste" title="重复的世界书条目" type="submit" value=""></i>
+                            <i class="menu_button delete_entry_button fa-solid fa-trash-can" title="删除世界书条目" type="submit" value=""></i>
+                        </div>
+                        <div class="inline-drawer-content inline-drawer-outlet flex-container paddingBottom5px wide100p " style="display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div><div class="world_entry" uid="3">
+                <form class="world_entry_form  wi-card-entry">
+                    <div class="inline-drawer wide100p">
+                        <div class="inline-drawer-header gap5px padding0">
+                            <span class="drag-handle">☰</span>
+                            <div class="gap5px world_entry_thin_controls wide100p alignitemscenter">
+                                <div class="inline-drawer-toggle fa-fw fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                <div class="fa-solid fa-toggle-on killSwitch" name="entryKillSwitch" title="切换条目激活状态。"></div>
+                                <div class="flex-container alignitemscenter wide100p">
+                                    <div class="WIEntryTitleAndStatus flex-container flex1 alignitemscenter">
+                                        <div class="flex-container flex1">
+                                            <textarea class="text_pole" rows="1" name="comment" placeholder="条目标题/备忘录"></textarea>
+                                        </div>
+                                        <select title="世界书条目状态：
+🔵 永久
+🟢 关键词
+🔗 向量化" name="entryStateSelector" class="text_pole widthNatural margin0">
+                                            <option value="constant" title="永久">🔵</option>
+                                            <option value="normal" title="关键词">🟢</option>
+                                            <option value="vectorized" title="向量化">🔗</option>
+                                        </select>
+                                    </div>
+                                    <div class="WIEnteryHeaderControls flex-container">
+                                        <div name="PositionBlock" class="world_entry_form_control world_entry_form_radios wi-enter-footer-text">
+                                            <label for="position" class="WIEntryHeaderTitleMobile">位置：</label>
+                                            <select name="position" class="text_pole widthNatural margin0" title="↑Char：在角色定义之前
+↓Char：在角色定义之后
+↑AN：在作者注释之前
+↓AN：在作者注释之后
+@D：在指定深度D">
+                                                <option value="0" data-role="">角色定义前（↑Char）</option>
+                                                <option value="1" data-role="">角色定义后（↓Char）</option>
+                                                <option value="5" data-role="">示例消息前（↑EM）</option>
+                                                <option value="6" data-role="">示例消息后（↓EM）</option>
+                                                <option value="2" data-role="">作者注释前（↑AN）</option>
+                                                <option value="3" data-role="">作者注释后（↓AN）</option>
+                                                <option value="4" data-role="0">[系统⚙] 插入深度 @D</option>
+                                                <option value="4" data-role="1">[用户👤] 插入深度 @D</option>
+                                                <option value="4" data-role="2">[AI🤖] 插入深度 @D</option>
+                                                <option value="7" data-role="">➡️ 锚点</option>
+                                            </select>
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap">
+                                            <label for="depth" class="WIEntryHeaderTitleMobile">深度：</label>
+                                            <input title="深度" class="text_pole wideMax100px margin0" type="number" name="depth" placeholder="" min="0" max="9999" disabled="" style="width: calc(3em + 15px); visibility: hidden;">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text  flex-container flexNoGap">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">顺序：</label>
+                                            <input title="顺序" class="text_pole wideMax100px margin0" type="number" name="order" placeholder="" min="0" max="9999" style="width: calc(3em + 15px);">
+                                        </div>
+                                        <div class="world_entry_form_control wi-enter-footer-text flex-container flexNoGap probabilityContainer">
+                                            <label for="order" class="WIEntryHeaderTitleMobile">触发 %：</label>
+                                            <input title="概率" class="text_pole wideMax100px margin0" type="number" name="probability" placeholder="" min="0" max="100" style="width: calc(3em + 15px);">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <i class="menu_button move_entry_button fa-solid fa-right-left" title="移动或复制条目到其他世界书" data-uid="3" data-current-world="Eldoria"></i>
+                            <i class="menu_button duplicate_entry_button fa-solid fa-paste" title="重复的世界书条目" type="submit" value=""></i>
+                            <i class="menu_button delete_entry_button fa-solid fa-trash-can" title="删除世界书条目" type="submit" value=""></i>
+                        </div>
+                        <div class="inline-drawer-content inline-drawer-outlet flex-container paddingBottom5px wide100p " style="display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div></div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div id="user-settings-button" class="drawer">
             <div class="drawer-toggle">
-                <div class="drawer-icon fa-solid fa-user-cog fa-fw closedIcon" title="User Settings"></div>
+                <div class="drawer-icon fa-solid fa-user-cog fa-fw closedIcon" title="用户设置"></div>
             </div>
-            <div id="user-settings-block" class="drawer-content closedDrawer"></div>
+            <div id="user-settings-block" class="drawer-content closedDrawer">
+                <div class="flex-container flexFlowColumn">
+                    <div name="userSettingsRowOne" class="flex-container flexFlowRow alignitemscenter spaceBetween">
+                        <div class="flex-container">
+                            <div class="flex-container flexnowrap alignItemsBaseline">
+                                <h3 class="margin0">
+                                    <span>用户设置</span>
+                                    <a href="https://docs.sillytavern.app/usage/user-settings/" class="notes-link" target="_blank">
+                                        <span class="fa-solid fa-circle-question note-link-span"></span>
+                                    </a>
+                                </h3>
+                            </div>
+                        </div>
+                        <div id="UI-language-block" class="flex-container alignItemsBaseline">
+                            <span>语言</span>
+                            <select id="ui_language_select" class="flex1 margin0 text_pole">
+                                <option value="" selected="">默认</option>
+                                <option value="en">English</option>
+                            <option value="ar-sa">عربي (Arabic)</option><option value="zh-cn">简体中文 (Chinese) (Simplified)</option><option value="zh-tw">繁體中文 (Chinese) (Taiwan)</option><option value="nl-nl">Nederlands (Dutch)</option><option value="de-de">Deutsch (German)</option><option value="fr-fr">Français (French)</option><option value="is-is">íslenska (Icelandic)</option><option value="it-it">Italiano (Italian)</option><option value="ja-jp">日本語 (Japanese)</option><option value="ko-kr">한국어 (Korean)</option><option value="pt-pt">Português (Portuguese brazil)</option><option value="ru-ru">Русский (Russian)</option><option value="es-es">Español (Spanish)</option><option value="uk-ua">Українська (Ukrainian)</option><option value="vi-vn">Tiếng Việt (Vietnamese)</option><option value="th-th">ไทย (Thai)</option></select>
+                        </div>
+                        <small id="version_display">SillyTavern 1.19.0 'HEAD' (7e8663c)</small>
+                    </div>
+                    <div name="UserSettingsRowTwo" class="flex-container flexFlowRow">
+                        <div id="account_controls" class="flex-container">
+                            <div id="account_button" class="margin0 menu_button_icon menu_button">
+                                <i class="fa-fw fa-solid fa-user-shield"></i>
+                                <span>帐户</span>
+                            </div>
+                            <div id="admin_button" class="margin0 menu_button_icon menu_button" style="display: none;">
+                                <i class="fa-fw fa-solid fa-user-tie"></i>
+                                <span>管理员面板</span>
+                            </div>
+                            <div id="logout_button" class="margin0 menu_button_icon menu_button" style="display: none;">
+                                <i class="fa-fw fa-solid fa-right-from-bracket"></i>
+                                <span>登出</span>
+                            </div>
+                        </div>
+                        <textarea id="settingsSearch" class="textarea_compact flex1" rows="1" placeholder="搜索设置"></textarea>
+                    </div>
+                </div>
+                <div id="user-settings-block-content" class="flex-container spaceEvenly">
+                    <div name="UserSettingsFirstColumn" id="UI-Theme-Block" class="flex-container flexFlowColumn wide100p flex1">
+                        <div id="UI-presets-block" class="flex-container flexFlowColumn">
+                            <h4 class="title_restorable">
+                                <span>UI 主题</span>
+                                <div class="flex-container">
+                                    <div id="ui_preset_import_button" class="menu_button menu_button_icon margin0" title="导入主题文件">
+                                        <i class="fa-solid fa-file-import"></i>
+                                    </div>
+                                    <div id="ui_preset_export_button" class="menu_button menu_button_icon margin0" title="导出主题文件">
+                                        <i class="fa-solid fa-file-export"></i>
+                                    </div>
+                                    <div id="ui-preset-delete-button" class="menu_button menu_button_icon margin0" title="删除主题">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </div>
+                                </div>
+                                <input type="file" id="ui_preset_import_file" accept=".json" hidden="">
+                            </h4>
+                            <div class="flex-container flexnowrap alignitemscenter">
+                                <select id="themes" class="margin0">
+                                <option value="Azure">Azure</option><option value="Cappuccino">Cappuccino</option><option value="Celestial Macaron">Celestial Macaron</option><option value="Dark Lite" selected="">Dark Lite</option><option value="Dark V 1.0">Dark V 1.0</option></select>
+                                <div id="ui-preset-update-button" title="更新主题文件" class="menu_button margin0">
+                                    <i class="fa-solid fa-save"></i>
+                                </div>
+                                <div id="ui-preset-save-button" title="另存为新主题" class="menu_button margin0">
+                                    <i class="fa-solid fa-file-circle-plus"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div name="themeElements" class="flex-container flexFlowColumn flexNoGap">
+                            <div name="AvatarAndChatDisplay" class="flex-container flexFlowColumn">
+                                <div class="flex-container alignItemsBaseline" title="此样式将应用在所有头像，包括您的用户设定、角色管理、帐户选择等。">
+                                    <span>头像样式：</span>
+                                    <select id="avatar_style" class="widthNatural flex1 margin0 text_pole">
+                                        <option value="0" selected="">圆形</option>
+                                        <option value="2">正方形</option>
+                                        <option value="3">圆角</option>
+                                        <option value="1">矩形</option>
+                                    </select>
+                                </div>
+                                <div class="flex-container alignItemsBaseline">
+                                    <span>聊天风格：</span>
+                                    <select id="chat_display" class="widthNatural flex1 margin0 text_pole">
+                                        <option value="0" selected="">扁平</option>
+                                        <option value="1">气泡</option>
+                                        <option value="2">文档</option>
+                                    </select>
+                                </div>
+                                <div class="flex-container alignitemscenter" title="聊天消息中媒体附件的默认显示样式。扩展可以覆盖此设置。">
+                                    <span>媒体样式：</span>
+                                    <select id="media_display" class="widthNatural flex1 margin0 text_pole">
+                                        <option value="list" selected="">列表</option>
+                                        <option value="gallery">画廊</option>
+                                    </select>
+                                </div>
+                                <div class="flex-container alignItemsBaseline">
+                                    <span>通知：</span>
+                                    <select id="toastr_position" class="widthNatural flex1 margin0 text_pole">
+                                        <option value="toast-top-left">左上</option>
+                                        <option value="toast-top-center" selected="">顶部居中</option>
+                                        <option value="toast-top-right">右上</option>
+                                        <option value="toast-bottom-left">左下</option>
+                                        <option value="toast-bottom-center">底部居中</option>
+                                        <option value="toast-bottom-right">右下</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="inline-drawer wide100p flexFlowColumn">
+                                <div class="inline-drawer-toggle inline-drawer-header userSettingsInnerExpandable" title="指定您的主题的颜色。">
+                                    <b><span>主题颜色</span></b>
+                                    <div class="fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                </div>
+                                <div class="inline-drawer-content">
+                                    <div id="color-picker-block" class="flex-container flexFlowColumn flexNoGap">
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="main-text-color-picker" color="rgba(220, 220, 210, 1)"></toolcool-color-picker>
+                                            <span>主要文本</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="italics-color-picker" color="rgba(145, 145, 145, 1)"></toolcool-color-picker>
+                                            <span>斜体文本</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="underline-color-picker" color="rgba(188, 231, 207, 1)"></toolcool-color-picker>
+                                            <span>下划线文本</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="quote-color-picker" color="rgba(225, 138, 36, 1)"></toolcool-color-picker>
+                                            <span>引用文本</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="shadow-color-picker" color="rgba(0, 0, 0, 1)"></toolcool-color-picker>
+                                            <span>阴影颜色</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="chat-tint-color-picker" color="rgba(23, 23, 23, 1)"></toolcool-color-picker>
+                                            <span>聊天背景</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="blur-tint-color-picker" color="rgba(23, 23, 23, 1)"></toolcool-color-picker>
+                                            <span>UI 背景</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="border-color-picker" color="rgba(0, 0, 0, 0.5)"></toolcool-color-picker>
+                                            <span>UI 边框</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="user-mes-blur-tint-color-picker" color="rgba(30, 30, 30, 0.9)"></toolcool-color-picker>
+                                            <span>用户消息模糊色调</span>
+                                        </div>
+                                        <div class="flex-container">
+                                            <toolcool-color-picker id="bot-mes-blur-tint-color-picker" color="rgba(30, 30, 30, 0.9)"></toolcool-color-picker>
+                                            <span>AI 消息模糊色调</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div name="FontBlurChatWidthBlock" class="flex-container">
+                                <div class="alignitemscenter flex-container flexFlowColumn flexBasis48p flexGrow flexShrink gap0">
+                                    <small>
+                                        <span>
+                                            <span>页面宽度</span>
+                                            <i class="fa-solid fa-desktop"></i>
+                                        </span>
+                                        <div class="fa-solid fa-circle-info opacity50p" title="主聊天窗口的宽度为屏幕宽度的 %"></div>
+                                    </small>
+                                    <input class="neo-range-slider" type="range" id="chat_width_slider" name="chat_width_slider" min="25" max="100" step="1" value="50">
+                                    <input class="neo-range-input" type="number" min="25" max="100" step="1" data-for="chat_width_slider" id="chat_width_slider_counter" value="50">
+                                </div>
+                                <div class="alignitemscenter flex-container flexFlowColumn flexBasis48p flexGrow flexShrink gap0">
+                                    <small>
+                                        <span>字体比例</span>
+                                        <div class="fa-solid fa-circle-info opacity50p" title="字体大小"></div>
+                                    </small>
+                                    <input class="neo-range-slider" type="range" id="font_scale" name="font_scale" min="0.5" max="1.5" step="0.01" value="1">
+                                    <input class="neo-range-input" type="number" min="0.5" max="1.5" step="0.01" data-for="font_scale" id="font_scale_counter" value="1">
+                                </div>
+                                <div class="alignitemscenter flex-container flexFlowColumn flexBasis48p flexGrow flexShrink gap0">
+                                    <small>
+                                        <span>模糊强度</span>
+                                        <div class="fa-solid fa-circle-info opacity50p" title="UI 面板上的模糊强度。"></div>
+                                    </small>
+                                    <input class="neo-range-slider" type="range" id="blur_strength" name="blur_strength" min="0" max="30" step="1" disabled="" value="10">
+                                    <input class="neo-range-input" type="number" min="0" max="30" step="1" data-for="blur_strength" id="blur_strength_counter" value="10">
+                                </div>
+                                <div class="alignitemscenter flex-container flexFlowColumn flexBasis48p flexGrow flexShrink gap0">
+                                    <small>
+                                        <span>文本阴影宽度</span>
+                                        <div class="fa-solid fa-circle-info opacity50p" title="文本阴影的强度"></div>
+                                    </small>
+                                    <input class="neo-range-slider" type="range" id="shadow_width" name="shadow_width" min="0" max="5" step="1" disabled="" value="2">
+                                    <input class="neo-range-input" type="number" min="0" max="5" step="1" data-for="shadow_width" id="shadow_width_counter" value="2">
+                                </div>
+                            </div>
+                            <hr>
+                            <div name="themeToggles">
+                                <label for="reduced_motion" class="checkbox_label" title="禁用动画和过渡效果">
+                                    <input id="reduced_motion" type="checkbox">
+                                    <small>减少动态效果</small>
+                                </label>
+                                <label for="fast_ui_mode" class="checkbox_label" title="从窗口背景中移除模糊效果">
+                                    <input id="fast_ui_mode" type="checkbox" checked="">
+                                    <small>禁用模糊效果</small>
+                                </label>
+                                <label for="noShadowsmode" class="checkbox_label" title="移除文本阴影效果">
+                                    <input id="noShadowsmode" type="checkbox" checked="">
+                                    <small>禁用文本阴影</small>
+                                </label>
+                                <label for="waifuMode" class="checkbox_label" title="缩小聊天窗口的高度，并在聊天窗口后面放置一个固定的立绘。">
+                                    <input id="waifuMode" type="checkbox">
+                                    <small>视觉小说模式</small>
+                                </label>
+                                <label for="expandMessageActions" class="checkbox_label" title="始终显示聊天消息的操作菜单完整列表，而不是将它们隐藏在“...”后面">
+                                    <input id="expandMessageActions" type="checkbox">
+                                    <small>自动展开消息操作菜单</small>
+                                </label>
+                                <label for="enableZenSliders" class="checkbox_label" title="为数字采样参数提供一个步骤更少的替代用户界面。">
+                                    <input id="enableZenSliders" type="checkbox">
+                                    <small>禅意滑块</small>
+                                </label>
+                                <label for="enableLabMode" class="checkbox_label" title="完全解除所有数字采样参数的限制">
+                                    <input id="enableLabMode" type="checkbox">
+                                    <small>疯狂实验室模式</small>
+                                </label>
+                                <label for="messageTimerEnabled" class="checkbox_label" title="对 AI 生成消息的时间进行计时，并在聊天记录中显示。">
+                                    <input id="messageTimerEnabled" type="checkbox">
+                                    <small>AI 回复计时器</small>
+                                </label>
+                                <label for="messageTimestampsEnabled" class="checkbox_label" title="在聊天日志中显示每条消息的时间戳">
+                                    <input id="messageTimestampsEnabled" type="checkbox" checked="">
+                                    <small>聊天时间戳</small>
+                                </label>
+                                <label for="messageModelIconEnabled" class="checkbox_label" title="显示此消息所用 API 的图标">
+                                    <input id="messageModelIconEnabled" type="checkbox" checked="">
+                                    <small>模型图标</small>
+                                </label>
+                                <label for="mesIDDisplayEnabled" class="checkbox_label" title="在聊天记录中显示消息楼层">
+                                    <input id="mesIDDisplayEnabled" type="checkbox">
+                                    <small>显示消息楼层</small>
+                                </label>
+                                <label for="hideChatAvatarsEnabled" class="checkbox_label" title="在聊天记录中隐藏头像。">
+                                    <input id="hideChatAvatarsEnabled" type="checkbox">
+                                    <small>隐藏头像</small>
+                                </label>
+                                <label for="messageTokensEnabled" class="checkbox_label" title="在聊天记录中显示每条消息的 Token 数">
+                                    <input id="messageTokensEnabled" type="checkbox">
+                                    <small>显示消息 Token 数</small>
+                                </label>
+                                <label for="compact_input_area" class="checkbox_label" title="将输入框限制为一行。仅适用于移动设备，对PC无影响">
+                                    <input id="compact_input_area" type="checkbox" checked="">
+                                    <small>紧凑输入区域（移动端）</small><i class="fa-solid fa-mobile-screen-button"></i>
+                                </label>
+                                <label for="show_swipe_num_all_messages" class="checkbox_label" title="显示所有信息的备选编号，而非仅限最后一条。">
+                                    <input id="show_swipe_num_all_messages" type="checkbox">
+                                    <small>给所有消息分配备选编号 #</small>
+                                </label>
+                                <label for="hotswapEnabled" class="checkbox_label" title="在角色管理面板中，显示快速选择按钮以选择收藏的角色">
+                                    <input id="hotswapEnabled" type="checkbox" checked="">
+                                    <small>角色卡热切换</small>
+                                </label>
+                                <label for="zoomed_avatar_magnification" class="checkbox_label" title="启用放大功能以放大头像显示。">
+                                    <input id="zoomed_avatar_magnification" type="checkbox">
+                                    <small>头像悬停放大</small>
+                                    <i title="启用在聊天中点击头像图像后显示放大的头像时的放大效果。" class="right_menu_button fa-solid fa-circle-exclamation"></i>
+                                </label>
+                                <label for="bogus_folders" class="checkbox_label" title="在角色列表中显示已标记的角色文件夹">
+                                    <input id="bogus_folders" type="checkbox">
+                                    <small>标签作为文件夹</small>
+                                    <i title="最近更改：标签必须在标签管理菜单中标记为文件夹才能显示。单击此处将其调出。" class="tags_view right_menu_button fa-solid fa-circle-exclamation"></i>
+                                </label>
+                                <label for="click_to_edit" class="checkbox_label" title="单机聊天记录中的消息就可以直接编辑。">
+                                    <input id="click_to_edit" type="checkbox">
+                                    <small>单击编辑消息</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div name="UserSettingsSecondColumn" id="UI-Customization" class="flex-container flexFlowColumn wide100p flexNoGap flex1">
+                        <div name="CharacterHandlingToggles">
+                            <h4>角色处理</h4>
+                            <div class="flex-container alignitemscenter" title="如果在高级角色定义中设置，此字段将显示在角色列表中。">
+                                <label for="aux_field"><small>角色列表子标题</small></label>
+                                <select id="aux_field" class="widthNatural flex1 margin0">
+                                    <option value="character_version" selected="">角色版本</option>
+                                    <option value="creator">创作者</option>
+                                </select>
+                            </div>
+                            <div class="flex-container alignitemscenter" title="定义在导入卡片时应选择哪种操作来导入其列出的标签。“询问”将始终显示对话框。">
+                                <label for="tag_import_setting"><small>导入卡片标签</small></label>
+                                <select id="tag_import_setting" class="widthNatural flex1 margin0">
+                                    <option value="1" selected="">询问</option>
+                                    <option value="2">不导入</option>
+                                    <option value="3">导入全部</option>
+                                    <option value="4">仅导入现有的</option>
+                                </select>
+                            </div>
+                            <label class="checkbox_label" for="fuzzy_search_checkbox" title="使用模糊匹配，在列表中通过所有数据字段搜索角色，而不仅仅是名称子字符串">
+                                <input id="fuzzy_search_checkbox" type="checkbox" checked="">
+                                <small>高级角色搜索</small>
+                            </label>
+                            <label for="prefer_character_prompt" title="开启后，如果角色卡已包含系统提示词，则覆盖当前的系统提示词。" class="checkbox_label">
+                                <input id="prefer_character_prompt" type="checkbox" checked="">
+                                <small>角色卡提示词优先</small>
+                            </label>
+                            <label for="prefer_character_jailbreak" title="开启后，如果角色卡包含历史后置指令覆盖，则使用它。" class="checkbox_label">
+                                <input id="prefer_character_jailbreak" type="checkbox" checked="">
+                                <small>首选角色卡指令</small>
+                            </label>
+                            <label class="checkbox_label" for="never_resize_avatars" title="避免裁剪和调整导入的角色图像的大小。关闭时，裁剪/调整大小为 512x768。">
+                                <input id="never_resize_avatars" type="checkbox">
+                                <small>永不调整头像大小</small>
+                            </label>
+                            <label for="background_thumbnails_animation" class="checkbox_label" title="允许WEBP格式的背景动画。此更改仅对选择菜单生效">
+                                <input id="background_thumbnails_animation" type="checkbox">
+                                <small>背景缩略图动画</small>
+                            </label>
+                            <label class="checkbox_label" for="show_card_avatar_urls" title="在角色列表显示中，显示磁盘上实际的文件名。">
+                                <input id="show_card_avatar_urls" type="checkbox">
+                                <small>显示头像文件名</small>
+                            </label>
+                            <label class="checkbox_label" for="spoiler_free_mode" title="在编辑器面板中，将角色定义隐藏在一个剧透按钮后面。">
+                                <input id="spoiler_free_mode" type="checkbox">
+                                <small>防剧透模式</small>
+                            </label>
+                        </div>
+                        <div name="MiscellaneousToggles">
+                            <h4><span>杂项</span></h4>
+                            <div class="flex-container flexGap2">
+                                <div id="reload_chat" class="menu_button whitespacenowrap" title="重新加载并重新渲染当前打开的聊天">
+                                    <small>重新加载聊天</small>
+                                </div>
+                                <div id="debug_menu" class="menu_button whitespacenowrap">
+                                    <small>调试菜单</small>
+                                </div>
+                                <div id="data_maid_button" class="menu_button whitespacenowrap" title="寻找和删除备份、未使用的聊天、文件、图片等。">
+                                    <small>清理</small>
+                                </div>
+                            </div>
+                            <label id="smooth_streaming_control" class="checkbox_label" for="smooth_streaming">
+                                <input id="smooth_streaming" type="checkbox">
+                                <div class="flex-container alignItemsBaseline">
+                                    <small>平滑流式传输</small>
+                                </div>
+                            </label>
+                            <label id="smooth_streaming_no_think_control" class="checkbox_label" for="smooth_streaming_no_think" title="在推理块中不使用平滑流式传输。">
+                                <input id="smooth_streaming_no_think" type="checkbox">
+                                <small>排除“思考中...”</small>
+                            </label>
+                            <div id="smooth_streaming_speed_control" class="wide100p">
+                                <input type="range" id="smooth_streaming_speed" name="smooth_streaming_speed" min="0" max="100" step="10" value="50">
+                                <div class="slider_hint">
+                                    <span>慢</span>
+                                    <span></span>
+                                    <span>快</span>
+                                </div>
+                            </div>
+                            <label class="checkbox_label" for="stream_fade_in" title="流式传输的文本淡入显示，而不是直接弹出">
+                                <input id="stream_fade_in" type="checkbox">
+                                <small>流式淡入</small>
+                                <i class="fa-solid fa-flask" title="实验性功能。可能不适用于所有后端。"></i>
+                            </label>
+                            <label for="play_message_sound" class="checkbox_label" title="当消息生成完毕时播放声音">
+                                <input id="play_message_sound" type="checkbox">
+                                <span>
+                                    <small>消息声音</small>
+                                </span>
+                            </label>
+                            <label for="play_sound_unfocused" class="checkbox_label" title="仅在 ST 的浏览器标签页未被打开时播放声音">
+                                <input id="play_sound_unfocused" type="checkbox" checked="">
+                                <small>仅背景声音</small>
+                            </label>
+                            <label class="checkbox_label" for="relaxed_api_urls" title="减少 API URL 的格式化要求">
+                                <input id="relaxed_api_urls" type="checkbox">
+                                <small>宽松的 API URL</small>
+                            </label>
+                            <label class="checkbox_label" for="world_import_dialog" title="询问是否为每个具有嵌入的世界书的新角色导入世界书。如果未选中，则会显示简短的消息">
+                                <input id="world_import_dialog" type="checkbox" checked="">
+                                <small>世界书导入对话框</small>
+                            </label>
+                            <label class="checkbox_label" for=" enable_auto_select_input" title="启用在某些文本字段中单击/选择时自动选中文本的功能。适用于弹出输入框以及可能的其他自定义输入字段。">
+                                <input id="enable_auto_select_input" type="checkbox">
+                                <small>自动选择输入文本</small>
+                            </label>
+                            <label class="checkbox_label alignItemsCenter" for="enable_md_hotkeys" title="在特定文本输入框中，启用插入 Markdown 格式的快捷键。详情输入：“/help hotkeys”。">
+                                <input id="enable_md_hotkeys" type="checkbox">
+                                <small>
+                                    <span>Markdown 快捷键</span>
+                                    <i class="fa-brands fa-markdown"></i>
+                                </small>
+                            </label>
+                            <label class="checkbox_label" for="restore_user_input" title="在页面刷新时恢复未保存的用户输入">
+                                <input id="restore_user_input" type="checkbox" checked="">
+                                <small>恢复用户输入</small>
+                            </label>
+                            <div class="flex-container alignItemsCenter">
+                                <label id="movingUIModeCheckBlock" for="movingUImode" class="checkbox_label" title="允许通过拖动重新定位某些UI元素。仅适用于PC，对移动设备无影响">
+                                    <input id="movingUImode" type="checkbox">
+                                    <small>
+                                        <span>可移动 UI 面板</span>
+                                        <i class="fa-solid fa-desktop"></i>
+                                    </small>
+                                </label>
+                                <div id="movingUIreset" title="重置 可移动UI 面板大小/位置。" class="menu_button margin0">
+                                    <i class=" fa-solid fa-recycle margin-r5"></i>
+                                    <span>重置</span>
+                                </div>
+                            </div>
+                            <div id="MovingUI-presets-block" class="flex-container alignitemscenter">
+                                <div class="flex-container alignItemsFlexEnd">
+                                    <label for="movingUIPresets" title="可移动UI 预设。预定义/保存的可拖动位置">
+                                        <small>可移动 UI 预设</small>
+                                        <div class="flex-container flexnowrap">
+                                            <select id="movingUIPresets" class="widthNatural flex1 margin0">
+                                            <option value="Default" selected="">Default</option></select>
+                                        </div>
+                                    </label>
+                                    <div id="movingui-preset-save-button" title="将 可移动UI 更改保存到新文件中" class="menu_button margin0 fa-solid fa-save"></div>
+                                </div>
+                            </div>
+                            <div id="CustomCSS-block" class="flex-container flexFlowColumn">
+                                <h4 class="title_restorable" title="将自定义 CSS 样式应用于所有 ST GUI">
+                                    <span>自定义 CSS</span>
+                                    <i class="editor_maximize fa-solid fa-maximize right_menu_button" data-for="customCSS" title="展开编辑器"></i>
+                                </h4>
+                                <div id="CustomCSS-textAreaBlock" class="flex-container flexnowrap alignitemscenter">
+                                    <textarea id="customCSS" class="text_pole margin0 margin-r5 textarea_compact monospace" rows="8"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div name="UserSettingsThirdColumn" id="power-user-options-block" class="flex-container wide100p flex1">
+                        <div id="power-user-option-checkboxes">
+                            <div name="ChatMessageHandlingToggles">
+                                <h4>聊天/消息处理</h4>
+                                <div class="flex-container">
+                                    <div class="alignitemscenter flex-container flexFlowColumn flexBasis48p flexGrow flexShrink gap0">
+                                        <small>
+                                            <span>要加载 # 条消息</span>
+                                            <div class="fa-solid fa-circle-info opacity50p" title="分页前要加载的聊天历史消息数。"></div>
+                                        </small>
+                                        <input class="neo-range-slider" type="range" id="chat_truncation" name="chat_truncation" min="0" max="1000" step="5" value="100">
+                                        <input class="neo-range-input" type="number" min="0" max="1000" step="5" data-for="chat_truncation" id="chat_truncation_counter" value="100">
+                                        <small>（“0”为全部）</small>
+                                    </div>
+                                    <div class="alignitemscenter flex-container flexFlowColumn flexBasis48p flexGrow flexShrink gap0">
+                                        <small>
+                                            <span>流式传输帧速率</span>
+                                            <div class="fa-solid fa-circle-info opacity50p" title="文本流的更新速度。"></div>
+                                        </small>
+                                        <input class="neo-range-slider" type="range" id="streaming_fps" name="streaming_fps" min="5" max="100" step="5" value="30">
+                                        <input class="neo-range-input" type="number" min="5" max="100" step="5" data-for="streaming_fps" id="streaming_fps_counter" value="30">
+                                    </div>
+                                </div>
+                                <div id="examples-behavior-block">
+                                    <label for="example_messages_behavior">
+                                        <small>示例消息行为</small>
+                                    </label>
+                                    <select id="example_messages_behavior">
+                                        <option value="normal" selected="">逐渐推出</option>
+                                        <option value="keep">始终包含示例</option>
+                                        <option value="strip">永不包含示例</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="image_overswipe">
+                                        <small>图片备选生成行为：</small>
+                                    </label>
+                                    <select id="image_overswipe">
+                                        <option value="generate" selected="">生成新的</option>
+                                        <option value="rollover">循环现有</option>
+                                    </select>
+                                </div>
+                                <div class="flex-container alignitemscenter">
+                                    <small>按 Enter 发送</small>
+                                    <select id="send_on_enter" class="widthNatural flex1 margin0">
+                                        <option value="-1">已禁用</option>
+                                        <option value="0" selected="">自动（PC）</option>
+                                        <option value="1">已启用</option>
+                                    </select>
+                                </div>
+                                <label class="checkbox_label" for="continue_on_send">
+                                    <input id="continue_on_send" type="checkbox">
+                                    <small>按发送键以续写</small>
+                                </label>
+                                <label class="checkbox_label" for="quick_continue" title="在输入区域中显示一个按钮，要求 AI 续写（延长）其上一条消息">
+                                    <input id="quick_continue" type="checkbox">
+                                    <small>快速“续写”按钮</small>
+                                </label>
+                                <label class="checkbox_label" for="quick_impersonate" title="在输入区域中显示一个按钮，让 AI 模仿你的人设发送一条消息。">
+                                    <input id="quick_impersonate" type="checkbox">
+                                    <small>快速“模仿”按钮</small>
+                                </label>
+                                <div class="checkbox-container flex-container">
+                                    <label class="checkbox_label" for="swipes-checkbox" title="在聊天窗口的最后一条信息上显示箭头按钮，以生成 AI 的其他备选回复。适用于电脑和手机端。">
+                                        <input id="swipes-checkbox" type="checkbox" checked="">
+                                        <small>备选回复</small><i class="fa-solid fa-desktop"></i><i class="fa-solid fa-mobile-screen-button"></i>
+                                    </label>
+                                    <label class="checkbox_label" for="gestures-checkbox" title="允许在最后一条聊天消息上使用滑动手势触发备选回复生成。仅适用于移动设备，对 PC 无影响" ,="">
+                                        <input id="gestures-checkbox" type="checkbox" checked="">
+                                        <small>手势</small>
+                                        <i class="fa-solid fa-mobile-screen-button"></i>
+                                    </label>
+                                </div>
+                                <label class="checkbox_label" for="auto-load-chat-checkbox">
+                                    <input id="auto-load-chat-checkbox" type="checkbox">
+                                    <small>自动加载上次聊天</small>
+                                </label>
+                                <label for="auto_scroll_chat_to_bottom" class="checkbox_label">
+                                    <input id="auto_scroll_chat_to_bottom" type="checkbox" checked="">
+                                    <small>自动滚动聊天</small>
+                                </label>
+                                <label class="checkbox_label" for="auto_save_msg_edits" title="在键入时保存对消息的编辑而无需确认">
+                                    <input id="auto_save_msg_edits" type="checkbox">
+                                    <small>自动保存消息编辑</small>
+                                </label>
+                                <label class="checkbox_label" for="confirm_message_delete">
+                                    <input id="confirm_message_delete" type="checkbox" checked="">
+                                    <small>删除消息前确认</small>
+                                </label>
+                                <label class="checkbox_label" for="auto_fix_generated_markdown">
+                                    <input id="auto_fix_generated_markdown" type="checkbox">
+                                    <small>自动修复 Markdown</small>
+                                </label>
+                                <label class="checkbox_label" for="forbid_external_media" title="禁止在聊天消息中嵌入来自其他域的媒体。">
+                                    <input id="forbid_external_media" type="checkbox" checked="">
+                                    <small>禁止外部媒体</small>
+                                </label>
+                                <label class="checkbox_label" for="allow_name2_display">
+                                    <input id="allow_name2_display" type="checkbox">
+                                    <small>在机器人消息中允许 {{char}}: </small>
+                                </label>
+                                <label class="checkbox_label" for="allow_name1_display">
+                                    <input id="allow_name1_display" type="checkbox">
+                                    <small>在机器人消息中允许 {{user}}: </small>
+                                </label>
+                                <label class="checkbox_label" for="encode_tags" title="跳过消息文本中的编码和字符，允许一部分 HTML 标记以及 Markdown">
+                                    <input id="encode_tags" type="checkbox">
+                                    <small>在响应中显示标签</small>
+                                </label>
+                                <label class="checkbox_label" for="experimental_macro_engine" title="Experimental new Macro Engine.
+Allows nested macros to be resolved correctly and has a dedicated, logical replacement order.
+The new engine is designed to cleanly replace the old regex-based macro system.">
+                                    <input id="experimental_macro_engine" type="checkbox" checked="">
+                                    <small>实验性宏引擎</small>
+                                    <i class="fa-solid fa-flask" title="实验性功能。目前正在开发测试中。"></i>
+                                </label>
+                                <label class="checkbox_label" for="disable_group_trimming" title="允许群聊中的 AI 输出群中其他成员说的话">
+                                    <input id="disable_group_trimming" type="checkbox">
+                                    <small>减轻群聊中的消息修剪</small>
+                                </label>
+                                <label class="checkbox_label" for="console_log_prompts">
+                                    <input id="console_log_prompts" type="checkbox">
+                                    <small>将提示词记录到控制台</small>
+                                </label>
+                                <label class="checkbox_label" for="request_token_probabilities" title="从 API 请求对数概率数据，用于实现 Token 概率功能。">
+                                    <input id="request_token_probabilities" type="checkbox">
+                                    <small>请求 Token 概率</small>
+                                </label>
+                                <label class="checkbox_label" for="show_group_chat_queue" title="在群聊中，突出显示当前排队等待生成响应的角色以及他们响应的顺序。">
+                                    <input id="show_group_chat_queue" type="checkbox">
+                                    <small>显示群聊队列</small>
+                                </label>
+                                <label class="checkbox_label" for="pin_styles" title="始终渲染问候消息里的样式标签，即便消息因懒加载策略还未被加载。">
+                                    <input id="pin_styles" type="checkbox" checked="">
+                                    <small>固定问候消息样式</small>
+                                </label>
+                                <div class="inline-drawer wide100p flexFlowColumn">
+                                    <div class="inline-drawer-toggle inline-drawer-header userSettingsInnerExpandable" title="根据可配置的条件自动拒绝并重新生成 AI 消息">
+                                        <b><span>自动生成备选回复</span></b>
+                                        <div class="fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                    </div>
+                                    <div class="inline-drawer-content">
+                                        <label class="checkbox_label" for="auto_swipe" title="启用自动生成备选回复功能。仅当启用此功能时，本节中的设置才会生效">
+                                            <input id="auto_swipe" type="checkbox">
+                                            <small>已启用</small>
+                                        </label>
+                                        <small>生成的消息的最小长度</small>
+                                        <input id="auto_swipe_minimum_length" name="auto_swipe_minimum_length" type="number" min="0" step="1" value="0" class="text_pole" title="如果生成的消息短于此长度，则自动生成备选回复">
+                                        <small>屏蔽词</small>
+                                        <div class="auto_swipe">
+                                            <textarea id="auto_swipe_blacklist" name="auto_swipe_blacklist" placeholder="不想生成的词语，用半角逗号“,”分隔" class="text_pole textarea_compact" value="" autocomplete="off" rows="3"></textarea>
+                                            <small>触发自动生成备选回复的黑名单词语数量</small>
+                                            <input id="auto_swipe_blacklist_threshold" name="auto_swipe_blacklist_threshold" type="number" min="0" step="1" value="2" class="text_pole" title="触发自动生成备选回复所需检测到的最少违禁词数量。">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div nane="AutoContiueBlock" class="inline-drawer wide100p flexFlowColumn">
+                                    <div class="inline-drawer-toggle inline-drawer-header userSettingsInnerExpandable" title="当回复没有达到特定 Token 数时，自动让模型“续写”这个回复。">
+                                        <b><span>自动续写</span></b>
+                                        <div class="fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                    </div>
+                                    <div class="inline-drawer-content">
+                                        <div class="flex-container">
+                                            <label class="checkbox_label" for="auto_continue_enabled">
+                                                <input id="auto_continue_enabled" type="checkbox">
+                                                <small>已启用</small>
+                                            </label>
+                                            <label class="checkbox_label" for="auto_continue_allow_chat_completions">
+                                                <input id="auto_continue_allow_chat_completions" type="checkbox">
+                                                <small>允许使用 聊天补全API</small>
+                                            </label>
+                                        </div>
+                                        <div class="auto_continue_settings_block">
+                                            <label for="auto_continue_target_length">
+                                                <small>目标长度（Token）</small>
+                                                <input id="auto_continue_target_length" type="number" class="text_pole textarea_compact" min="0" max="1024" value="400">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div name="AutoCompleteToggle" class="inline-drawer wide100p flexFlowColumn">
+                                <div class="inline-drawer-toggle inline-drawer-header userSettingsInnerExpandable" title="Options for the various autocomplete input boxes.">
+                                    <b><span>自动补全设置</span></b>
+                                    <div class="fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                                </div>
+                                <div class="inline-drawer-content">
+                                    <div class="flex1" title="何时显示快捷命令和宏的自动补全。">
+                                        <label for="stscript_autocomplete_state">
+                                            <small>可见性</small>
+                                        </label>
+                                        <select id="stscript_autocomplete_state">
+                                            <option value="0">不显示</option>
+                                            <option value="1">输入长度 &gt; 1</option>
+                                            <option value="2" selected="">始终显示</option>
+                                        </select>
+                                    </div>
+                                    <label class="checkbox_label" for="stscript_autocomplete_autoHide">
+                                        <input id="stscript_autocomplete_autoHide" type="checkbox">
+                                        <small>自动隐藏详细信息</small>
+                                    </label>
+                                    <label class="checkbox_label" for="stscript_autocomplete_showInAllMacroFields" title="在所有启用宏的字段中显示宏自动补全。关闭时，仅在展开的编辑器中或按 Ctrl+Space 时显示自动补全。">
+                                        <input id="stscript_autocomplete_showInAllMacroFields" type="checkbox">
+                                        <small>在所有宏字段中显示</small>
+                                    </label>
+                                    <div class="flex-container">
+                                        <div class="flex1" title="确定如何找到自动补全的条目。">
+                                            <label for="stscript_matching">
+                                                <small>匹配</small>
+                                            </label>
+                                            <select id="stscript_matching">
+                                                <option value="strict">以此开始：</option>
+                                                <option value="includes">包括</option>
+                                                <option value="fuzzy" selected="">模糊</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex1" title="设置自动完成的样式。">
+                                            <label for="stscript_autocomplete_style">
+                                                <small>风格</small>
+                                            </label>
+                                            <div class="flex-container flexFlowRow alignItemsBaseline">
+                                                <select id="stscript_autocomplete_style">
+                                                    <option value="theme" selected="">关注主题</option>
+                                                    <option value="dark">黑暗的</option>
+                                                    <option value="light">轻</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div title="Determines which keys select an item from the AutoComplete suggestions">
+                                        <label>
+                                            <small>键盘：</small>
+                                        </label>
+                                        <select id="stscript_autocomplete_select">
+                                            <option value="3" selected="">使用 Tab 或 Enter 选择</option>
+                                            <option value="1">使用 Tab 选择</option>
+                                            <option value="2">按 Enter 键选择</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex-container flexFlowColumn gap0" title="设置自动完成的字体大小。">
+                                        <label for="stscript_autocomplete_font_scale"><small>Font Scale</small></label>
+                                        <input class="neo-range-slider" type="range" id="stscript_autocomplete_font_scale" min="0.5" max="2" step="0.01" value="0.8">
+                                        <input class="neo-range-input" type="number" min="0.5" max="2" step="0.01" data-for="stscript_autocomplete_font_scale" id="stscript_autocomplete_font_scale_counter" value="0.8">
+                                    </div>
+                                    <div title="设置自动完成的宽度。">
+                                        <label for="stscript_autocomplete_width">
+                                            <small>宽度</small>
+                                        </label>
+                                        <div class="doubleRangeContainer">
+                                            <div class="doubleRangeInputContainer" style="--value: 1;">
+                                                <input type="range" id="stscript_autocomplete_width_left" min="0" max="2" step="1" value="1">
+                                            </div>
+                                            <div class="doubleRangeInputContainer" style="--value: 1;">
+                                                <input type="range" id="stscript_autocomplete_width_right" min="0" max="2" step="1" value="1">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div name="STscriptToggles">
+                                <h4>ST脚本设置</h4>
+                                <div title="为 ST脚本 解析器设置默认标志。">
+                                    <label><small>解析器标志</small></label>
+                                    <label class="checkbox_label" title="切换到更严格的转义，允许所有分隔字符用反斜杠转义，并且反斜杠也可以转义。">
+                                        <input id="stscript_parser_flag_strict_escaping" type="checkbox" checked="">
+                                        <span>
+                                            <small>严格转义</small>
+                                        </span>
+                                        <a href="https://docs.sillytavern.app/usage/st-script/#strict-escaping" target="_blank" class="notes-link">
+                                            <span class="fa-solid fa-circle-question note-link-span"></span>
+                                        </a>
+                                    </label>
+                                    <label class="checkbox_label" title="防止 {{getvar::}} {{getglobalvar::}} 宏具有自动评估的文字宏类值。
+例如，“{{newline}}”保留为文字字符串“{{newline}}”
+（这是通过在内部用范围变量替换 {{getvar::}} {{getglobalvar::}} 宏来实现的。）">
+                                        <input id="stscript_parser_flag_replace_getvar" type="checkbox" checked="">
+                                        <span>
+                                            <small>替换 GETVAR</small>
+                                        </span>
+                                        <a href="https://docs.sillytavern.app/usage/st-script/#replace-variable-macros" target="_blank" class="notes-link">
+                                            <span class="fa-solid fa-circle-question note-link-span"></span>
+                                        </a>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div id="backgrounds-button" class="drawer">
-            <div id="backgrounds-drawer-toggle" class="drawer-toggle drawer-header" title="Change Background Image">
+            <div id="backgrounds-drawer-toggle" class="drawer-toggle drawer-header" title="更改背景图片">
                 <div class="drawer-icon fa-solid fa-panorama fa-fw closedIcon"></div>
             </div>
             <div id="Backgrounds" class="drawer-content closedDrawer bg-drawer-layout"></div>
         </div>
         <div id="extensions-settings-button" class="drawer">
             <div class="drawer-toggle">
-                <div class="drawer-icon fa-solid fa-cubes fa-fw closedIcon" title="Extensions"></div>
+                <div class="drawer-icon fa-solid fa-cubes fa-fw closedIcon" title="扩展程序"></div>
             </div>
             <div id="rm_extensions_block" class="drawer-content closedDrawer"></div>
         </div>
         <div id="persona-management-button" class="drawer">
             <div class="drawer-toggle">
-                <div class="drawer-icon fa-solid fa-face-smile fa-fw closedIcon" title="Persona Management"></div>
+                <div class="drawer-icon fa-solid fa-face-smile fa-fw closedIcon" title="用户设定管理"></div>
             </div>
             <div id="PersonaManagement" class="drawer-content closedDrawer"></div>
         </div>
         <div id="rightNavHolder" class="drawer">
             <div id="unimportantYes" class="drawer-toggle drawer-header">
-                <div id="rightNavDrawerIcon" class="drawer-icon fa-solid fa-address-card fa-fw closedIcon" title="Character Management">
+                <div id="rightNavDrawerIcon" class="drawer-icon fa-solid fa-address-card fa-fw closedIcon" title="角色管理">
                 </div>
             </div>
-            <nav id="right-nav-panel" class="drawer-content closedDrawer fillRight"></nav>
+            <nav id="right-nav-panel" class="drawer-content closedDrawer fillRight">
+                <div id="right-nav-panelheader" class="fa-solid fa-grip drag-grabber">
+                </div>
+                <div id="CharListButtonAndHotSwaps" class="flex-container flexnowrap">
+                    <div class="flexFlowColumn flex-container">
+                        <div id="rm_button_panel_pin_div" class="alignitemsflexstart" title="锁定 = 角色管理面板将保持打开状态">
+                            <input type="checkbox" id="rm_button_panel_pin">
+                            <label for="rm_button_panel_pin">
+                                <div class="fa-solid unchecked fa-unlock right_menu_button" alt=""></div>
+                                <div class="fa-solid checked fa-lock right_menu_button" alt=""></div>
+                            </label>
+                        </div>
+                        <div class="right_menu_button fa-solid fa-list-ul" id="rm_button_characters" title="选择/创建角色"></div>
+                    </div>
+                    <div id="HotSwapWrapper" class="alignitemscenter flex-container margin0auto wide100p">
+                        <div class="hotswap avatars_inline scroll-reset-container expander" no_favs="收藏角色以将它们添加到快速热切换区"><small><span><i class="fa-solid fa-star"></i>&nbsp;收藏角色以将它们添加到快速热切换区</span></small></div>
+                    </div>
+                </div>
+                <div id="rm_PinAndTabs">
+                    <div id="right-nav-panel-tabs" class="">
+                        <div id="rm_button_selected_ch">
+                            <h2 class="interactable"></h2>
+                        </div>
+                        <div id="result_info" class="flex-container" style="display: none;">
+                            <div id="result_info_text" title="Token 计数可能不准确，仅供参考。">
+                                <div>
+                                    <strong id="result_info_total_tokens" title="总 Token 数">0</strong>&nbsp;<span>Token 数</span>
+                                </div>
+                                <div>
+                                    <small title="永久 Token">
+                                        (<span id="result_info_permanent_tokens">0</span>&nbsp;<span>永久的</span>)
+                                    </small>
+                                </div>
+                            </div>
+                            <a id="chartokenwarning" class="right_menu_button fa-solid fa-triangle-exclamation" href="https://docs.sillytavern.app/usage/core-concepts/characterdesign/#character-tokens" target="_blank" title="关于 Token “限制”" style="display: none;"></a>
+                            <i title="点击即可查看统计~" class="fa-solid fa-ranking-star right_menu_button rm_stats_button"></i>
+                            <i title="切换角色信息面板" id="hideCharPanelAvatarButton" class="fa-solid fa-eye right_menu_button"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="scrollableInner">
+                    <div name="Solo Char Create/Edit Panel" id="rm_ch_create_block" class="right_menu flex-container flexFlowColumn" style="display: none;">
+                        <form id="form_create" action="javascript:void(null);" method="post" enctype="multipart/form-data">
+                            <div id="avatar-and-name-block">
+                                <div id="name_div">
+                                    <input id="character_name_pole" name="ch_name" class="text_pole" placeholder="为这个角色命名" value="" autocomplete="off">
+                                    <div class="extension_token_counter">
+                                        <span>Token：</span> <span data-token-counter="character_name_pole" data-token-permanent="true">0</span>
+                                    </div>
+                                </div>
+                                <div class="flex-container flexFlowColumn expander flexNoGap">
+                                    <div id="avatar_div" class="avatar_div buttons_block alignitemsflexstart justifySpaceBetween flexnowrap">
+                                        <label id="avatar_div_div" class="add_avatar avatar" for="add_avatar_button" title="单击以为此角色选择新的头像">
+                                            <img id="avatar_load_preview" alt="avatar">
+                                            <input hidden="" type="file" id="add_avatar_button" name="avatar" accept="image/*">
+                                        </label>
+                                        <div class="flex-container" id="avatar_controls">
+                                            <div class="form_create_bottom_buttons_block buttons_block">
+                                                <div id="rm_button_back" class="menu_button fa-solid fa-left-long "></div>
+                                                <div id="favorite_button" class="menu_button fa-solid fa-star" title="添加到收藏夹"></div>
+                                                <input type="hidden" id="fav_checkbox" name="fav" value="">
+                                                <div id="advanced_div" class="menu_button fa-solid fa-book " title="高级定义"></div>
+                                                <div id="world_button" class="menu_button fa-solid fa-globe" title="角色世界书
+单击加载
+Shift/Alt+单击或长按打开“链接到世界书”弹出窗口"></div>
+                                                <div class="chat_lorebook_button menu_button fa-solid fa-passport" title="聊天世界书
+单击加载
+Shift/Alt+单击或长按打开“链接到聊天世界书”弹出窗口"></div>
+                                                <div id="char_connections_button" class="menu_button fa-solid fa-face-smile" title="绑定的用户设定"></div>
+                                                <div id="export_button" class="menu_button fa-solid fa-file-export " title="导出并下载"></div>
+                                                <div id="dupe_button" class="menu_button fa-solid fa-clone " title="复制角色"></div>
+                                                <label for="create_button" id="create_button_label" class="menu_button fa-solid fa-user-check" title="创建角色">
+                                                    <input type="submit" id="create_button" name="create_button" value="">
+                                                </label>
+                                                <div id="delete_button" class="menu_button fa-solid fa-skull red_button" title="删除角色"></div>
+                                            </div>
+                                            <label class="flex1 height100p" for="char-management-dropdown">
+                                                <select id="char-management-dropdown" class="text_pole">
+                                                    <option value="default" disabled="" selected="">更多...</option>
+                                                    <option id="set_character_world">链接到世界书</option>
+                                                    <option id="import_character_info">导入角色卡的世界书</option>
+                                                    <option id="set_chat_character_settings">角色设置覆盖</option>
+                                                    <option id="convert_to_persona">转换为用户设定</option>
+                                                    <option id="renameCharButton">重命名</option>
+                                                    <option id="character_source">来源链接</option>
+                                                    <option id="replace_update">替换 / 更新</option>
+                                                    <option id="import_tags">导入标签</option>
+                                                    <option id="set_as_assistant">设为 / 取消设为欢迎页面助理</option>
+                                                <option id="show_char_gallery">展示图库</option></select>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="tags_div">
+                                        <div class="tag_controls">
+                                            <input id="tagInput" class="text_pole textarea_compact tag_input wide100p margin0" placeholder="搜索/创建标签" value="">
+                                            <div class="tags_view menu_button fa-solid fa-tags" title="查看所有标签"></div>
+                                        </div>
+                                        <div id="tagList" class="tags"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="spoiler_free_desc" class="inline-drawer flex-container flexFlowColumn flexNoGap">
+                                <div class="inline-drawer-toggle inline-drawer-header padding0 gap5px standoutHeader">
+                                    <div id="creators_notes_div" class="title_restorable flexGap5 wide100p ">
+                                        <span class="flex1">创作者的注释</span>
+                                        <div id="creators_note_styles_button" class="margin0 menu_button fa-solid fa-palette fa-fw" title="允许 / 禁止 该角色使用全局样式。"></div>
+                                        <div id="spoiler_free_desc_button" class="margin0 menu_button fa-solid fa-eye fa-fw" title="显示/隐藏描述和第一条消息"></div>
+                                    </div>
+                                    <div class="flex-container widthFitContent">
+                                        <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down interactable"></div>
+                                    </div>
+                                </div>
+                                <div class="inline-drawer-content">
+                                    <div id="creator_notes_spoiler"></div>
+                                    <div id="creator_notes_empty">无创作者注释</div>
+                                </div>
+                            </div>
+                            <small id="creators_note_desc_hidden" style="display: none;">角色详情已隐藏。</small>
+                            <div id="descriptionWrapper" class="flex-container flexFlowColumn flex1">
+                                <div id="description_div" class="title_restorable">
+                                    <div class="flex-container alignitemscenter">
+                                        <span class="mdhotkey_location">角色描述</span>
+                                        <i class="editor_maximize fa-solid fa-maximize right_menu_button" data-for="description_textarea" title="展开编辑器"></i>
+                                        <a href="https://docs.sillytavern.app/usage/core-concepts/characterdesign/#character-description" class="notes-link" target="_blank">
+                                            <span class="fa-solid fa-circle-question note-link-span"></span>
+                                        </a>
+                                    </div>
+                                    <div id="character_open_media_overrides" class="menu_button menu_button_icon open_media_overrides" title="单击以允许/禁止此角色使用外部媒体。">
+                                        <i id="character_media_allowed_icon" class="fa-solid fa-fw fa-link"></i>
+                                        <i id="character_media_forbidden_icon" class="fa-solid fa-fw fa-link-slash"></i>
+                                        <span>外部媒体</span>
+                                    </div>
+                                </div>
+                                <textarea id="description_textarea" class="mdHotkeys" data-macros="" placeholder="在这里描述您角色的身体和精神特征。" name="description"></textarea>
+                                <div class="extension_token_counter">
+                                    <span>Token：</span> <span data-token-counter="description_textarea" data-token-permanent="true">0</span>
+                                </div>
+                            </div>
+                            <div id="firstMessageWrapper" class="flex-container flexFlowColumn flex1">
+                                <div id="first_message_div" class="title_restorable">
+                                    <div class="flex-container alignitemscenter flex1">
+                                        <span class="mdhotkey_location">开场白</span>
+                                        <i class="editor_maximize fa-solid fa-maximize right_menu_button" data-for="firstmessage_textarea" title="展开编辑器"></i>
+                                        <a href="https://docs.sillytavern.app/usage/core-concepts/characterdesign/#first-message" class="notes-link" target="_blank">
+                                            <span class="fa-solid fa-circle-question note-link-span"></span>
+                                        </a>
+                                    </div>
+                                    <div class="menu_button menu_button_icon open_alternate_greetings margin0" title="单击以设置其他开场白">
+                                        <span>其他开场</span>
+                                    </div>
+                                </div>
+                                <textarea id="firstmessage_textarea" class="mdHotkeys" data-macros="" placeholder="这将是角色在每次聊天开始时发送的第一条消息。" name="first_mes"></textarea>
+                                <div class="extension_token_counter">
+                                    <span>Token：</span> <span data-token-counter="firstmessage_textarea">0</span>
+                                </div>
+                            </div>
+                            <div id="hidden-divs">
+                                <input id="character_json_data" name="json_data" type="hidden" value="">
+                                <input id="avatar_url_pole" name="avatar_url" type="hidden" value="">
+                                <input id="selected_chat_pole" name="chat" type="hidden" value="">
+                                <input id="create_date_pole" name="create_date" type="hidden" value="">
+                                <input id="last_mes_pole" name="last_mes" type="hidden" value="">
+                                <input id="character_world" name="world" type="hidden" value="">
+                            </div>
+                        </form>
+                    </div>
+                    <div name="Group Chat Edit Panel" id="rm_group_chats_block" class="right_menu flex-container flexNoGap">
+                        <div class="inline-drawer wide100p flexFlowColumn">
+                            <div id="groupControlsToggle" class="inline-drawer-toggle inline-drawer-header">
+                                <span>
+                                    <span>群聊控制</span>
+                                    <a href="https://docs.sillytavern.app/usage/core-concepts/groupchats/" class="notes-link" target="_blank">
+                                        <span class="fa-solid fa-circle-question note-link-span"></span>
+                                    </a>
+                                </span>
+                                <div class="fa-solid inline-drawer-icon up fa-circle-chevron-up"></div>
+                            </div>
+                            <div class="inline-drawer-content" style="display: block;">
+                                <div id="group-metadata-controls" class="marginTopBot5">
+                                    <div class="flex-container wide100p">
+                                        <input id="rm_group_chat_name" class="text_pole flex1" type="text" name="chat_name" placeholder="聊天名称（选填）" value="">
+                                        <div class="chat_lorebook_button menu_button fa-solid fa-passport" title="聊天世界书
+单击加载
+Shift/Alt+单击或长按打开“链接到聊天世界书”弹出窗口"></div>
+                                    </div>
+                                    <label class="flex1 height100p" for="group-chat-lorebook-dropdown">
+                                        <select id="group-chat-lorebook-dropdown" class="text_pole">
+                                            <option value="default" disabled="" selected="">更多...</option>
+                                            <option id="group_chat_lorebook_link">Link to Chat Lorebook</option>
+                                        </select>
+                                    </label>
+                                    <div id="group_tags_div" class="wide100p">
+                                        <div class="tag_controls">
+                                            <input id="groupTagInput" class="text_pole textarea_compact tag_input flex1 margin0" placeholder="搜索/创建标签" value="">
+                                            <div class="tags_view menu_button fa-solid fa-tags margin0" title="查看所有标签"></div>
+                                        </div>
+                                        <div id="groupTagList" class="tags paddingTopBot5"></div>
+                                    </div>
+                                    <div id="rm_group_top_bar" class="flex-container alignitemscenter spaceBetween width100p fontsize80p">
+                                        <div>
+                                            <label class="add_avatar avatar flex-container justifyCenter" for="group_avatar_button" title="单击选择该群聊的新头像">
+                                                <div id="group_avatar_preview">
+                                                    <div class="avatar">
+                                                        <img alt="avatar">
+                                                    </div>
+                                                </div>
+                                                <input hidden="" type="file" id="group_avatar_button" name="avatar" accept="image/png, image/jpeg, image/jpg, image/gif, image/bmp">
+                                            </label>
+                                        </div>
+                                        <div name="GroupStragegyAndOrder" id="rm_group_buttons" class="flex-container paddingLeftRight5 flex2">
+                                            <div class="flex1 flexGap5">
+                                                <label for="rm_group_activation_strategy" class="flexnowrap width100p whitespacenowrap">
+                                                    <span>群聊发言顺序</span>
+                                                </label>
+                                                <select id="rm_group_activation_strategy">
+                                                    <option value="2" selected="">手动</option>
+                                                    <option value="0">自然顺序</option>
+                                                    <option value="1">列表顺序</option>
+                                                    <option value="3">随机轮流顺序</option>
+                                                </select>
+                                            </div>
+                                            <div class="flex1 flexGap5">
+                                                <label for="rm_group_generation_mode" class="flexnowrap width100p whitespacenowrap">
+                                                    <span>群聊生成处理模式</span>
+                                                </label>
+                                                <select id="rm_group_generation_mode">
+                                                    <option value="0" selected="">交换角色卡</option>
+                                                    <option value="1">合并角色卡（排除被禁言角色）</option>
+                                                    <option value="2">合并角色卡（包括被禁言角色）</option>
+                                                </select>
+                                            </div>
+                                            <div class="flex1 flexGap5" title="插入到合并字段的每个部分之前。">
+                                                <label for="rm_group_generation_mode_join_prefix" class="flexnowrap width100p whitespacenowrap">
+                                                    <span>合并前缀</span>
+                                                    <div class="fa-solid fa-circle-info opacity50p" title="当选择“合并角色卡”时，角色的所有相应字段将被合并在一起。这意味着在故事字符串中，例如，所有角色描述都将合并为一个大文本。如果您希望将这些字段分开，可以在此处定义前缀或后缀。此值支持普通宏，还会将 {{char}} 替换为相关角色的名称，将 &lt;FIELDNAME&gt; 替换为部分的名称（例如：描述、个性、场景等）">
+                                                    </div>
+                                                </label>
+                                                <textarea id="rm_group_generation_mode_join_prefix" class="text_pole wide100p textarea_compact autoSetHeight" placeholder="—" rows="1"></textarea>
+                                            </div>
+                                            <div class="flex1 flexGap5" title="插入到合并字段的每个部分之后。">
+                                                <label for="rm_group_generation_mode_join_suffix" class="flexnowrap width100p whitespacenowrap">
+                                                    <span>合并后缀</span>
+                                                    <div class="fa-solid fa-circle-info opacity50p" title="当选择“合并角色卡”时，角色的所有相应字段将被合并在一起。这意味着在故事字符串中，例如，所有角色描述都将合并为一个大文本。如果您希望将这些字段分开，可以在此处定义前缀或后缀。此值支持普通宏，还会将 {{char}} 替换为相关角色的名称，将 &lt;FIELDNAME&gt; 替换为部分的名称（例如：描述、个性、场景等）">
+                                                    </div>
+                                                </label>
+                                                <textarea id="rm_group_generation_mode_join_suffix" class="text_pole wide100p textarea_compact autoSetHeight" placeholder="—" rows="1"></textarea>
+                                            </div>
+                                        </div>
+                                        <div id="GroupFavDelOkBack" class="flex-container flexGap5 spaceEvenly flex1">
+                                            <div id="rm_button_back_from_group" class="heightFitContent margin0 menu_button fa-solid fa-fw fa-left-long"></div>
+                                            <div id="rm_group_scenario" class="heightFitContent margin0 menu_button fa-solid fa-fw fa-scroll" title="设置群聊角色设置覆盖"></div>
+                                            <div id="group_favorite_button" class="heightFitContent margin0 menu_button fa-solid fa-fw fa-star" title="添加到收藏夹"></div>
+                                            <input id="rm_group_fav" type="hidden" value="">
+                                            <div id="group_open_media_overrides" class="heightFitContent margin0 menu_button menu_button_icon open_media_overrides" title="单击以允许/禁止该群聊使用外部媒体。">
+                                                <i id="group_media_allowed_icon" class="fa-solid fa-fw fa-link"></i>
+                                                <i id="group_media_forbidden_icon" class="fa-solid fa-fw fa-link-slash"></i>
+                                            </div>
+                                            <div id="rm_group_submit" class="heightFitContent margin0 menu_button fa-solid fa-fw fa-check" title="创建"></div>
+                                            <div id="rm_group_restore_avatar" class="heightFitContent margin0 menu_button fa-solid fa-fw fa-images" title="恢复拼贴头像"></div>
+                                            <div id="rm_group_delete" class="heightFitContent margin0 menu_button fa-solid fa-fw fa-trash-can" title="删除"></div>
+                                            <div class="flex1">
+                                                <label class="checkbox_label whitespacenowrap">
+                                                    <input id="rm_group_allow_self_responses" type="checkbox">
+                                                    <span>允许自我回复</span>
+                                                </label>
+                                                <label id="rm_group_automode_label" class="checkbox_label whitespacenowrap">
+                                                    <input id="rm_group_automode" type="checkbox">
+                                                    <span>自动模式</span>
+                                                    <input id="rm_group_automode_delay" class="text_pole textarea_compact widthUnset" type="number" min="1" max="999" step="1" value="5" title="自动模式延迟">
+                                                </label>
+                                                <label id="rm_group_hidemutedsprites_label" class="checkbox_label whitespacenowrap">
+                                                    <input id="rm_group_hidemutedsprites" type="checkbox">
+                                                    <span>隐藏被禁言成员的立绘</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="inline-drawer wide100p flexFlowColumn">
+                            <div id="groupCurrentMemberListToggle" class="inline-drawer-toggle inline-drawer-header">
+                                <span>当前成员</span><i id="groupCurrentMemberPopoutButton" class="fa-solid fa-window-restore menu_button"></i>
+                                <div class="fa-solid inline-drawer-icon up fa-circle-chevron-up"></div>
+                            </div>
+                            <div class="inline-drawer-content" style="display: block;">
+                                <div id="currentGroupMembers" name="Current Group Members" class="flex-container flexFlowColumn overflowYAuto flex1">
+                                    <div id="rm_group_members_header">
+                                        <input id="rm_group_members_filter" class="text_pole margin0" type="search" placeholder="搜索..." value="">
+                                    </div>
+                                    <div class="rm_tag_controls">
+                                        <div class="tags rm_tag_filter"></div>
+                                    </div>
+                                    <div id="rm_group_members_pagination" class="rm_group_members_pagination group_pagination"></div>
+                                    <div id="rm_group_members" class="rm_group_members overflowYAuto flex-container" group_empty_text="群聊暂无成员。"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="inline-drawer wide100p flexFlowColumn">
+                            <div id="groupAddMemberListToggle" class="inline-drawer-toggle inline-drawer-header">
+                                <span>添加成员</span>
+                                <div class="fa-solid fa-circle-chevron-down inline-drawer-icon down"></div>
+                            </div>
+                            <div class="inline-drawer-content">
+                                <div id="unaddedCharList" name="Unadded Char List" class="flex-container flexFlowColumn overflowYAuto flex1">
+                                    <div id="rm_group_add_members_header">
+                                        <input id="rm_group_filter" class="text_pole margin0" type="search" placeholder="搜索..." value="">
+                                    </div>
+                                    <div class="rm_tag_controls">
+                                        <div class="tags rm_tag_filter"></div>
+                                    </div>
+                                    <div id="rm_group_add_members_pagination" class="group_pagination"></div>
+                                    <div id="rm_group_add_members" class="overflowYAuto flex-container" no_characters_text="无可用角色"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="rm_character_import" class="right_menu" style="display: none;">
+                        <form id="form_import" action="javascript:void(null);" method="post" enctype="multipart/form-data">
+                            <input multiple="" type="file" id="character_import_file" accept=".json, image/png, .yaml, .yml, .charx, .byaf" name="avatar">
+                            <input id="character_import_file_type" name="file_type" class="text_pole" value="" autocomplete="off">
+                        </form>
+                        <input type="file" id="character_replace_file" accept=".json, image/png, .yaml, .yml, .charx, .byaf" name="replace_avatar" hidden="">
+                    </div>
+                    <div name="Character List Panel" id="rm_characters_block" class="right_menu">
+                        <div id="charListFixedTop">
+                            <div id="rm_button_bar">
+                                <div id="rm_button_create" title="新建角色" class="menu_button fa-solid fa-user-plus"></div>
+                                <div id="character_import_button" title="从文件导入角色" class="menu_button fa-solid fa-file-import"></div>
+                                <div id="external_import_button" title="从外部 URL 导入内容" class="menu_button fa-solid fa-cloud-arrow-down"></div>
+                                <div id="rm_button_group_chats" title="创建新群聊" class="menu_button fa-solid fa-users-gear"></div>
+                                <div id="rm_buttons_container">
+                                </div>
+                                <select id="character_sort_order" class="flex1 text_pole textarea_compact" title="角色排序顺序">
+                                    <option data-field="search" data-order="desc" hidden="">搜索</option>
+                                    <option data-field="name" data-order="asc" selected="">A-Z</option>
+                                    <option data-field="name" data-order="desc">Z-A</option>
+                                    <option data-field="create_date" data-order="desc">最新</option>
+                                    <option data-field="create_date" data-order="asc">最旧</option>
+                                    <option data-field="fav" data-order="desc" data-rule="boolean">收藏夹</option>
+                                    <option data-field="date_last_chat" data-order="desc">最近</option>
+                                    <option data-field="chat_size" data-order="desc">最多聊天</option>
+                                    <option data-field="chat_size" data-order="asc">最少聊天</option>
+                                    <option data-field="data_size" data-order="desc">最多 Token</option>
+                                    <option data-field="data_size" data-order="asc">最少 Token</option>
+                                    <option data-field="name" data-order="random">随机</option>
+                                </select>
+                                <div id="rm_button_search" class="right_menu_button fa-fw fa-solid fa-search" title="切换搜索栏"></div>
+                            </div>
+                            <div id="form_character_search_form">
+                                <input id="character_search_bar" class="text_pole textarea_compact width100p" type="search" placeholder="搜索..." value="">
+                            </div>
+                            <div class="rm_tag_controls">
+                                <div class="tags rm_tag_filter"></div>
+                                <div class="tags rm_tag_bogus_drilldown"></div>
+                            </div>
+                        </div>
+                        <div id="rm_print_characters_pagination">
+                            <i id="charListGridToggle" class="fa-solid fa-table-cells-large menu_button" title="切换角色网格视图"></i>
+                            <i id="bulkEditButton" class="fa-solid fa-edit menu_button bulkEditButton" title="批量编辑角色"></i>
+                            <div id="bulkSelectedCount" class="bulkEditOptionElement paginationjs-nav"></div>
+                            <i id="bulkSelectAllButton" class="fa-solid fa-check-double menu_button bulkEditOptionElement bulkSelectAllButton" title="批量选择所有角色" style="display: none;"></i>
+                            <i id="bulkDeleteButton" class="fa-solid fa-trash menu_button bulkEditOptionElement bulkDeleteButton" title="批量删除角色" style="display: none;"></i>
+                        </div>
+                        <div id="rm_print_characters_block" class="flexFlowColumn"></div>
+                    </div>
+                </div>
+            </nav>
         </div>
     </div>
 <div id="sheld">
@@ -66,8 +1588,8 @@
         <div id="chat"></div>
         <div id="form_sheld" class="drop_target">
             <div id="dialogue_del_mes">
-                <div id="dialogue_del_mes_ok" class="menu_button">Delete</div>
-                <div id="dialogue_del_mes_cancel" class="menu_button">Cancel</div>
+                <div id="dialogue_del_mes_ok" class="menu_button">删除</div>
+                <div id="dialogue_del_mes_cancel" class="menu_button">取消</div>
             </div>
             <div id="send_form" class="compact">
                 <form id="file_form" class="wide100p displayNone">
@@ -77,7 +1599,7 @@
                         <i class="fa-solid fa-file-alt"></i>
                         <span class="file_name">File Name</span>
                         <span class="file_size">File Size</span>
-                        <button id="file_form_reset" type="reset" class="menu_button" title="Remove the file">
+                        <button id="file_form_reset" type="reset" class="menu_button" title="删除文件">
                             <i class="fa fa-times"></i>
                         </button>
                     </div>
@@ -85,25 +1607,25 @@
                 <div id="nonQRFormItems">
                     <div id="leftSendForm" class="alignContentCenter">
                         <div id="options_button" class="fa-solid fa-bars interactable"></div>
-                    <div id="extensionsMenuButton" style="display: flex;" class="fa-solid fa-magic-wand-sparkles interactable" title="Extensions"></div>
+                    <div id="extensionsMenuButton" style="display: flex;" class="fa-solid fa-magic-wand-sparkles interactable" title="扩展程序"></div>
 </div>
-                    <textarea id="send_textarea" name="text" class="mdHotkeys" placeholder="Type a message, or /? for help" no_connection_text="Not connected to API!" connected_text="Type a message, or /? for help" autocomplete="off"></textarea>
+                    <textarea id="send_textarea" name="text" class="mdHotkeys" placeholder="输入想发送的消息，或输入 /? 获取帮助" no_connection_text="未连接到 API！" connected_text="输入想发送的消息，或输入 /? 获取帮助" autocomplete="off"></textarea>
                     <div id="rightSendForm" class="alignContentCenter">
-                        <div id="stscript_continue" title="Continue script execution" class="stscript_btn stscript_continue">
+                        <div id="stscript_continue" title="继续执行脚本" class="stscript_btn stscript_continue">
                             <i class="fa-solid fa-play"></i>
                         </div>
-                        <div id="stscript_pause" title="Pause script execution" class="stscript_btn stscript_pause">
+                        <div id="stscript_pause" title="暂停执行脚本" class="stscript_btn stscript_pause">
                             <i class="fa-solid fa-pause"></i>
                         </div>
-                        <div id="stscript_stop" title="Abort script execution" class="stscript_btn stscript_stop">
+                        <div id="stscript_stop" title="中止执行脚本" class="stscript_btn stscript_stop">
                             <i class="fa-solid fa-stop"></i>
                         </div>
-                        <div id="mes_stop" title="Abort request" class="mes_stop">
+                        <div id="mes_stop" title="中止请求" class="mes_stop">
                             <i class="fa-solid fa-circle-stop"></i>
                         </div>
-                        <div id="mes_impersonate" class="fa-solid fa-user-secret interactable displayNone" title="Ask AI to write your message for you" tabindex="0" style="display: none;"></div>
-                        <div id="mes_continue" class="fa-fw fa-solid fa-arrow-right interactable displayNone" title="Continue the last message" style="display: none;"></div>
-                        <div id="send_but" class="fa-solid fa-paper-plane interactable" title="Send a message"></div>
+                        <div id="mes_impersonate" class="fa-solid fa-user-secret interactable" title="让 AI 为您撰写消息" tabindex="0" style="display: none;"></div>
+                        <div id="mes_continue" class="fa-fw fa-solid fa-arrow-right interactable" title="续写上一条消息" style="display: none;"></div>
+                        <div id="send_but" class="fa-solid fa-paper-plane interactable" title="发送消息"></div>
                     </div>
                 </div>
             </div>
@@ -125,56 +1647,56 @@
                         <div class="flex-container flex1 alignitemscenter">
                             <div class="flex-container alignItemsBaseline">
                                 <span class="name_text">${characterName}</span>
-                                <i class="mes_ghost fa-solid fa-ghost" title="This message is invisible for the AI"></i>
+                                <i class="mes_ghost fa-solid fa-ghost" title="此消息对 AI 不可见"></i>
                                 <small class="timestamp"></small>
                             </div>
                         </div>
                         <div class="mes_buttons">
-                            <div title="Message Actions" class="mes_button extraMesButtonsHint fa-solid fa-ellipsis"></div>
+                            <div title="消息操作" class="mes_button extraMesButtonsHint fa-solid fa-ellipsis"></div>
                             <div class="extraMesButtons">
-                                <div title="Translate message" class="mes_button mes_translate fa-solid fa-language"></div>
-                                <div title="Generate Image" class="mes_button sd_message_gen fa-solid fa-paintbrush"></div>
-                                <div title="Narrate" class="mes_button mes_narrate fa-solid fa-bullhorn"></div>
-                                <div title="Prompt" class="mes_button mes_prompt fa-solid fa-square-poll-horizontal " style="display: none;"></div>
-                                <div title="Exclude message from prompts" class="mes_button mes_hide fa-solid fa-eye"></div>
-                                <div title="Include message in prompts" class="mes_button mes_unhide fa-solid fa-eye-slash"></div>
-                                <div title="Toggle media display style" class="mes_button mes_media_gallery fa-solid fa-photo-film"></div>
-                                <div title="Toggle media display style" class="mes_button mes_media_list fa-solid fa-table-cells-large"></div>
-                                <div title="Embed file or image" class="mes_button mes_embed fa-solid fa-paperclip"></div>
+                                <div title="翻译消息" class="mes_button mes_translate fa-solid fa-language"></div>
+                                <div title="生成图片" class="mes_button sd_message_gen fa-solid fa-paintbrush"></div>
+                                <div title="朗读" class="mes_button mes_narrate fa-solid fa-bullhorn"></div>
+                                <div title="提示词" class="mes_button mes_prompt fa-solid fa-square-poll-horizontal " style="display: none;"></div>
+                                <div title="从提示词中排除消息" class="mes_button mes_hide fa-solid fa-eye"></div>
+                                <div title="将消息包含在提示词中" class="mes_button mes_unhide fa-solid fa-eye-slash"></div>
+                                <div title="切换媒体显示样式" class="mes_button mes_media_gallery fa-solid fa-photo-film"></div>
+                                <div title="切换媒体显示样式" class="mes_button mes_media_list fa-solid fa-table-cells-large"></div>
+                                <div title="嵌入文件或图像" class="mes_button mes_embed fa-solid fa-paperclip"></div>
                                 <div title="Jump to swipe history" class="mes_button mes_swipe_picker fa-solid fa-bookmark" style="display: none;"></div>
-                                <div title="Create checkpoint" class="mes_button mes_create_bookmark fa-regular fa-solid fa-flag-checkered"></div>
-                                <div title="Create branch" class="mes_button mes_create_branch fa-regular fa-code-branch"></div>
-                                <div title="Copy" class="mes_button mes_copy fa-solid fa-copy "></div>
+                                <div title="创建检查点" class="mes_button mes_create_bookmark fa-regular fa-solid fa-flag-checkered"></div>
+                                <div title="创建分支" class="mes_button mes_create_branch fa-regular fa-code-branch"></div>
+                                <div title="复制" class="mes_button mes_copy fa-solid fa-copy "></div>
                             </div>
                             <div data-tooltip="Click to open checkpoint chat
 Shift+Click to replace the existing checkpoint with a new one" class="mes_button mes_bookmark fa-solid fa-flag"></div>
-                            <div title="Edit" class="mes_button mes_edit fa-solid fa-pencil "></div>
+                            <div title="编辑" class="mes_button mes_edit fa-solid fa-pencil "></div>
                         </div>
                         <div class="mes_edit_buttons">
-                            <div class="mes_edit_done menu_button  fa-solid fa-check" title="Confirm"></div>
-                            <div class="mes_edit_copy menu_button  fa-solid fa-copy" title="Copy this message"></div>
-                            <div class="mes_edit_add_reasoning menu_button fa-solid fa-lightbulb" title="Add a reasoning block"></div>
-                            <div class="mes_edit_delete menu_button  fa-solid fa-trash-can" title="Delete this message"></div>
-                            <div class="mes_edit_up menu_button  fa-solid fa-chevron-up " title="Move message up"></div>
-                            <div class="mes_edit_down menu_button  fa-solid fa-chevron-down" title="Move message down"></div>
-                            <div class="mes_edit_cancel menu_button  fa-solid fa-xmark" title="Cancel"></div>
+                            <div class="mes_edit_done menu_button  fa-solid fa-check" title="确认"></div>
+                            <div class="mes_edit_copy menu_button  fa-solid fa-copy" title="复制此消息"></div>
+                            <div class="mes_edit_add_reasoning menu_button fa-solid fa-lightbulb" title="添加一个推理块"></div>
+                            <div class="mes_edit_delete menu_button  fa-solid fa-trash-can" title="删除此消息"></div>
+                            <div class="mes_edit_up menu_button  fa-solid fa-chevron-up " title="将消息上移"></div>
+                            <div class="mes_edit_down menu_button  fa-solid fa-chevron-down" title="将消息下移"></div>
+                            <div class="mes_edit_cancel menu_button  fa-solid fa-xmark" title="取消"></div>
                         </div>
                     </div>
                     <details class="mes_reasoning_details">
                         <summary class="mes_reasoning_summary flex-container">
                             <div class="mes_reasoning_header_block flex-container">
                                 <div class="mes_reasoning_header flex-container">
-                                    <span class="mes_reasoning_header_title">Thought for some time</span>
+                                    <span class="mes_reasoning_header_title">思考了一会</span>
                                     <div class="mes_reasoning_arrow fa-solid fa-chevron-up"></div>
                                 </div>
                             </div>
                             <div class="mes_reasoning_actions flex-container">
-                                <div class="mes_reasoning_edit_done menu_button edit_button fa-solid fa-check" title="Confirm"></div>
-                                <div class="mes_reasoning_delete menu_button edit_button fa-solid fa-trash-can" title="Remove reasoning"></div>
-                                <div class="mes_reasoning_edit_cancel menu_button edit_button fa-solid fa-xmark" title="Cancel edit"></div>
-                                <div class="mes_reasoning_close_all mes_button fa-solid fa-minimize" title="Collapse all reasoning blocks"></div>
-                                <div class="mes_reasoning_copy mes_button fa-solid fa-copy" title="Copy reasoning"></div>
-                                <div class="mes_reasoning_edit mes_button fa-solid fa-pencil" title="Edit reasoning"></div>
+                                <div class="mes_reasoning_edit_done menu_button edit_button fa-solid fa-check" title="确认"></div>
+                                <div class="mes_reasoning_delete menu_button edit_button fa-solid fa-trash-can" title="删除推理内容"></div>
+                                <div class="mes_reasoning_edit_cancel menu_button edit_button fa-solid fa-xmark" title="取消编辑"></div>
+                                <div class="mes_reasoning_close_all mes_button fa-solid fa-minimize" title="折叠所有推理块"></div>
+                                <div class="mes_reasoning_copy mes_button fa-solid fa-copy" title="复制推理内容"></div>
+                                <div class="mes_reasoning_edit mes_button fa-solid fa-pencil" title="编辑推理内容"></div>
                             </div>
                         </summary>
                         <div class="mes_reasoning"></div>
@@ -187,6 +1709,26 @@ Shift+Click to replace the existing checkpoint with a new one" class="mes_button
                 <div class="flex-container swipeRightBlock flexFlowColumn flexNoGap">
                     <div class="swipe_right fa-solid fa-chevron-right"></div>
                     <div class="swipes-counter"></div>
+                </div>
+            </div></template>
+<template id="sample-character"><div class="character_select entity_block flex-container wide100p alignitemsflexstart" chid="" id="">
+                <div class="avatar" title="">
+                    <img>
+                </div>
+                <div class="flex-container wide100pLess70px character_select_container">
+                    <div class="wide100p character_name_block">
+                        <span class="ch_name"></span>
+                        <small class="ch_additional_info ch_add_placeholder">+++</small>
+                        <small class="ch_assistant" title="此角色将作为欢迎页面助理。">
+                            <i class="fa-solid fa-sm fa-user-graduate"></i>
+                        </small>
+                        <small class="ch_additional_info character_version"></small>
+                        <small class="ch_additional_info ch_avatar_url"></small>
+                    </div>
+                    <i class="ch_fav_icon fa-solid fa-star"></i>
+                    <input class="ch_fav" value="" hidden="">
+                    <div class="ch_description"></div>
+                    <div class="tags tags_inline"></div>
                 </div>
             </div></template>
 </body>

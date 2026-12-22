@@ -1,0 +1,315 @@
+/* 列表条目与启用状态 */
+
+#completion_prompt_manager .completion_prompt_manager_header,
+#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt
+  .completion_prompt_manager_prompt_name .fa-solid:not(.prompt-manager-overridden) {
+  color: var(--hm-ui-muted);
+}
+
+#completion_prompt_manager .completion_prompt_manager_header_advanced span {
+  filter: none;
+}
+
+#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt,
+:is(#rm_group_members, #rm_group_add_members) .group_member,
+.dataBankAttachments .attachmentListItem {
+  --hm-entry-content-opacity: 1;
+  --hm-entry-name-opacity: 1;
+}
+
+#completion_prompt_manager #completion_prompt_manager_list {
+  & li.completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled {
+    border-color: var(--SmartThemeBorderColor);
+  }
+
+  & > li.completion_prompt_manager_prompt:has(:focus-visible) {
+    --hm-entry-toggle-off: var(--hm-light-value, #797979) var(--hm-dark-value, #8b8b8b);
+    background-color: color-mix(in srgb, var(--hm-ui-hover-bg) 55%, transparent);
+  }
+
+  & .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name,
+  & .completion_prompt_manager_prompt_disabled .completion_prompt_manager_prompt_name .prompt-manager-inspect-action {
+    color: var(--SmartThemeBodyColor);
+  }
+
+  & li.completion_prompt_manager_prompt
+    .prompt_manager_prompt_controls > span:not(.disabled, [disabled], [aria-disabled="true"]) {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+#completion_prompt_manager #completion_prompt_manager_list
+  li.completion_prompt_manager_prompt.completion_prompt_manager_prompt_disabled,
+:is(#rm_group_members, #rm_group_add_members) .group_member.disabled,
+.dataBankAttachments .attachmentListItem.disabled {
+  --hm-entry-content-opacity: var(--hm-entry-disabled-opacity);
+  --hm-entry-name-opacity: var(--hm-entry-disabled-name-opacity);
+  filter: none;
+}
+
+#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt_disabled:has(:focus-visible),
+:is(#rm_group_members, #rm_group_add_members) .group_member.disabled:has(:focus-visible),
+.dataBankAttachments .attachmentListItem.disabled:has(:focus-visible) {
+  --hm-entry-content-opacity: var(--hm-entry-disabled-focus-opacity);
+  --hm-entry-name-opacity: var(--hm-entry-disabled-focus-opacity);
+}
+
+#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .completion_prompt_manager_prompt_name,
+:is(#rm_group_members, #rm_group_add_members) .group_member .group_member_name {
+  opacity: var(--hm-entry-name-opacity);
+}
+
+#completion_prompt_manager #completion_prompt_manager_list li.completion_prompt_manager_prompt .prompt_manager_prompt_tokens,
+:is(#rm_group_members, #rm_group_add_members) .group_member .avatar,
+.dataBankAttachments .attachmentListItem :is(.attachmentListItemName, .attachmentFileIcon, .attachmentListItemSize) {
+  opacity: var(--hm-entry-content-opacity);
+}
+
+#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt
+  .prompt_manager_prompt_controls > .prompt-manager-toggle-action.fa-toggle-on,
+#WorldInfo .world_entry .killSwitch.fa-toggle-on,
+.regex_settings .regex-toggle-on,
+#tavern_helper .cursor-pointer > .fa-toggle-on {
+  color: var(--hm-entry-toggle-on);
+}
+
+#completion_prompt_manager #completion_prompt_manager_list .completion_prompt_manager_prompt
+  .prompt_manager_prompt_controls > .prompt-manager-toggle-action.fa-toggle-off,
+#WorldInfo .world_entry .killSwitch.fa-toggle-off,
+.regex_settings .regex-toggle-off,
+#tavern_helper .cursor-pointer > .fa-toggle-off {
+  color: var(--hm-entry-toggle-off);
+}
+
+.regex_settings .regex-toggle-off {
+  opacity: 1;
+
+  &:is(:hover, :focus-visible) { color: var(--hm-ui-icon-active); }
+}
+
+#tavern_helper input[type="checkbox"].peer + label {
+  --color-gray-300: var(--hm-entry-toggle-off);
+  --color-white: var(--hm-checkbox-tick);
+}
+
+:is(#tavern_helper, .TH-custom-tailwind, .TH-popup) input[type="checkbox"].peer:checked + label.rounded-full {
+  background-color: var(--hm-entry-toggle-on);
+}
+
+#rm_group_delete {
+  color: var(--fullred);
+}
+
+body #rm_group_members .right_menu_button[data-action="speak"]:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 5px var(--hm-status-success));
+}
+
+body #rm_group_members .group_member:not(.disabled) .right_menu_button[data-action="disable"]:is(:hover, :focus-visible),
+body #rm_group_members .group_member.disabled .right_menu_button[data-action="enable"] {
+  filter: drop-shadow(0 0 5px var(--hm-status-warm));
+}
+
+#bg_tabs .bg_tabs_list .bg_tab_button.ui-tabs-active {
+  background-color: var(--hm-selection-bg);
+}
+
+/* 输入焦点与状态提示 */
+
+:where(textarea, select, input:is(:not([type]), [type="text"], [type="search"], [type="url"], [type="email"], [type="password"], [type="tel"], [type="number"])):focus-visible {
+  outline-offset: var(--hm-field-focus-offset);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --hm-field-focus-offset: -2px;
+  }
+}
+
+#chat .mes.selected {
+  --hm-reading-color: var(--hm-selected-body);
+  --hm-reasoning-text: var(--hm-selected-body);
+  --hm-reading-italic: var(--hm-selected-italic);
+  --hm-reading-underline: var(--hm-selected-underline);
+  --hm-dialogue: var(--hm-selected-dialogue);
+  --hm-reading-muted: var(--hm-selected-muted);
+  background-color: var(--hm-status-danger-bg);
+}
+
+#chat .mes.selected .mes_text {
+  color: var(--hm-normal-reading-color);
+}
+
+.text_pole::placeholder,
+textarea::placeholder,
+.select2-search__field::placeholder {
+  color: var(--hm-ui-muted) !important;
+  opacity: 1;
+}
+
+body .highlighted {
+  color: var(--hm-reading-color);
+  background-color: var(--hm-mark-bg);
+}
+
+body .secretKeyManagerItem:not(.active) {
+  background-color: var(--hm-surface);
+}
+
+body .text_warning,
+#prompt-manager-reset-character,
+#completion_prompt_manager_popup .completion_prompt_manager_popup_entry_form_footer
+  #completion_prompt_manager_popup_entry_form_reset {
+  color: var(--hm-status-warning);
+}
+
+body .success {
+  color: var(--hm-success-text);
+}
+
+body .failure {
+  color: var(--hm-danger-text);
+}
+
+body .redOverlayGlow {
+  color: var(--hm-status-danger);
+}
+
+body .online_status_indicator {
+  background-color: var(--hm-status-danger);
+}
+
+body .online_status_indicator.success {
+  background-color: var(--hm-status-success);
+}
+
+#vertexai_service_account_status .fa-check-circle {
+  color: var(--hm-status-success) !important;
+}
+
+body .PastChat_cross:not(.disabled):is(:hover, :focus-visible) {
+  color: var(--fullred);
+  filter: drop-shadow(0 0 2px var(--fullred));
+}
+
+body .reverse_proxy_warning:not(small) {
+  --black70a: var(--hm-subtle-bg);
+}
+
+body .info-block.hint {
+  background-color: var(--hm-status-info-bg);
+}
+
+body .info-block.info {
+  background-color: var(--hm-status-warning-bg);
+}
+
+body .info-block.warning {
+  background-color: var(--hm-status-warm-bg);
+}
+
+body .info-block.error {
+  background-color: var(--hm-status-danger-bg);
+}
+
+#send_textarea,
+body .popup .popup-content > #qr--modalEditor > #qr--qrOptions > #qr--modal-executeProgress {
+  --progColor: var(--hm-status-info);
+  --progFlashColor: var(--hm-status-warm);
+  --progSuccessColor: var(--hm-status-success);
+  --progErrorColor: var(--hm-status-danger);
+  --progAbortedColor: var(--hm-status-warm);
+}
+
+#rightSendForm > div:not(.mes_send).stscript_btn:is(.stscript_pause, .stscript_continue) > .fa-solid {
+  color: var(--hm-checkbox-tick);
+  background-color: var(--hm-status-info);
+}
+
+#rightSendForm > div:not(.mes_send).stscript_btn.stscript_stop > .fa-solid {
+  color: var(--hm-checkbox-tick);
+  background-color: var(--hm-status-warm);
+}
+
+body[data-stscript-style="theme"] .popup .popup-content > #qr--modalEditor #qr--modal-messageHolder {
+  --ac-style-color-background: var(--hm-input-bg);
+  background-color: var(--hm-input-bg);
+
+  & :is(#qr--modal-messageSyntax, #qr--modal-messageSyntaxInner) { background-color: transparent; }
+}
+
+body .popup .popup-content > #qr--modalEditor {
+  & > #qr--main > .qr--labels > :is(label, .label)
+      #qr--modal-label ~ .qr--modal-switcherList .qr--modal-switcherItem :is(.qr--message, .qr--id) {
+    color: var(--hm-ui-muted);
+    opacity: 1;
+  }
+
+  & > #qr--qrOptions #qr--modal-executeButtons #qr--modal-execute,
+  &.qr--isExecuting.qr--isPaused > #qr--qrOptions #qr--modal-debugButtons .menu_button:not(#qr--modal-minimize, #qr--modal-maximize)#qr--modal-resume {
+    border-color: var(--hm-status-success);
+  }
+}
+
+body .popup .popup-content > #qr--modalEditor > #qr--qrOptions {
+  overflow-y: auto;
+
+  & #qr--modal-executeButtons #qr--modal-pause {
+    border-color: var(--hm-status-info);
+  }
+
+  & #qr--modal-executeButtons #qr--modal-stop {
+    border-color: var(--hm-status-warm);
+  }
+
+  & #qr--modal-executeProgress {
+    background-color: var(--hm-neutral-selection-bg);
+  }
+
+  & :is(#qr--modal-executeResult, #qr--modal-executeErrors) {
+    flex: 0 0 auto;
+    max-height: 30vh;
+  }
+
+  & #qr--modal-executeResult {
+    color: var(--hm-status-success);
+    background-color: var(--hm-status-success-bg);
+  }
+
+  & #qr--modal-executeErrors {
+    color: var(--hm-error-text);
+    background-color: var(--hm-status-danger-bg);
+  }
+
+  & #qr--modal-debugButtons .qr--modal-debugButton:not(.fa-solid)::after {
+    background-color: var(--SmartThemeBodyColor);
+  }
+
+  & #qr--modal-debugState {
+    color: var(--SmartThemeBodyColor);
+  }
+
+  & #qr--modal-debugState :is(.qr--scope, .qr--stack) .qr--title {
+    background-color: var(--hm-neutral-selection-bg);
+  }
+
+  & #qr--modal-debugState .qr--scope :is(.qr--var, .qr--macro, .qr--pipe):nth-child(2n + 1) :is(.qr--key, .qr--val) {
+    background-color: var(--hm-special-bg);
+  }
+
+  & #qr--modal-debugState .qr--scope :is(.qr--var, .qr--macro, .qr--pipe):nth-child(n) .qr--val:nth-child(2n) {
+    background-color: var(--hm-subtle-bg);
+  }
+
+  & #qr--modal-debugState .qr--scope :is(.qr--var, .qr--macro, .qr--pipe):nth-child(n) .qr--val:hover {
+    background-color: var(--hm-neutral-hover-bg);
+  }
+
+  & #qr--modal-debugState .qr--stack .qr--item:nth-child(2n + 1) :is(.qr--name, .qr--source) {
+    background-color: var(--hm-special-bg);
+  }
+
+  & #qr--modal-debugState .qr--stack .qr--item:nth-child(2n) :is(.qr--name, .qr--source) {
+    background-color: var(--hm-subtle-bg);
+  }
+}

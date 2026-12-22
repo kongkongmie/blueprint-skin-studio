@@ -29,13 +29,15 @@
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" fill="' + color +
       '"/><text x="30" y="40" font-size="28" font-family="serif" text-anchor="middle" fill="#fff">' + letter + '</text></svg>');
   }
-  function fillSample(doc) {
+  // 往样例的聊天区里放楼层：返回一个函数，给一条放一条
+  function sampleChat(doc) {
     var chat = doc.getElementById('chat'), template = doc.getElementById('sample-message').content.firstElementChild;
-    var add = function (o) {
+    return function (o) {
       var mes = doc.importNode(template, true), $m = function (s) { return mes.querySelector(s); };
       mes.setAttribute('mesid', o.id); mes.setAttribute('ch_name', o.name); mes.setAttribute('is_user', String(!!o.user)); mes.setAttribute('is_system', 'false');
       $m('.avatar img').src = avatarUrl(o.letter, o.color);
       $m('.name_text').textContent = o.name; $m('.timestamp').textContent = o.time; $m('.mesIDDisplay').textContent = '#' + o.id;
+      $m('.tokenCounterDisplay').textContent = o.tokens || ''; $m('.mes_timer').textContent = o.timer || '';
       $m('.mes_text').innerHTML = o.html;
       if (o.think) {
         mes.classList.add('reasoning'); $m('.mes_reasoning_header_title').textContent = '思考了一会儿'; $m('.mes_reasoning').textContent = o.think;
@@ -44,6 +46,9 @@
       chat.appendChild(mes);
       return mes;
     };
+  }
+  function fillSample(doc) {
+    var add = sampleChat(doc);
     add({ id: 12, name: '安娜', letter: '安', color: '#5b6577', time: '1873年2月10日 23:41', html: sampleReply(false), after: REAL_ACH_HTML + REAL_TL_HTML,
       think: '这里是酒馆原生的推理块，皮肤不应该改到它。' });
     add({ id: 13, name: '你', letter: '你', color: '#6d5a45', time: '1873年2月10日 23:43', user: true, html: SAMPLE_USER }).classList.add('last_mes');

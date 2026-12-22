@@ -31,6 +31,21 @@ const inStage = (page, fn, arg) => page.locator('#st-day').evaluate((frame, [cod
 const shot = (page, name) => shots && page.screenshot({ path: join(shots, `${name}.png`) });
 const sentinel = async (page) => { await page.waitForTimeout(500); return page.textContent('#sentinel'); };
 
+const themeReady = (page) => page.waitForFunction(() => { const doc = document.querySelector('#st-day').contentDocument; return doc?.querySelector('#custom-style')?.textContent && doc.querySelector('#chat .mes'); });
+async function openTheme() {
+  const page = await open();
+  await page.click('[data-kind=theme]'); await themeReady(page);
+  return page;
+}
+async function exportTheme(page) {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#t-export')]);
+  return JSON.parse(readFileSync(await file.path(), 'utf8'));
+}
+async function importTheme(page, json) {
+  await page.setInputFiles('#t-file', { name: 'theme.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(json)) });
+  await page.waitForTimeout(300);
+}
+
 const tests = {
   async 酒馆样例里四套示范都不串色() {
     const page = await open();
@@ -120,11 +135,66 @@ const tests = {
     assert.deepEqual(offline.errors, []);
     return page;
   },
+  async 酒馆皮肤调完能导出再导回来() {
+    const page = await openTheme();
+    for (const key of ['plain', 'mist', 'rouge', 'moss']) {
+      await page.click(`[data-tstart=${key}]`);
+      assert.equal(await page.locator('#theme-contrast .warn').count(), 0, key);
+      for (const view of ['chat', 'settings', 'world', 'characters']) {
+        await page.click(`[data-tview=${view}]`);
+        await shot(page, `酒馆-${key}-${view}`);
+      }
+      await page.click('[data-tview=chat]');
+    }
+    await page.fill('[data-th="day.canvas"]', '#dde4ee');
+    await page.fill('#t-name', '试 */ 一下'); await page.fill('#t-author', '@甲');
+    const look = () => inStage(page, (doc) => ['#chat', '#chat .mes', '#send_form'].map((s) => doc.defaultView.getComputedStyle(doc.querySelector(s)).backgroundColor).join());
+    await page.waitForTimeout(200);
+    const before = await look();
+    assert.match(before, /221, 228, 238/);
+    const json = await exportTheme(page), css = json.custom_css;
+    assert.match(css, /^\/\*\n原版：「晦明v42\.1」@honest_cc[^]*二改：「试 \* \/ 一下」@甲[^]*@芝士[^]*禁止用于任何商业用途/);
+    assert.ok(!css.includes('hm-font-popup'));
+
+    await page.click('#t-reset'); await importTheme(page, json);
+    assert.equal(await look(), before);
+    await page.fill('#t-author', '乙');
+    assert.match((await exportTheme(page)).custom_css, /」@甲 → 「[^」]*」@乙/);
+
+    // 在酒馆里手改过的，改动不能丢；删掉作者声明，导出时补回
+    await importTheme(page, { ...json, custom_css: css.replace('以下是二改', '手改过') });
+    assert.match(await page.textContent('#toast'), /在酒馆里又改过/);
+    await page.fill('#t-css', '#chat{color:red}');
+    assert.match((await exportTheme(page)).custom_css, /@honest_cc[^]*#chat\{color:red\}/);
+    await importTheme(page, { kind: 'blueprint-skin', name: 'x' });
+    assert.match(await page.textContent('#toast'), /切到「蓝图」/);
+    return page;
+  },
+  async 蓝图和酒馆两边各存各的() {
+    const page = await open();
+    await page.fill('#f-name', '蓝图这边');
+    await page.click('[data-kind=theme]'); await themeReady(page);
+    await page.fill('#t-name', '酒馆这边'); await page.waitForTimeout(400);
+    await page.click('#t-undo'); await page.click('#t-undo');
+    assert.equal(await page.getAttribute('.app', 'data-kind'), 'skin');   // 再往前撤就是蓝图那边的改动
+    await page.fill('#f-name', '蓝图又改'); await page.click('[data-kind=theme]'); await themeReady(page);
+    await page.fill('#t-name', '酒馆又改'); await page.waitForTimeout(400);
+    await page.reload(); await themeReady(page);
+    assert.equal(await page.inputValue('#t-name'), '酒馆又改');
+    await page.click('[data-kind=skin]');
+    await page.waitForFunction(() => document.querySelector('#st-day').contentDocument?.querySelector('.fh-skin-credit'));
+    assert.equal(await page.inputValue('#f-name'), '蓝图又改');
+    assert.match(await sentinel(page), /零串色/);
+    return page;
+  },
   async 手机上打开工坊() {
     const page = await open(home, { width: 390, height: 800 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.locator('#stage').scrollIntoViewIfNeeded();
     await shot(page, '工坊-手机');
+    await page.click('[data-kind=theme]'); await themeReady(page);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await shot(page, '工坊-手机-酒馆');
     return page;
   },
 };
