@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="zh-CN"><head><style id="bp-bpx-hide">.bpx-head,.bpx-code,.bpx-fold,.bpx-pill{display:none}</style><style id="bp-skin-css"></style><style id="bp-tone-css"></style><style id="bpx-polish"></style><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>选项美化</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Allura&family=Caveat:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://fontsapi.zeoseven.com/802/main/result.css"><style>:root{--main-font:'YShi-Written',cursive;--header-font:'Allura',cursive;--container-width:550px;--border-radius:4px;--base-font-size:1.1em;--header-font-size:2em;--text-color:#cac3b7;--header-text-color:rgba(255,255,255,0.6);--divider-color:rgba(255,255,255,0.2);--glow-color:rgba(237,209,140,0.5);--inner-bg-color:rgba(0,0,0,0.1);--bg-texture-opacity:0.1;--base-shadow-color:rgba(0,0,0,0.15);--transition-speed:0.3s;--collapse-speed:0.6s;--theme-change-speed:0.8s;--ripple-color:rgba(104,226,226,0.05);--ripple-duration:0.3s;--paper-bg-image:url('https://i.postimg.cc/DZbjkx5J/meow.png');--cat-color:rgba(255,255,255,0.25);--toggle-color:rgba(255,255,255,0.55);--toggle-bg:rgba(255,255,255,0.05);--toggle-border:rgba(255,255,255,0.15)}.post-it-container.light-mode{--text-color:#5e554b;--header-text-color:rgba(73,63,53,0.62);--divider-color:rgba(88,74,59,0.22);--glow-color:rgba(204,160,82,0.38);--inner-bg-color:rgba(255,255,255,0.28);--bg-texture-opacity:0.07;--base-shadow-color:rgba(73,60,46,0.16);--ripple-color:rgba(75,156,156,0.08);--cat-color:rgba(73,63,53,0.32);--toggle-color:rgba(73,63,53,0.62);--toggle-bg:rgba(255,255,255,0.32);--toggle-border:rgba(88,74,59,0.18)}body{display:flex;justify-content:center;padding:2em 20px;margin:0;font-family:var(--main-font);font-size:var(--base-font-size);line-height:1.2;color:var(--text-color);background-color:transparent;transition:color var(--theme-change-speed) ease}.post-it-container{max-width:var(--container-width);width:100%;position:relative;padding:3.5em .8em 1.5em;cursor:pointer;color:var(--text-color);background-color:transparent;border-radius:var(--border-radius);box-shadow:0 0 6px 2px var(--base-shadow-color);transition:transform var(--transition-speed) ease,color var(--theme-change-speed) ease}.post-it-container::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;border-radius:inherit;pointer-events:none;background-image:var(--paper-bg-image);background-position:left top;background-repeat:repeat;opacity:var(--bg-texture-opacity);box-shadow:inset 0 0 2px var(--text-color);transition:box-shadow var(--theme-change-speed) ease,opacity var(--theme-change-speed) ease}.corner-text{position:absolute;z-index:3;font-family:var(--header-font);font-size:var(--header-font-size);color:var(--header-text-color);user-select:none;text-shadow:0 0 2px transparent;transition:text-shadow var(--theme-change-speed) ease,color var(--theme-change-speed) ease}.cat-kaomoji{bottom:10px;left:50%;transform:translateX(-50%);font-family:Sans-Serif;font-size:15px;color:var(--cat-color);transition:color var(--theme-change-speed) ease}.theme-toggle{position:absolute;top:14px;right:14px;z-index:4;width:30px;height:30px;padding:0;border:1px solid var(--toggle-border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--toggle-bg);color:var(--toggle-color);font-family:Sans-Serif;font-size:15px;line-height:1;box-shadow:0 0 3px var(--base-shadow-color);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);transition:color var(--theme-change-speed) ease,background-color var(--theme-change-speed) ease,border-color var(--theme-change-speed) ease,box-shadow .3s ease,transform .3s ease}.theme-toggle:hover{transform:rotate(12deg) scale(1.08);box-shadow:0 0 6px var(--glow-color)}.corner-info{top:20px;left:50%;transform:translateX(-50%);white-space:nowrap}.post-it-container:hover .corner-text{text-shadow:-1px -1px 4px var(--glow-color),1px 1px 4px var(--glow-color)}.post-it-collapsible{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--collapse-speed) ease-out;position:relative;z-index:2}.post-it-collapsible.open{grid-template-rows:1fr}.content-wrapper{overflow:hidden;min-height:0;padding-top:1em;border-top:2px dashed var(--divider-color);transition:border-color var(--theme-change-speed) ease}.post-it-collapsible.open .content-wrapper{overflow:visible;transition:overflow 0s linear var(--collapse-speed)}#options-container{padding-bottom:.5em}.clickable-text{cursor:pointer;padding:.75em;border-radius:4px;margin-bottom:.5em;border:2px ridge var(--divider-color);box-shadow:0 0 1px rgba(0,0,0,0.2);background-color:var(--inner-bg-color);opacity:0;pointer-events:none;position:relative;overflow:hidden;z-index:1;transition:opacity var(--theme-change-speed) ease-out .4s,transform .4s ease,box-shadow .4s ease,border-color var(--theme-change-speed) ease,background-color var(--theme-change-speed) ease}.post-it-collapsible.open .clickable-text{opacity:1;pointer-events:auto}.post-it-collapsible.open .clickable-text:hover{box-shadow:0 4px 8px rgba(0,0,0,0.2);transform:translate(10%,-4px);z-index:5}ul,li{list-style-type:none;padding-left:0;margin:0}.clickable-text li{position:relative;z-index:2}@keyframes ripple{from{transform:translate(-50%,-50%) scale(0);opacity:1}to{transform:translate(-50%,-50%) scale(2.5);opacity:0}}.clickable-text::before{content:'';position:absolute;top:0;left:100%;width:100%;padding-top:100%;border-radius:50%;background-color:var(--ripple-color);transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;z-index:1;animation:none}.post-it-collapsible.open .clickable-text:hover::before{animation:ripple var(--ripple-duration) ease-out forwards}</style><style id="bp-reading-flow">body{overflow-wrap:anywhere}img,video{max-width:100%;height:auto}table{max-width:100%;display:block;overflow-x:auto}th,td{overflow-wrap:anywhere}</style>
+<style id="bp-align">/* V0.9.6.6 对齐：卡片贴正文区左边、最宽 680；选项用和其他模块一样的正文字体（字号仍跟 - / + 按钮） */
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) #post-it-card{margin-left:0!important;margin-right:auto!important;max-width:none!important;box-sizing:border-box}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) #post-it-card .clickable-text,html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) #post-it-card .clickable-text li{font-family:var(--k-sans)!important;font-style:normal!important;letter-spacing:.02em}
+html[data-bp-skin][data-bp-tone="tide"] #post-it-card .clickable-text,html[data-bp-skin][data-bp-tone="tide"] #post-it-card .clickable-text li{font-size:14px;line-height:1.75;color:var(--k-ink)}
+</style>
+</head><body><div class="post-it-container dark-mode" id="post-it-card"><div class="bpx-head" aria-hidden="true"><span class="bpx-pill">BRANCH</span><span class="bpx-title">剧情分支</span><span class="bpx-meta"></span><span class="bpx-right"></span><span class="bpx-chev" aria-hidden="true"></span></div><button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换日夜模式" title="切换日夜模式">☾</button><div class="corner-info corner-text">Choose · Sth.</div><div class="post-it-collapsible" id="collapsible-content"><div class="content-wrapper"><div id="options-container"></div></div></div><div class="cat-kaomoji corner-text">ฅ(^・ω・^)ฅ</div></div><div id="raw-options-data" style="display:none">A. 安娜向他道谢，顺口问他母亲坐的是哪一节车厢。
+B. 渥伦斯基把两百卢布交给站长，说是给看道工的家人。
+C. 斯季瓦挤过人群，嚷着在找妹妹。
+D. 安娜发现他一直站在原地看着她。
+E. 暴风雪忽然大起来，月台上的灯一盏盏晃。
+F. 她上了马车，隔着结霜的窗又看了他一眼。
+
+</div><script>
+(() => {
+    // 保存选择器的日夜配色，供新建消息读取。
+    const THEME_KEY = 'mom-super-meow-selector:color-mode';
+    // V0.6.4：日夜和序言、题记、远景等共用 mom-beautify-theme（day / night）；旧键只在新键没值时读
+    const SHARED_KEY = 'mom-beautify-theme';
+    const readTheme = () => {
+        try {
+            const shared = window.localStorage.getItem(SHARED_KEY);
+            if (shared === 'day') return 'light';
+            if (shared === 'night') return 'dark';
+            const mode = window.localStorage.getItem(THEME_KEY);
+            if (mode === 'light' || mode === 'dark') return mode;
+            const c = parent.getComputedStyle(parent.document.body).getPropertyValue('--SmartThemeBodyColor');
+            const m = c && c.match(/[\d.]+/g);
+            if (m && m.length >= 3) return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > 0.5 ? 'dark' : 'light';
+            return 'dark';
+        } catch {
+            return 'dark';
+        }
+    };
+    window.addEventListener('storage', event => {
+        if (event.key !== SHARED_KEY || (event.newValue !== 'day' && event.newValue !== 'night')) return;
+        applyTheme(document.getElementById('post-it-card'), document.getElementById('theme-toggle'), event.newValue === 'day' ? 'light' : 'dark');
+    });
+    const applyTheme = (card, toggle, mode) => {
+        if (!card)
+            return;
+        const light = mode === 'light';
+        card.classList.toggle('light-mode', light);
+        card.classList.toggle('dark-mode', !light);
+        if (!toggle)
+            return;
+        const label = light ? '切换为深色模式' : '切换为浅色模式';
+        toggle.innerHTML = light ? "<svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12.9 9.6A5.5 5.5 0 0 1 6.4 3.1 5.5 5.5 0 1 0 12.9 9.6Z\"/></svg>" : "<svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"8\" cy=\"8\" r=\"2.5\"/><path d=\"M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.4 3.4l.7.7M11.9 11.9l.7.7M3.4 12.6l.7-.7M11.9 4.1l.7-.7\"/></svg>";
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+    };
+    // 在首次绘制前恢复卡片配色和按钮状态。
+    applyTheme(document.getElementById('post-it-card'), document.getElementById('theme-toggle'), readTheme());
+    document.addEventListener('DOMContentLoaded', function () {
+        function e() {
+            const t = {
+                card: document.getElementById('post-it-card'),
+                collapsibleContent: document.getElementById('collapsible-content'),
+                optionsContainer: document.getElementById('options-container'),
+                rawData: document.getElementById('raw-options-data'),
+                themeToggle: document.getElementById('theme-toggle')
+            };
+            if (!t.card || !t.rawData || !t.optionsContainer)
+                return void console.error('Post-it card essential elements not found.');
+            o(t.rawData, t.optionsContainer), n(t);
+        }
+        function o(e, t) {
+            const o = e.textContent.trim().split(/\r?\n/).filter(e => '' !== e.trim());
+            o.forEach(e => {
+                const o = e.trim().replace(/^[A-Z]\.\s*/i, '');
+                if (o) {
+                    const e = document.createElement('div');
+                    e.className = 'clickable-text', e.setAttribute('data-action', o), e.innerHTML = `<li>${ o }</li>`, e.addEventListener('click', function () {
+                        const e = this.getAttribute('data-action');
+                        try {
+                            const t = window.parent.document.querySelector('#send_textarea'), o = window.parent.triggerSlash;
+                            if (t) {
+                                const n = t.value + e;
+                                o ? o(`/setinput ${ n }`) : (t.value = n, t.dispatchEvent(new Event('input', { bubbles: !0 })));
+                            } else
+                                o && o(`/setinput ${ e }`);
+                        } catch (e) {
+                            console.error('Error setting input text:', e);
+                        }
+                    }), t.appendChild(e);
+                }
+            });
+        }
+        function n(e) {
+            const {
+                card: t,
+                collapsibleContent: o,
+                optionsContainer: n,
+                themeToggle: i
+            } = e;
+            if (i)
+                i.addEventListener('click', event => {
+                    event.stopPropagation();
+                    const mode = t.classList.contains('light-mode') ? 'dark' : 'light';
+                    applyTheme(t, i, mode);
+                    try {
+                        window.localStorage.setItem(THEME_KEY, mode);
+                        window.localStorage.setItem(SHARED_KEY, mode === 'light' ? 'day' : 'night');
+                    } catch {
+                    }
+                });
+            t.addEventListener('click', e => {
+                const t = [...n.querySelectorAll('.clickable-text')].some(t => t && t.contains(e.target));
+                t || o.classList.toggle('open');
+            });
+        }
+        e();
+    });
+})();
+</script><script>(function(){var c=document.getElementById("options-container"),h=document.querySelector(".bpx-head");if(!c||!h)return;function f(){var o=c.querySelectorAll(".clickable-text"),m=h.querySelector(".bpx-meta"),r=h.querySelector(".bpx-right");if(m)m.textContent=o.length?o[0].textContent.trim():"";if(r)r.textContent=o.length?o.length+" 条":"";}f();new MutationObserver(f).observe(c,{childList:true});})();</script>
+<style id="bp-branch-font-css">
+html[data-bp-branch-font] #post-it-card .clickable-text,html[data-bp-branch-font] #post-it-card .clickable-text li{font-size:var(--bp-branch-font-size)!important}
+.bp-branch-font{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:4px 8px;color:var(--k-ink3,currentColor);cursor:default}
+#post-it-card .bp-branch-font>button{box-sizing:border-box;display:grid!important;place-items:center;flex:0 0 28px;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;margin:0!important;padding:0!important;border:1px solid var(--k-line2,#898989)!important;border-radius:50%!important;background:transparent!important;color:inherit;line-height:0!important;font-size:0!important;transform:none!important;box-shadow:none!important;transition:color .18s,border-color .18s,background .18s;cursor:pointer}
+#post-it-card .bp-branch-font>button svg{display:block;width:12px;height:12px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#post-it-card .bp-branch-font>button::after{content:none!important;display:none!important}
+#post-it-card .bp-branch-font>button:hover{background:var(--k-acc-soft,#8882)!important;border-color:var(--k-acc,currentColor)!important;color:var(--k-acc,currentColor)}
+#post-it-card .bp-branch-font>button:focus-visible{outline:2px solid var(--k-acc,currentColor);outline-offset:3px}
+#post-it-card .bp-branch-font>button:disabled{opacity:.35;cursor:default}
+html:not([data-bp-skin="original"]) #post-it-card>.bpx-head{grid-template-areas:"pill title right chev" "sub sub tools tools"!important;padding-right:12px!important;column-gap:8px;row-gap:6px}
+html[data-bp-skin="kongming"] #post-it-card>.bpx-head{padding-right:2px!important}
+html:not([data-bp-skin="original"]) #post-it-card .bpx-head>.bp-branch-font{grid-area:tools;justify-self:end;align-self:center;padding:0;gap:6px}
+html:not([data-bp-skin="original"]) #post-it-card .bpx-sub{padding:0;min-height:28px;display:block!important;align-content:center;-webkit-line-clamp:unset}
+html:not([data-bp-skin="original"]) #post-it-card .bp-branch-font .theme-toggle{position:static!important;inset:auto!important;opacity:1!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+</style><script id="bp-branch-font-js">
+(function(){
+  const KEY='blueprint-branch-font-size',root=document.documentElement;
+  function init(){
+    const options=document.getElementById('options-container'),head=document.querySelector('#post-it-card>.bpx-head');if(!options||!head)return;
+    const theme=document.getElementById('theme-toggle'),themeHome=theme?.parentNode,themeNext=theme?.nextSibling;
+    const bar=document.createElement('div');bar.className='bp-branch-font';bar.setAttribute('role','group');bar.setAttribute('aria-label','分支选项字号');
+    bar.innerHTML='<button type="button" data-font-step="-1" aria-label="缩小选项字号" title="缩小选项字号"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h10"/></svg></button><button type="button" data-font-step="1" aria-label="放大选项字号" title="放大选项字号"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10"/></svg></button>';
+    function read(){try{const raw=localStorage.getItem(KEY);if(raw===null)return null;const n=Number(raw);return Number.isFinite(n)&&n>=10&&n<=28?n:null;}catch{return null;}}
+    function current(){return parseFloat(getComputedStyle(options.querySelector('li')||options).fontSize);}
+    function apply(){
+      if(root.dataset.bpSkin==='original'){if(theme&&theme.parentNode===bar)themeHome.insertBefore(theme,themeNext?.parentNode===themeHome?themeNext:null);if(bar.parentNode!==options.parentNode)options.parentNode.insertBefore(bar,options);}else{if(bar.parentNode!==head)head.appendChild(bar);if(theme&&theme.parentNode!==bar){theme.style.top='';bar.appendChild(theme);}}
+      const size=read();if(size===null){root.removeAttribute('data-bp-branch-font');root.style.removeProperty('--bp-branch-font-size');}else{root.setAttribute('data-bp-branch-font','');root.style.setProperty('--bp-branch-font-size',size+'px');}
+      const value=size===null?current():size;bar.querySelector('[data-font-step="-1"]').disabled=value<=10;bar.querySelector('[data-font-step="1"]').disabled=value>=28;
+    }
+    bar.addEventListener('click',function(event){event.stopPropagation();const button=event.target.closest('[data-font-step]');if(!button)return;try{localStorage.setItem(KEY,String(Math.max(10,Math.min(28,Math.round(((read()??current())+Number(button.dataset.fontStep))*10)/10))));}catch{}apply();});
+    bar.addEventListener('pointerdown',event=>event.stopPropagation());
+    addEventListener('storage',event=>{if(!event.key||event.key===KEY||event.key==='blueprint-ui-skin')apply();});apply();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+</body></html>

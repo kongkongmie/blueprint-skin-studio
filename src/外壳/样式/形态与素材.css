@@ -1,0 +1,35 @@
+/* V1.6.2 形态 / 素材 */
+.tabs{overflow-x:auto;scrollbar-width:none}.tab{white-space:nowrap;flex:1 0 auto;justify-content:center}.st-card b{font-size:12px}.tabs::-webkit-scrollbar{display:none}
+.cards.c5{grid-template-columns:repeat(5,1fr)}
+.sh{height:44px;border-radius:7px;background:#f6f4ef;border:1px solid #e3ded4;position:relative;overflow:hidden}
+.pick.on .sh{border-color:var(--ui-acc)}
+.sh i,.sh::before,.sh::after{content:"";position:absolute;display:block}
+.sh-h0::before{left:0;right:0;top:0;height:11px;background:#dcd5c8}.sh-h0 i{left:5px;top:3px;width:16px;height:5px;border-radius:2px;background:#3d5a80}
+.sh-h1::before{left:0;right:0;top:0;height:14px;background:#dcd5c8}.sh-h1 i{left:50%;top:4px;width:22px;margin-left:-11px;height:6px;border-radius:2px;background:#3d5a80}
+.sh-h2::before{left:0;top:0;bottom:0;width:11px;background:#dcd5c8}.sh-h2 i{left:4px;top:5px;width:3px;height:22px;border-radius:2px;background:#3d5a80}
+.sh-h3::before{left:0;right:0;top:0;height:24px;background:linear-gradient(120deg,#e8b8c8,#b8cfe8)}.sh-h3 i{left:5px;top:14px;width:22px;height:6px;border-radius:2px;background:#3d5a80}
+.sh-n0::after{left:0;right:0;bottom:0;height:9px;background:#dcd5c8}.sh-n0 i{left:6px;right:6px;bottom:3px;height:3px;background:repeating-linear-gradient(90deg,#3d5a80 0 6px,transparent 6px 12px)}
+.sh-n1::after{left:0;right:0;top:0;height:9px;background:#dcd5c8}.sh-n1 i{left:6px;right:6px;top:3px;height:3px;background:repeating-linear-gradient(90deg,#3d5a80 0 6px,transparent 6px 12px)}
+.sh-n2::after{left:20%;right:20%;bottom:5px;height:9px;border-radius:9px;background:#fff;box-shadow:0 2px 6px #0003}.sh-n2 i{left:28%;right:28%;bottom:8px;height:3px;z-index:1;background:repeating-linear-gradient(90deg,#3d5a80 0 5px,transparent 5px 10px)}
+.sh-c i{left:9px;right:9px;top:9px;bottom:9px;background:#fff;border:1px solid #cfc8bb;border-radius:5px}
+.sh-c1 i{background:none;border:0;border-bottom:1px solid #b9b2a5;border-radius:0}
+.sh-c2 i{border-style:dashed;-webkit-mask:radial-gradient(circle 4px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.sh-c3 i{border-radius:2px;box-shadow:2px 2px 0 -1px #fff,2px 2px 0 0 #cfc8bb,4px 4px 0 -1px #fff,4px 4px 0 0 #cfc8bb}
+.sh-c4 i{border:1.5px solid #26292e;box-shadow:3px 3px 0 #26292e}
+.order{list-style:none;margin:0;padding:0;display:grid;gap:5px;counter-reset:o}
+.order li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--ui-line);border-radius:9px;background:#fff;font-size:12.5px;counter-increment:o}
+.order li::before{content:counter(o);font:11px var(--ui-mono);color:var(--ui-ink3);min-width:12px}
+.order li.off{opacity:.5}.order li .nm{flex:1;min-width:0}
+.order li .mv{border:1px solid var(--ui-line);background:#fff;border-radius:6px;width:26px;height:24px;font-size:12px;color:var(--ui-ink2)}
+.order li .mv:disabled{opacity:.3}
+.asset{display:grid;gap:6px;padding:10px;border:1px solid var(--ui-line);border-radius:10px;background:#fff}
+.asset.bad{border-color:var(--ui-red);box-shadow:0 0 0 3px #d6454520}
+.asset-h{display:flex;align-items:center;gap:8px}.asset-h b{font-size:12.5px}.asset-h small{font-size:11px;color:var(--ui-ink3);flex:1;min-width:0}
+.asset-row{display:flex;gap:6px;align-items:center}.asset-row .in{flex:1;min-width:0;font:12px var(--ui-mono);padding:6px 8px}
+.asset-th{flex:none;width:34px;height:34px;border-radius:7px;border:1px solid var(--ui-line);background:#f3f1ec center/cover no-repeat;display:grid;place-items:center;font:600 13px var(--ui-serif,serif);color:var(--ui-ink3)}
+.asset-st{font-size:11px;color:var(--ui-ink3)}.asset-st.ok{color:var(--ui-ok)}.asset-st.warn{color:#9a6200}.asset-st.err{color:var(--ui-red)}
+.asset-ctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:11.5px;color:var(--ui-ink2)}
+.asset-ctl label{display:inline-flex;align-items:center;gap:5px}.asset-ctl select{font-size:11.5px;padding:2px 4px;border:1px solid var(--ui-line);border-radius:6px;background:#fff}
+.asset-ctl input[type=range]{width:90px;accent-color:var(--ui-acc)}.asset-ctl output{font:11px var(--ui-mono);min-width:30px}
+.asset-grp{font:600 11px var(--ui-mono);letter-spacing:.12em;color:var(--ui-acc);margin:6px 0 -2px}
+.icons5{display:grid;grid-template-columns:1fr;gap:6px}

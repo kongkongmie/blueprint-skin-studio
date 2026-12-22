@@ -1,0 +1,62 @@
+<div class="modal" id="m-help" role="dialog" aria-modal="true" aria-labelledby="m-help-t">
+  <div class="box guide-box">
+    <header><span id="m-help-t">📖 蓝图皮肤工坊 · 使用说明</span><button class="btn sm ghost" data-close>✕</button></header>
+    <nav class="guide-tabs" id="guide-tabs" role="tablist">
+      <button type="button" class="guide-tab on" data-gt="start">✨ 快速上手</button>
+      <button type="button" class="guide-tab" data-gt="ai">🤖 让 AI 帮你做皮肤</button>
+      <button type="button" class="guide-tab" data-gt="pitfalls">⚠️ 避坑红线（技术规范）</button>
+    </nav>
+    <div class="bd guide-bd" id="guide-bd">
+      <section class="guide-pane on" data-gp="start">
+        <div class="note info"><b>这里是纯前端皮肤工作室</b>：无需安装，支持在线自动同步更新；草稿自动保存在当前浏览器的本地存储中，皮肤包只含样式数据与沙箱 CSS，不含任何脚本。</div>
+        <div class="guide-sec">
+          <h4>四步做完并发布一套皮肤</h4>
+          <div class="guide-step"><span class="num">1</span><div><b>选起点、填署名（A 页）</b><p>在顶部点一套色卡起步，或点「📂 导入二改」「📋 粘贴」载入已有皮肤。填好皮肤名称和 <b>@创作者署名</b>（导出必填），选择底板骨架（空明极简 / 汐光珠光 / 利落纸卡）、圆角、字体与角标。</p></div></div>
+          <div class="guide-step"><span class="num">2</span><div><b>调日夜两套色板（B 页）</b><p>每态共 8 个核心色 + 卡片不透明度，其余衍生变量由引擎自动计算。只会配日间色可点「☀️→🌙 由日间色推算夜间」，再用右边「🌗 日夜同屏」与对比度小助手检查可读性。</p></div></div>
+          <div class="guide-step"><span class="num">3</span><div><b>形态改版、素材与自由贴纸（C / D / F 页）</b><p>C 页调整顶栏、导航栏、卡片形状与 TOP 卡内部排版；D 页挂背景图、横幅、图标、网络字体；F 页可直接把图片拖到右侧面板随意摆贴纸。<b>注意</b>：本地图仅作预览，正式导出 <code>.bpskin.json</code> 前请换成 <code>https://</code> 公链；想写进阶 CSS 可去 E 页并留意实时安检雷达。</p></div></div>
+          <div class="guide-step"><span class="num">4</span><div><b>导出皮肤包、导入蓝图本体实测 &amp; 分享长图</b><p>点「⬇ 导出皮肤包」保存 <code>.bpskin.json</code>，到酒馆 <b>蓝图主脑 → 综合设置 → 外观 → 自定义皮肤工坊与管理</b> 导入实测。确认效果满意后，可点「🖼️ 分享长图」一键导出带日夜对比和色卡的高清 PNG 长图。</p></div></div>
+        </div>
+        <div class="note warn"><b>重要：发布前务必导入酒馆「蓝图本体」实际确认并多轮修改！</b>工坊预览只是仿真样板；请把导出的 <code>.bpskin.json</code> 装进酒馆真实蓝图预设，到实际对话里逐一检查：<b>主脑全部 5 个子页</b>、<b>各类对话美化卡</b>（10 顶栏 / 11 LOG / 12 起雾远景 / 13 思考 / 15 分支与 15b 悬浮窗 / 17 剧场 / 24 段评 / 时间线 / 成就与图鉴弹窗）、<b>日夜切换</b>、<b>不同酒馆壁纸底色</b>以及<b>手机窄屏</b>。看到穿帮、融底或手感欠佳的细节就回去反复微调几轮。</div>
+        <div class="note ok">右上角「🛡 酒馆原生界面 · 零串色」是实时哨兵：每次改动都会对比皮肤开关前后酒馆原生的顶栏、正文、对白、推理块、输入框和 <code>--SmartTheme*</code> 变量，确认一丝不碰原生界面。</div>
+        <div class="guide-bar">
+          <button type="button" class="btn share" data-gt-go="ai">🤖 去复制 AI 制皮提示词 →</button>
+          <button type="button" class="btn" data-gt-go="pitfalls">⚠️ 查看 DIY 避坑红线 →</button>
+          <button type="button" class="btn" data-dl-studio title="下载纯净单文件「蓝图皮肤工坊.html」，支持离线使用或发给 AI 做参考">📥 下载本地工坊 (.html)</button>
+        </div>
+      </section>
+
+      <section class="guide-pane" data-gp="ai">
+        <div class="note info"><b>轻量调色可直接发提示词，深度 DIY 推荐下载本页 HTML 一起给 AI（不要只丢网址）</b>：如果只改配色与形态，复制下面提示词发给 AI 就能做出可用的 <code>.bpskin.json</code>；如果要写高完成度的 <code>diy</code> 排版重绘，建议下载本地 <code>蓝图皮肤工坊.html</code> 一并交给 AI 按需查阅，并在导入酒馆蓝图本体后多轮微调打磨。</div>
+        <div class="guide-sec">
+          <h4>使用 AI 制皮的前置准备与 5 步实战流程</h4>
+          <div class="guide-step"><span class="num">1</span><div><b>选一个趁手的 AI 工具</b><p><b>网页版 AI</b>（Claude / Gemini / ChatGPT）可直接对话生成 JSON，也支持上传下载好的 HTML 附件参考；<b>本地工程 AI</b>（如 Claude Code、Antigravity、Codex、Cursor）还能直接检索本地工坊源码、实机跑编译并看图修改，最适合做重度 DIY 皮肤。</p></div></div>
+          <div class="guide-step"><span class="num">2</span><div><b>要不要给 AI 看工坊和蓝图本体？（关键）</b><p>① <b>推荐下载工坊单文件给 AI（不要只丢网址）</b>：大多数网页版 AI 访问网址时只抓文字版 HTML，会自动剥离 <code>&lt;script&gt;</code> 并截断近 400KB 的代码，看不到核心引擎和真实 DOM；而用浏览器 <code>Ctrl+S</code> 也容易混入临时草稿状态。直接点下面 <b>「📥 下载本地工坊 (.html)」</b> 保存纯净单文件，和提示词一起上传给 AI（或放本地工作目录，提示词会指引它按需检索 <code>BP_SKIN_CORE</code>、清洗器 <code>sanitizeAndScopeCss</code> 与真实 DOM，不要整份通读）。<br>② <b>一般不用传整份蓝图预设本体 JSON</b>：预设体积很大且多为剧情设定，提示词与工坊已覆盖同源结构；只有当工坊看着正常、导入酒馆本体却有局部偏差时，再把酒馆实机截图或 <code>F12</code> 节点样式摘录发给 AI 排查。</p></div></div>
+          <div class="guide-step"><span class="num">3</span><div><b>准备好需求描述、参考图与外链素材（可选）</b><p>写清楚 3～5 句风格关键词（如「冬夜车站、墨绿配暖金、复古刊物感」「薄荷冰晶、半透明柔光」）、日夜分别的色调偏好、皮肤名和你的 <code>@署名</code>，有喜欢的海报/界面截图一并传给 AI 效果更好。纯靠调色 + 形态 + 内联小 SVG + CSS 就能出精品；如需插画/贴纸外链，请提前传到<b>公开免鉴权 HTTPS 图床</b>（如 GitHub raw、Catbox 等，避免防盗链与 base64）。</p></div></div>
+          <div class="guide-step"><span class="num">4</span><div><b>先回工坊做第一道体检</b><p>把 AI 给的 JSON 从工坊顶部「📋 粘贴」载入：① 看 E 页安检雷达是否 <b>0 拦截</b>、右上角是否 <b>🛡 零串色</b>；② 分别切 <b>日间 / 夜间</b>、切换 <b>深浅酒馆背景</b>，并用 <b>手机 390</b> 宽度检查是否挤字或溢出，先在工坊修掉基础错误。</p></div></div>
+          <div class="guide-step"><span class="num">5</span><div><b>务必导入酒馆「蓝图本体」实测，多轮微调打磨</b><p>AI 第一版通常只是初稿！请导出 <code>.bpskin.json</code> 装进酒馆真实蓝图预设，在真实对话里把主脑 5 页、折叠与展开态卡片（11 LOG 双壳、12 起雾远景按钮、15b 悬浮分支、24 段评浮层、成就图鉴与手机端）全部确认一遍。把不满意或穿帮处截图 / 点「🖼️ 分享长图」导图发回给 AI，按问题定点精修 <b>2～5 轮</b>，效果会远超一把盲出。</p></div></div>
+        </div>
+        <div class="note warn"><b>好皮肤都是磨出来的：千万别让 AI 生成一版就定稿！</b>工坊里 0 警告只代表语法通过，真正好看又顺手一定要导入酒馆蓝图本体实际确认，把截图与问题发回给 AI 多改几轮。</div>
+        <div class="guide-bar">
+          <button type="button" class="btn pri" id="b-copy-ai-prompt">📋 一键复制完整 AI 制皮提示词</button>
+          <button type="button" class="btn" id="b-dl-studio" data-dl-studio title="下载纯净单文件「蓝图皮肤工坊.html」，连同提示词一起发给 AI，或离线双击打开使用">📥 下载本地工坊 (.html)</button>
+          <span class="lbl" style="font-size:12px;color:var(--ui-ink3)">含：参考文件指引 + 需求填空 + Schema + 类名速查 + 全部技术避坑红线</span>
+        </div>
+        <pre class="guide-pre" id="ai-prompt-pre"></pre>
+      </section>
+
+      <section class="guide-pane" data-gp="pitfalls">
+        <div class="guide-bar">
+          <button type="button" class="btn" id="b-copy-pitfalls">📋 复制避坑红线（Markdown）</button>
+          <span class="lbl" style="font-size:12px;color:var(--ui-ink3)">与 AI 制皮提示词共用同一份技术规范</span>
+        </div>
+        <div class="guide-sec">
+          <div class="guide-md" id="pitfalls-md"></div>
+        </div>
+      </section>
+    </div>
+    <footer class="guide-foot">
+      <span class="hint">平常可点右上角「📖 使用说明」或工具栏「？」随时重开</span>
+      <button type="button" class="btn pri" data-close>开始制作</button>
+    </footer>
+  </div>
+</div>

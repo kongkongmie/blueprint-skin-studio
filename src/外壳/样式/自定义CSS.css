@@ -1,0 +1,29 @@
+/* DIY */
+.slots{display:flex;flex-wrap:wrap;gap:5px}
+.slot{border:1px solid var(--ui-line2);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;display:inline-flex;gap:5px;align-items:center}
+.slot.on{border-color:var(--ui-acc);background:var(--ui-acc);color:#fff}
+.slot .dot{width:6px;height:6px;border-radius:50%;background:#c9c3b8}
+.slot .dot.has{background:#3fa47b}
+.slot .w{font-size:10px;background:var(--ui-warn-bg);color:var(--ui-warn);border-radius:6px;padding:0 5px}
+textarea.code{font:12.5px/1.55 var(--ui-mono);min-height:200px;tab-size:2;white-space:pre;background:#1d2330;color:#e6edf6;border-color:#1d2330;caret-color:#ffd479}
+.code:focus{box-shadow:0 0 0 3px #35557f40}
+.code::placeholder{color:#7f8ba0}
+.radar{border-radius:11px;border:1px solid var(--ui-line);overflow:hidden}
+.radar-h{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:12.5px;font-weight:600;background:var(--ui-ok-bg);color:var(--ui-ok)}
+.radar.has-warn .radar-h{background:var(--ui-warn-bg);color:var(--ui-warn)}
+.radar-h .r-ic{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--ui-ok);font-size:11px;font-weight:700}
+.radar.has-warn .r-ic{background:#d19a1f}
+.radar-h .r-ic span{color:#fff}
+.radar ul{margin:0;padding:6px 10px 8px 28px;display:grid;gap:4px;background:#fffbf0;font-size:12px;color:#6e4708}
+.radar ul:empty{display:none}
+.radar li::marker{content:"⚠ ";color:#d19a1f}
+.out-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.out{margin:0;max-height:260px;overflow:auto;font:11.5px/1.5 var(--ui-mono);background:#f6f5f1;border:1px solid var(--ui-line);border-radius:9px;padding:9px 10px;white-space:pre-wrap;word-break:break-all;color:#3c4350}
+details.cheat{border:1px solid var(--ui-line);border-radius:10px;background:#fff}
+details.cheat>summary{cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--ui-ink2)}
+details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
+.ct table{border-collapse:collapse;width:100%}
+.ct td,.ct th{border-bottom:1px solid var(--ui-line);padding:4px 5px;text-align:left;vertical-align:top}
+.ct th{font-size:11px;color:var(--ui-ink3);font-weight:600}
+.ct code{font:11.5px var(--ui-mono);color:var(--ui-acc2);background:var(--ui-acc-soft);padding:0 4px;border-radius:4px;white-space:nowrap}
+.ct h4{margin:4px 0 0;font-size:12px}

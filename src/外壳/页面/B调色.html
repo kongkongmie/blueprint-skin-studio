@@ -1,0 +1,18 @@
+        <section class="pane" data-pane="b">
+          <div class="sec">
+            <h3><span class="tag">PALETTE</span>日间 / 夜间双态调色盘
+              <span class="seg" id="pal-seg" style="margin-left:auto"><button data-pm="both" class="on">并排</button><button data-pm="day">☀️ 日</button><button data-pm="night">🌙 夜</button></span></h3>
+            <p class="hint">每一态 8 个颜色 + 卡片不透明度。其余几十个变量（细线、柔光、阴影、芯片、段评色板……）由引擎按固定公式自动派生，预设里和这里算出来一模一样。</p>
+            <div class="pal" id="pal"></div>
+            <div class="assist">
+              <button class="btn sm" id="b-d2n" title="按日间色的色相，推一套耐看的夜间色">☀️→🌙 由日间色推算夜间</button>
+              <button class="btn sm" id="b-n2d" title="按夜间色的色相，推一套干净的日间色">🌙→☀️ 由夜间色推算日间</button>
+              <button class="btn sm ghost" id="b-fixc" title="只调亮度，把对比度过低的字色拉到能看清">◐ 一键修正对比度</button>
+            </div>
+          </div>
+          <div class="sec">
+            <h3><span class="tag">READ</span>看得清吗 · 对比度小助手</h3>
+            <div class="notes" id="contrast"></div>
+          </div>
+        </section>
+        <!-- ===== 模块 C：形态排版（V1.6.2） ===== -->

@@ -1,0 +1,14 @@
+        <section class="pane" data-pane="f">
+          <div class="sec">
+            <h3><span class="tag">STICKER</span>自由贴纸 · 拖到面板上</h3>
+            <div class="note info"><b>怎么贴：</b>把图片文件直接拖到右边的主脑面板上，或者在下面贴一个 https 链接。<b>挪位置</b>：在右边按住贴纸拖；<b>改大小</b>：拖贴纸右下角的蓝点。选中后按 <code>Delete</code> 删、<code>Ctrl+D</code> 复制、方向键微调。<br><b>位置怎么算：</b>贴在「面板」上的贴纸按一屏面板的比例定位，固定在屏幕上，不跟着内容滚动（预览里的面板和酒馆里一样是一屏高，滚动里面的内容就能看到效果）。贴在顶栏、导航栏上的就跟着那一条走。<b>想让贴纸一直挂在某张卡上</b>（比如工具箱的角、「写作设置」标题旁），吸附选「内容」，再在「跟着」里选那一块：工具箱换分页、上面的卡展开收起，它都待在那一块的同一个位置。只在首页显示，要主脑 V1.6.9 以上（旧主脑会当成离内容顶端的位置）。</div>
+            <p class="hint">贴纸会吸在面板、顶栏或导航栏最近的那个角上，位置和大小都按比例记——手机和电脑上都待在同一个地方。用上面的「预览宽度」两种都看一眼。最多 24 张。</p>
+            <div class="tb-row"><span class="lbl">预览宽度</span><span class="seg" id="stk-pw"><button data-w="" class="on">跟窗口</button><button data-w="390">手机 390</button><button data-w="620">电脑 620</button></span></div>
+            <div class="asset-row"><input class="in" id="stk-url" placeholder="https://… 贴纸图片链接（透明底 PNG / SVG / GIF 最好）" spellcheck="false" autocomplete="off"><button class="btn sm pri" id="stk-add">贴上</button><button class="btn sm ghost" id="stk-local" title="先用本机图片看效果（导出前要换成公链）">本地图</button><button class="btn sm ghost" data-gal-open title="登录 Discord 后列出你一键转过公链的图">☁ 我传过的图</button></div>
+            <div class="stk-list" id="stk-list"></div>
+            <div id="stk-ed"></div>
+            <div class="cloud-bar" id="cloud-f" hidden></div>
+            <div class="note warn">本地图只能预览。导出前要换成 https 公链：选中贴纸后在链接框里贴你自己的图床链接，或者用上面的「☁ 一键转公链」。</div>
+          </div>
+        </section>
+        <!-- ===== 模块 E：进阶 DIY ===== -->

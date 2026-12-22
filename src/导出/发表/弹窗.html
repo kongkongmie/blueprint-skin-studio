@@ -1,0 +1,33 @@
+<div class="modal" id="m-publish" role="dialog" aria-modal="true" aria-labelledby="m-pub-t">
+  <div class="box pub-box" id="pub-box" data-st="form">
+    <header><span id="m-pub-t">🚀 发表到皮肤广场</span><button class="btn sm ghost" data-close>✕</button></header>
+    <div class="bd pub-bd pub-s-form">
+      <div class="pub-ident"><b id="pub-name">—</b><i id="pub-author"></i><i id="pub-ver"></i><small>名称 / 署名 / 版本取自皮肤包，改名或署名请在左侧编辑器里改。<span id="pub-mode"></span></small></div>
+      <div class="pub-who" id="pub-who"><span>发布者：</span><img id="pub-who-av" alt="" hidden><b id="pub-who-nm">连接中…</b></div>
+      <div class="pub-foot-note">皮肤广场会公开显示你的 Discord 头像和显示名；皮肤署名仍按皮肤包里的作者名。发表要登录 Discord（会打开一个小窗）。</div>
+      <div class="pub-f"><label for="pub-summary">一句话简介 <span id="pub-summary-c">0/80</span></label><input class="in" id="pub-summary" maxlength="80" placeholder="一句话说清这套皮肤的气质"></div>
+      <div class="pub-f"><label for="pub-tags">标签（逗号分隔，最多 6 个，每个 ≤12 字）</label><input class="in" id="pub-tags" placeholder="例：极简, 夜间, 手账"></div>
+      <div class="pub-f"><label for="pub-intro">详细介绍 <span id="pub-intro-c">0/2000</span></label><textarea class="in" id="pub-intro" maxlength="2000" placeholder="用法、灵感、适用场景、注意事项……（纯文本，保留换行）"></textarea></div>
+      <div class="pub-f"><label>展示图片（第一张是封面，点别的图或拖过去就能换封面，最多 8 张）<span id="pub-imgcount">0/8</span></label>
+        <div class="pub-imgs" id="pub-imgs"></div>
+        <div class="pub-addrow"><button class="btn sm" id="pub-add" type="button">＋ 添加图片</button><button class="btn sm" id="pub-regen-all" type="button" title="用当前皮肤重新生成日间 / 夜间长图并加入列表">↻ 重新生成日/夜长图</button><input type="file" id="pub-file" accept="image/*" multiple hidden><input type="file" id="pub-file-one" accept="image/*" hidden></div>
+      </div>
+      <div class="note warn" id="pub-err" hidden></div>
+    </div>
+    <footer class="pub-s-form">
+      <span class="pub-sum" id="pub-sum"></span>
+      <button class="btn" data-close type="button">取消</button>
+      <button class="btn pri" id="pub-go" type="button">🚀 发表</button><button class="btn pri" id="pub-login" type="button" hidden>登录 Discord 后发表</button>
+      <div class="pub-foot-note" style="flex-basis:100%">发表即同意公开展示；同名同作者不会自动覆盖，要更新请从「我的发表」进入。</div>
+    </footer>
+    <div class="bd pub-bd pub-s-done">
+      <div class="note ok" id="pub-done-msg">已发表</div>
+      <div class="note info">以后登录同一个 Discord 账号，就能在『我的发表』里修改这套皮肤。</div>
+    </div>
+    <footer class="pub-s-done"><a class="btn pri" id="pub-see" href="https://home.lanleyuan.workers.dev/skins" target="_blank" rel="noopener">去广场看看 ↗</a></footer>
+    <div class="bd pub-bd pub-s-conn"><div class="note info">要更新已发表的皮肤，需要连接你的 Discord 账号：点下面的按钮会打开一个小窗（蓝乐园的登录中转页），连上后自动载入这套皮肤。</div><div class="note warn" id="pub-conn-err" hidden></div></div>
+    <footer class="pub-s-conn"><button class="btn" data-close type="button">取消</button><button class="btn pri" id="pub-conn-btn" type="button">连接账号并载入</button></footer>
+    <div class="bd pub-bd pub-s-off"><div class="note warn">离线版不能直接发表，请到线上工坊发表。</div><div>线上工坊：<a id="pub-online" target="_blank" rel="noopener"></a></div></div>
+    <footer class="pub-s-off"><button class="btn" data-close type="button">关闭</button><a class="btn pri" id="pub-online-btn" target="_blank" rel="noopener">打开线上工坊 ↗</a></footer>
+  </div>
+</div>

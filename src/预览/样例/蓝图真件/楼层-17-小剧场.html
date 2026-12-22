@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><style id="bp-bpx-hide">.bpx-head,.bpx-code,.bpx-fold,.bpx-pill{display:none}</style><style id="bp-skin-css"></style><style id="bp-tone-css"></style><style id="bpx-polish"></style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ========== 玻璃温室 · 纯文字剧场美化 ==========
+   日 → 夜 的换算原则：
+   1. 底色只降到深暮色，不降到黑（黑底会逼你用高饱和，变成霓虹）
+   2. 玻璃两边都是「白纱」，夜间只是薄一点 —— 深色填充不是玻璃，是板子
+   3. 极光位置与色相日夜完全一致，只调透明度
+   4. 文字色只改明度，不改色相
+   下面所有组件都走变量，没有一条 .night 专用规则
+   ================================================ */
+.greenhouse{
+  position:relative; overflow:hidden; isolation:isolate;
+  border-radius:24px 24px 24px 5px;
+  font-family:"Noto Sans SC",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13.6px; line-height:1.88;
+  color:var(--sp-ink);
+  transition:background .55s ease, color .55s ease;
+
+  /* ---------- 日间 ---------- */
+  --sp-bg:#E2E1F0;
+  --sp-ink:#191B2C;  --sp-muted:#666980;
+  --sp-glass:rgba(255,255,255,.30);      /* 玻璃白纱 */
+  --sp-edge:rgba(255,255,255,.75);       /* 描边 */
+  --sp-tint:rgba(255,255,255,.48);       /* 次级容器填充 */
+  --sp-tint-line:rgba(255,255,255,.85);
+  --sp-peach:#C85E3C; --sp-grape:#6B4BD0; --sp-mint:#0E7E6E; --sp-pulse:#CE2B52;
+  --sp-pulse-bg:rgba(206,43,82,.06); --sp-pulse-line:rgba(206,43,82,.22);
+  --sp-disp:"Bricolage Grotesque","Noto Sans SC",system-ui,sans-serif;
+  --sp-blur:34px; --sp-bright:1.04;
+  --sp-grain:.28;                        /* 磨砂颗粒浓度 */
+  --sp-spec1:.62; --sp-spec2:.26; --sp-spec3:.07;  /* 定向高光三段 */
+  --sp-rim1:.92; --sp-rim2:.55; --sp-rim3:.22; --sp-rim4:.30;  /* 四边倒角 */
+  --sp-crest:1;                          /* 顶部棱光 */
+  --sp-drift:.42; --sp-drift-mode:normal; --sp-grid:.020;
+  --sp-cast:0 22px 56px rgba(70,60,120,.14), 0 2px 8px rgba(70,60,120,.07);
+  --sp-halo:0 0 0 rgba(0,0,0,0);
+
+  background:
+    radial-gradient(ellipse 70% 16% at 88%  1%, rgba(228, 92,215,.52), transparent 72%),
+    radial-gradient(ellipse 64% 14% at  6% 19%, rgba( 70,205,238,.44), transparent 72%),
+    radial-gradient(ellipse 60% 15% at 94% 40%, rgba(150, 96,245,.40), transparent 72%),
+    radial-gradient(ellipse 68% 14% at  8% 61%, rgba(250, 96,180,.38), transparent 72%),
+    radial-gradient(ellipse 62% 15% at 90% 81%, rgba( 60,200,240,.38), transparent 72%),
+    radial-gradient(ellipse 70% 16% at 20% 99%, rgba(180,100,245,.42), transparent 72%),
+    var(--sp-bg);
+}
+
+/* ---------- 夜间：暗色玻璃 ----------
+   不是把日间的白换成黑，是换一套机制：
+   · 主体近黑，光只从四个边角渗进来，中间保持沉
+   · 玻璃感来自「细亮边 + 极弱斜面反光」，不是白纱
+   · 磨砂噪点几乎关掉，暗底上的白颗粒非常难看
+   · 只留三种颜色：藕紫 / 深青 / 暗玫
+   ------------------------------------ */
+.greenhouse.night{
+  --sp-bg:#0A0A0F;
+  --sp-ink:#E7E7EE;  --sp-muted:#8B8B9C;
+  --sp-glass:rgba(19,19,26,.55);         /* 暗色玻璃，不是白纱 */
+  --sp-edge:rgba(255,255,255,.135);      /* 细亮边 —— 暗色玻璃全靠它 */
+  --sp-tint:rgba(255,255,255,.042);
+  --sp-tint-line:rgba(255,255,255,.085);
+  --sp-peach:#E8A08C; --sp-grape:#A9A2E0; --sp-mint:#6FC8B8; --sp-pulse:#E8798F;
+  --sp-pulse-bg:rgba(232,121,143,.055); --sp-pulse-line:rgba(232,121,143,.18);
+  --sp-blur:26px; --sp-bright:1;
+  --sp-grain:.035;                       /* 几乎关掉，暗底上白颗粒很难看 */
+  --sp-spec1:.115; --sp-spec2:.042; --sp-spec3:.014;   /* 极弱斜面反光 */
+  --sp-rim1:.22; --sp-rim2:.075; --sp-rim3:.022; --sp-rim4:.030;
+  --sp-crest:.36;
+  --sp-drift:.13; --sp-drift-mode:screen; --sp-grid:.012;
+  --sp-cast:0 24px 64px rgba(0,0,0,.62), 0 2px 6px rgba(0,0,0,.40);
+  --sp-halo:0 0 80px rgba(116,80,158,.10);
+
+  /* 光只压在四个边角，中心留黑 */
+  background:
+    radial-gradient(ellipse 62% 24% at 96% -6%, rgba(124, 68,152,.58), transparent 72%),
+    radial-gradient(ellipse 56% 21% at -4% 28%, rgba( 28, 98,118,.46), transparent 72%),
+    radial-gradient(ellipse 56% 21% at 104% 64%, rgba(118, 50, 90,.44), transparent 72%),
+    radial-gradient(ellipse 62% 24% at  2% 98%, rgba( 68, 54,128,.48), transparent 72%),
+    var(--sp-bg);
+}
+
+/* 温室骨架网格 */
+.greenhouse::before{
+  content:"";position:absolute;inset:-20%;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(to right, rgba(255,255,255,var(--sp-grid)) 0 1px, transparent 1px 76px),
+    repeating-linear-gradient(to bottom,rgba(255,255,255,var(--sp-grid)) 0 1px, transparent 1px 76px);
+}
+/* 缓慢漂移的极光叠层 */
+.greenhouse::after{
+  content:"";position:absolute;inset:-25%;pointer-events:none;z-index:0;
+  opacity:var(--sp-drift); mix-blend-mode:var(--sp-drift-mode);
+  background:
+    radial-gradient(ellipse 42% 13% at 25% 12%, rgba(236,130,214,.30), transparent 72%),
+    radial-gradient(ellipse 38% 12% at 78% 34%, rgba(110,200,235,.24), transparent 72%),
+    radial-gradient(ellipse 44% 13% at 30% 63%, rgba(168,120,240,.26), transparent 72%),
+    radial-gradient(ellipse 40% 12% at 72% 88%, rgba(244,126,186,.22), transparent 72%);
+  animation:ghDrift 26s ease-in-out infinite alternate;
+}
+@keyframes ghDrift{
+  0%  {transform:translate3d(0,0,0) scale(1);}
+  50% {transform:translate3d(2.5%,-1.5%,0) scale(1.06);}
+  100%{transform:translate3d(-2%,2%,0) scale(1.02);}
+}
+
+/* ===== 玻璃卡片 ===== */
+.greenhouse .doc{
+  position:relative; z-index:1; margin:0; padding:clamp(22px,4.6vw,44px);
+  background:var(--sp-glass);
+  backdrop-filter:blur(var(--sp-blur)) saturate(1.9) brightness(var(--sp-bright));
+  -webkit-backdrop-filter:blur(var(--sp-blur)) saturate(1.9) brightness(var(--sp-bright));
+  border:1px solid var(--sp-edge);
+  box-shadow:
+    var(--sp-cast),
+    var(--sp-halo),
+    inset 0  1px 0 rgba(255,255,255,var(--sp-rim1)),
+    inset  1px 0 0 rgba(255,255,255,var(--sp-rim2)),
+    inset -1px 0 0 rgba(255,255,255,var(--sp-rim3)),
+    inset 0 -1px 0 rgba(255,255,255,var(--sp-rim4));
+}
+/* 顶部棱光 */
+.greenhouse .doc::before{
+  content:"";position:absolute;left:6%;right:6%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(to right,transparent,
+    rgba(255,255,255,var(--sp-crest)) 35%,rgba(255,255,255,var(--sp-crest)) 65%,transparent);
+}
+/* 玻璃反射光泽 + 磨砂颗粒 */
+.greenhouse .doc::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(128deg, rgba(255,255,255,var(--sp-spec1)) 0%, rgba(255,255,255,var(--sp-spec2)) 26%, rgba(255,255,255,var(--sp-spec3)) 44%, transparent 56%),
+    linear-gradient(308deg, rgba(255,255,255,var(--sp-spec3)) 0%, transparent 22%);
+  background-size:180px 180px, 100% 100%, 100% 100%;
+  background-repeat:repeat, no-repeat, no-repeat;
+  opacity:var(--sp-grain); mix-blend-mode:soft-light;
+}
+
+/* ===== 顶栏 ===== */
+.greenhouse .top-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:.8em;
+  margin-bottom:1.6em; padding-bottom:.85em;
+  border-bottom:1px solid var(--sp-tint-line); position:relative; z-index:3;
+}
+.greenhouse .bar-label{
+  font-family:var(--sp-disp);font-weight:800;font-size:.76em;
+  letter-spacing:.06em;color:var(--sp-muted);
+  display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap;line-height:1.5;
+}
+.greenhouse .bar-credit{font-weight:500;font-size:.86em;letter-spacing:.02em;opacity:.62;}
+.greenhouse .theme-btn{
+  flex:0 0 auto;
+  background:var(--sp-tint);border:1px solid var(--sp-tint-line);
+  color:var(--sp-ink);width:28px;height:28px;border-radius:50%;
+  cursor:pointer;font-size:.85em;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sp-rim1));
+  transition:transform .3s,opacity .3s;opacity:.62;
+}
+.greenhouse .theme-btn:hover{opacity:1;transform:scale(1.12);}
+
+/* ===== 排版元素 ===== */
+.greenhouse .content{ position:relative; z-index:2; }
+.greenhouse .content h1,.greenhouse .content h2,.greenhouse .content h3{
+  font-family:var(--sp-disp);font-weight:800;letter-spacing:-.012em;
+  margin:1.25em 0 .55em;line-height:1.42;text-wrap:balance;
+}
+.greenhouse .content h1{
+  font-size:1.48em;
+  background:linear-gradient(102deg,var(--sp-peach) 0%,var(--sp-pulse) 42%,var(--sp-grape) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.greenhouse .content h2{color:var(--sp-ink);font-size:1.16em;}
+.greenhouse .content h3{color:var(--sp-ink);font-size:1.0em;font-weight:700;}
+.greenhouse .content h2 .dot{
+  display:inline-block;width:8px;height:8px;border-radius:2.5px;
+  margin-right:.55em;vertical-align:.1em;transform:rotate(45deg);
+  background:linear-gradient(135deg,var(--sp-mint),var(--sp-grape));
+  box-shadow:0 0 12px var(--sp-mint);
+}
+.greenhouse .content p{ margin:.55em 0; }
+.greenhouse .content strong{ font-weight:700;color:var(--sp-ink); }
+.greenhouse .content em{ font-style:italic;color:var(--sp-muted); }
+.greenhouse .content s{ text-decoration:line-through;color:var(--sp-muted);opacity:.75; }
+.greenhouse .content code{
+  background:var(--sp-tint);padding:1px 6px;border-radius:5px;
+  border:1px solid var(--sp-tint-line);
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;
+}
+/* 引用 */
+.greenhouse .content .quote-block{
+  padding:.5em .9em .5em 1.15em;position:relative;color:var(--sp-muted);line-height:1.78;
+  margin:.7em 0;border-radius:4px 12px 12px 4px;
+  background:linear-gradient(to right,var(--sp-tint),transparent 70%);
+}
+.greenhouse .content .quote-block::before{
+  content:"";position:absolute;left:0;top:.35em;bottom:.35em;width:2.5px;border-radius:3px;
+  background:linear-gradient(to bottom,var(--sp-peach),var(--sp-grape));
+}
+/* 高亮块 ||...|| */
+.greenhouse .content .hl-block{
+  padding:.95em 1.15em;border-radius:16px 16px 16px 4px;margin:.85em 0;
+  background:var(--sp-tint);
+  border:1px solid var(--sp-tint-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sp-rim1));
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
+}
+/* 说话色 — 「」 */
+.greenhouse .content .say{color:var(--sp-peach);font-weight:500;}
+/* 表格 */
+.greenhouse .content table{width:100%;border-collapse:collapse;margin:.85em 0;font-size:.93em;}
+.greenhouse .content th{
+  font-family:var(--sp-disp);font-weight:800;color:var(--sp-mint);
+  border-bottom:1px solid var(--sp-tint-line);padding:.5em .75em;text-align:left;
+}
+.greenhouse .content td{border-bottom:1px solid var(--sp-tint);padding:.42em .75em;}
+/* 分隔线 */
+.greenhouse .content hr{
+  border:none;height:1px;margin:1.6em 0;
+  background:linear-gradient(to right,transparent,var(--sp-tint-line) 22%,var(--sp-tint-line) 78%,transparent);
+}
+/* 列表 */
+.greenhouse .content ul,.greenhouse .content ol{margin:.5em 0;padding-left:1.45em;}
+.greenhouse .content li{margin:.28em 0;position:relative;}
+.greenhouse .content ul li{list-style:none;}
+.greenhouse .content ul li::before{
+  content:"";position:absolute;left:-1em;top:.72em;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--sp-grape);box-shadow:0 0 9px var(--sp-grape);
+}
+
+/* ===== 四个特殊符号 ===== */
+.greenhouse .content .whisper{
+  color:var(--sp-grape);font-style:italic;
+  text-shadow:0 0 18px var(--sp-grape);
+}
+.greenhouse .content .sfx{
+  display:inline-block;padding:1px 9px;border-radius:6px;font-size:.88em;
+  background:var(--sp-tint);border:1px solid var(--sp-tint-line);
+  color:var(--sp-mint);vertical-align:baseline;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sp-rim1));
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.greenhouse .content .beat{
+  text-align:center;letter-spacing:.32em;color:var(--sp-muted);
+  margin:1.3em 0;font-size:.9em;opacity:.65;
+}
+.greenhouse .content .pulse-beat{
+  display:block;padding:.85em 1.15em;margin:.9em 0;
+  text-align:center;font-family:var(--sp-disp);font-weight:800;font-size:1.04em;
+  color:var(--sp-pulse);
+  background:var(--sp-pulse-bg);border:1px solid var(--sp-pulse-line);
+  border-radius:16px 16px 16px 4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sp-rim1));
+  backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);
+}
+
+/* ===== 表情包 ===== */
+.greenhouse .content .gh-emo{
+  display:inline-block; vertical-align:middle;
+  width:clamp(46px,14vw,74px); height:auto;
+  margin:.1em .22em; border-radius:11px;
+}
+/* 整行只有表情包时居中放大 */
+.greenhouse .content p.emo-solo{text-align:center;margin:.9em 0;}
+.greenhouse .content p.emo-solo .gh-emo{width:clamp(68px,22vw,104px);margin:0 .3em;}
+
+/* ===== 底栏 ===== */
+.greenhouse .bottom-bar{display:flex;justify-content:flex-end;margin-top:1.6em;position:relative;z-index:3;}
+.greenhouse .to-top-btn{
+  border:1px solid var(--sp-tint-line);background:var(--sp-tint);
+  color:var(--sp-ink);padding:5px 14px;border-radius:20px;
+  font-size:.78em;cursor:pointer;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sp-rim1));
+  transition:opacity .3s;opacity:.5;
+}
+.greenhouse .to-top-btn:hover{opacity:1;}
+.greenhouse button:focus-visible{outline:2px solid var(--sp-grape);outline-offset:2px;}
+
+/* 动画 */
+@keyframes ghFadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+/* 默认可见：定时器被手机后台节流 / JS 出错时，文字也绝不会留在 opacity:0 */
+.greenhouse .blk{opacity:1;}
+.greenhouse .blk.gh-pend{opacity:0;}
+.greenhouse .blk.in{animation:ghFadeIn .45s ease-out forwards;}
+@keyframes sfxDrift{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
+.greenhouse .sfx{animation:sfxDrift 4.5s ease-in-out infinite;}
+@media(prefers-reduced-motion:reduce){
+  .greenhouse .blk,.greenhouse .blk.gh-pend{opacity:1;animation:none;}
+  .greenhouse .sfx,.greenhouse::after{animation:none;}
+}
+
+/* 代码块（正文里出现 yaml 之类的代码围栏时，渲染成玻璃代码卡而不是把美化撑爆） */
+.greenhouse .content pre.gh-code{
+  margin:.85em 0; padding:.85em 1.05em; border-radius:14px 14px 14px 4px;
+  background:var(--sp-tint); border:1px solid var(--sp-tint-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sp-rim1));
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+.greenhouse .content pre.gh-code code{
+  display:block; white-space:pre; background:none; border:none; padding:0; border-radius:0;
+  font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.86em; line-height:1.72; color:var(--sp-muted);
+}
+.greenhouse .content pre.gh-code .gh-code-lang{
+  display:block; font-family:var(--sp-disp); font-weight:800; font-size:.72em;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--sp-mint);
+  opacity:.75; margin-bottom:.45em;
+}
+
+/* ===== 移动端安全模式（修复手机上文字断断续续/要选中才出现）=====
+   手机浏览器（iOS WebKit、安卓 WebView、酒馆内嵌 iframe）在
+   backdrop-filter + mix-blend-mode + 常驻动画 三者叠加时，
+   合成图层经常不重绘 —— 表现就是整段文字空白，手指一划选中才显形。
+   小屏一律退化成「不透明玻璃」：观感几乎一样，但不再依赖实时合成。
+   ================================================================ */
+@media (max-width:820px), (hover:none) and (pointer:coarse){
+  .greenhouse{ --sp-blur:0px; }
+  .greenhouse .doc,
+  .greenhouse .content .hl-block,
+  .greenhouse .content .pulse-beat,
+  .greenhouse .content .sfx,
+  .greenhouse .theme-btn,
+  .greenhouse .to-top-btn{
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+  }
+  .greenhouse .doc{ background:rgba(255,255,255,.66); }
+  .greenhouse.night .doc{ background:rgba(20,20,28,.86); }
+  /* 叠在正文之上的两层混色层：手机上是重绘杀手，关掉混色只留极淡的底纹 */
+  .greenhouse .doc::after{ mix-blend-mode:normal; opacity:calc(var(--sp-grain) * .45); }
+  .greenhouse::after{ animation:none; mix-blend-mode:normal; opacity:calc(var(--sp-drift) * .7); }
+  .greenhouse .content .sfx{ animation:none; }
+  /* 渐变裁切文字在手机上会整条消失，退回实色 */
+  .greenhouse .content h1{
+    background:none;
+    -webkit-background-clip:border-box; background-clip:border-box;
+    color:var(--sp-pulse);
+  }
+  .greenhouse .content .whisper{ text-shadow:none; }
+  .greenhouse .content h2 .dot,
+  .greenhouse .content ul li::before{ box-shadow:none; }
+}
+
+/* 图片（V0.4.3 加）：一整行只有一张图时整张显示；加载失败给一个打开的链接 */
+.greenhouse .content p, .greenhouse .content li{ overflow-wrap:anywhere; }
+.greenhouse .gh-pic{ margin:14px 0; border-radius:14px; overflow:hidden; border:1px solid var(--sp-edge); background:var(--sp-tint); }
+.greenhouse .gh-pic img{ display:block; width:100%; height:auto; min-height:80px; object-fit:cover; }
+.greenhouse .gh-pic figcaption{ padding:6px 12px 8px; font-size:12px; color:var(--sp-muted); }
+.greenhouse .gh-pic-fail{ display:none; padding:12px; font-size:12px; color:var(--sp-muted); text-decoration:underline; word-break:break-all; }
+.greenhouse .gh-pic.err img{ display:none; }
+.greenhouse .gh-pic.err .gh-pic-fail{ display:block; }
+.greenhouse .gh-pic-i{ max-width:100%; border-radius:8px; vertical-align:middle; }
+</style>
+<style id="bp-reading-flow">body{overflow-wrap:anywhere}img,video{max-width:100%;height:auto}table{max-width:100%;display:block;overflow-x:auto}th,td{overflow-wrap:anywhere}</style>
+<style id="bp-align">/* V0.9.6.6 对齐：和其他模块一样贴正文区左边、最宽 680（原生皮肤不动） */
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) body{margin:0!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) #gh-ctr{margin:0 auto 0 0!important;max-width:none!important;box-sizing:border-box}
+</style>
+</head>
+<body>
+
+<div class="greenhouse" id="gh-ctr">
+<div class="doc">
+  <!-- ↓↓↓ 头部文字在这里改 ↓↓↓ -->
+  <div class="top-bar">
+    <span class="bar-label">&#9789; 纯文字小剧场美化<span class="bar-credit">二改自 @电波系</span></span>
+    <button class="theme-btn" id="gh-theme-btn" type="button" aria-label="切换日夜"><span id="gh-t-icon">&#9728;</span></button>
+  </div>
+  <!-- ↑↑↑ 头部文字在这里改 ↑↑↑ -->
+  <div id="gh-raw" style="display:none;">
+<start>
+> 我是一列火车，我有话要说。
+
+## 进站
+今天的雪很没有礼貌。「等一下——」她喊。『我也想等。』〔呜——〕
+
+……
+
+## 停靠
+**他的手很稳。** *比雪讲道理。*
+
+!!然后我又开走了!!
+
+</end>
+  </div>
+  <div class="content" id="gh-content"></div>
+  <div class="bottom-bar">
+    <button class="to-top-btn" id="gh-top-btn" type="button">↑ 回到顶部</button>
+  </div>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var ctr = document.getElementById('gh-ctr');
+  var btn = document.getElementById('gh-theme-btn');
+  var iconEl = document.getElementById('gh-t-icon');
+  var content = document.getElementById('gh-content');
+
+  if(!ctr || !btn || !iconEl || !content) return;
+
+  // === 1+2. 日夜：V0.6.4 起和序言、题记、远景等共用 mom-beautify-theme；旧的 greenhouse_theme 只在新键没值时读 ===
+  var SHARED = 'mom-beautify-theme';
+  function ghSet(isNight){ ctr.classList.toggle('night', isNight); iconEl.innerHTML = isNight ? '&#9789;' : '&#9728;'; }
+  var saved = '';
+  try { saved = localStorage.getItem(SHARED) || localStorage.getItem('greenhouse_theme') || ''; } catch(e){}
+  if(saved === 'night' || saved === 'day'){ ghSet(saved === 'night'); }
+  else {
+    var tavNight = true;
+    try{
+      var tc = parent.getComputedStyle(parent.document.body).getPropertyValue('--SmartThemeBodyColor');
+      var tm = tc && tc.match(/[\d.]+/g);
+      if(tm && tm.length >= 3) tavNight = (0.2126*tm[0]+0.7152*tm[1]+0.0722*tm[2])/255 > 0.5;
+    }catch(e){}
+    ghSet(tavNight);
+  }
+  window.addEventListener('storage', function(e){
+    if(e.key === SHARED && (e.newValue === 'day' || e.newValue === 'night')) ghSet(e.newValue === 'night');
+  });
+  btn.onclick = function(){
+    var isNight = !ctr.classList.contains('night');
+    ghSet(isNight);
+    try { localStorage.setItem('greenhouse_theme', isNight ? 'night' : 'day'); localStorage.setItem(SHARED, isNight ? 'night' : 'day'); } catch(e){}
+    var all = document.querySelectorAll('.greenhouse');
+    for(var k=0;k<all.length;k++){ if(all[k]!==ctr) all[k].classList.toggle('night',isNight); }
+  };
+
+  // === 3. 提取原始文本（含表情包）===
+  // textContent 会把 <img> 整个吃掉，所以先用 innerHTML 把表情包摘出来存进数组，
+  // 换成控制字符占位，再剥掉其余标签。两种来源都接：
+  //   a) [8]表情包正则已经跑过 → 已经是 <img src="...">
+  //   b) [8] maxDepth=5 没覆盖到这一楼 → 还是原始的 <emoji>文件名.gif</emoji>
+  var EMO_BASE = 'https://cdn.jsdelivr.net/gh/kongkongmie/guoshi-bqb@main/';
+  var emos = [];
+  // 图片（不是表情包的 <img>、裸的图片链接、![说明](链接)）单独存，整行时画成大图
+  var pics = [];
+  function isPicUrl(u){
+    u = String(u || '');
+    return /^https?:\/\/\S+$/i.test(u) && (/\.(png|jpe?g|webp|gif|avif)(\?|#|$)/i.test(u) || /pollinations\.ai\/(prompt|image)\//i.test(u));
+  }
+  function stash(u){
+    u = String(u).replace(/["'<>\s]/g,'');
+    if(!u) return '';
+    if(/^https?:\/\//i.test(u) && u.indexOf(EMO_BASE) !== 0 && isPicUrl(u)){
+      pics.push(u);
+      return '\u0001P' + (pics.length-1) + '\u0002';
+    }
+    if(!/^https?:\/\//i.test(u)) u = EMO_BASE + u;
+    emos.push(u);
+    return '\u0001E' + (emos.length-1) + '\u0002';
+  }
+  function attr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'%22').replace(/</g,'%3C').replace(/>/g,'%3E'); }
+  function picHtml(u, alt){
+    return '<figure class="gh-pic"><img src="' + attr(u) + '" alt="' + attr(alt || '') + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'err\')">' +
+      '<a class="gh-pic-fail" href="' + attr(u) + '" target="_blank" rel="noopener">图片没加载出来，点这里打开</a>' +
+      (alt ? '<figcaption>' + String(alt).replace(/</g,'&lt;') + '</figcaption>' : '') + '</figure>';
+  }
+
+  var rawEl = document.getElementById('gh-raw');
+  var html = rawEl.innerHTML || '';
+  html = html.replace(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi, function(m,u){ return stash(u); });
+  html = html.replace(/<emoji>\s*([^<>]+?)\s*<\/emoji>/gi, function(m,n){ return stash(n); });
+  // 有些环境会把标签转义掉，转义形态也接住
+  html = html.replace(/&lt;emoji&gt;\s*([^&<>]+?)\s*&lt;\/emoji&gt;/gi, function(m,n){ return stash(n); });
+  html = html.replace(/<\s*\/?\s*(?:del|s)\s*>/gi, '~~');
+  html = html.replace(/<br\s*\/?>/gi, '\n');
+  html = html.replace(/<[^>]*>/g, '');          // 其余标签一律丢弃
+
+  var dec = document.createElement('textarea');  // 解码 &lt; &amp; &#39; 等实体
+  dec.innerHTML = html;
+  var rawText = dec.value;
+
+  var startMatch = rawText.match(/<start>([\s\S]*?)<\/end>/);
+  if(!startMatch) startMatch = rawText.match(/<start>([\s\S]*?)$/);
+  var text = (startMatch && startMatch[1]) ? startMatch[1].trim() : rawText.trim();
+  var lines = text.split('\n');
+
+  // === 4. 行内语法解析（必须用回调，不能用美元占位符）===
+  function inl(t){
+    // 说话色必须放最前面：后面的规则会插入带 class="..." 的标签，
+    // 直角双引号规则如果在后面跑，会把属性里的引号也当成台词。
+    // 半角 "…" → 全角 “…” → 「…」，三种都上说话色。
+    t = t.replace(/\u0022([^\u0022\n]+)\u0022|\u201C([^\u201D\n]+)\u201D/g, function(m,a,b){
+      var c = (a === undefined) ? b : a;                 // 一次过，避免二次命中自己插入的属性
+      return '<span class="say">\u201C' + c + '\u201D</span>';
+    });
+    t = t.replace(/(\u300C[^\u300D]*\u300D)/g, function(m,c){return '<span class="say">'+c+'</span>';});
+    t = t.replace(/『(.*?)』/g, function(m,c){return '<span class="whisper">『'+c+'』</span>';});
+    t = t.replace(/〔(.*?)〕/g, function(m,c){return '<span class="sfx">〔'+c+'〕</span>';});
+    t = t.replace(/\u0060(.*?)\u0060/g, function(m,c){return '<code>'+c+'</code>';});
+    t = t.replace(/\*\*(.*?)\*\*/g, function(m,c){return '<strong>'+c+'</strong>';});
+    t = t.replace(/~~(.*?)~~/g, function(m,c){return '<s>'+c+'</s>';});
+    t = t.replace(/<del>(.*?)<\/del>/gi, function(m,c){return '<s>'+c+'</s>';});
+    t = t.replace(/(^|[^*])\*(?!\*)([^*\n]*?)\*(?!\*)/g, function(m,p,c){return c ? p+'<em>'+c+'</em>' : m;});
+    // 表情包占位换回真图，放最后，避免被上面的行内规则误伤
+    t = t.replace(/\u0001P(\d+)\u0002/g, function(m,k){
+      var u = pics[Number(k)];
+      return u ? '<img class="gh-pic-i" src="' + attr(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+    });
+    t = t.replace(/\u0001E(\d+)\u0002/g, function(m,k){
+      var u = emos[Number(k)];
+      return u ? '<img class="gh-emo" src="'+u+'" alt="" loading="lazy">' : '';
+    });
+    return t;
+  }
+
+  // === 5. 块级解析 ===
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  var chunks = [];
+  var i = 0;
+  // 代码围栏：半角反引号和全角 ｀ 都认
+  // （全角来自 [13.5]围栏守卫 —— 它把正文里的三反引号转成全角，
+  //   免得正文的围栏把外层 html 围栏提前闭合，整个美化崩掉。
+  //   注意：本模板内部一律不准出现字面的三连反引号，包括注释！）
+  var FENCE = /^(?:\u0060{3,}|\uFF40{3,})\s*([A-Za-z0-9_.+-]*)\s*$/;
+  var FENCE_END = /^(?:\u0060{3,}|\uFF40{3,})\s*$/;
+  function isTblSep(l){ return /^\|(?:\s*:?-+:?\s*\|)+$/.test(l); }
+  // 高能块：整行两端各 2 个以上感叹号，半角 ! 全角 ！ 和 ‼ 都认
+  var PULSE = /^[!！‼]{2,}\s*([\s\S]*?)\s*[!！‼]{2,}$/;
+  // 留白节拍：整行只有点。按「视觉点数」计权，… 算 3 个点，够 3 点就生效
+  // （…… 只有 2 个字符但是 6 个点，按字符数判会漏）
+  function beatDots(t){
+    var x = t.replace(/\s/g,'');
+    if(!x || !/^[.。…·]+$/.test(x)) return 0;
+    var w = 0;
+    for(var k=0;k<x.length;k++) w += (x.charAt(k) === '…') ? 3 : 1;
+    return w;
+  }
+
+  while(i < lines.length){
+    var tr = lines[i].trim();
+    if(!tr){ i++; continue; }
+
+    // 代码块
+    var fm = tr.match(FENCE);
+    if(fm){
+      var cbody = [];
+      i++;
+      while(i < lines.length && !FENCE_END.test(lines[i].trim())){ cbody.push(lines[i]); i++; }
+      if(i < lines.length) i++;                       // 吃掉收尾围栏
+      chunks.push('<pre class="gh-code">' +
+        (fm[1] ? '<span class="gh-code-lang">' + esc(fm[1]) + '</span>' : '') +
+        '<code>' + esc(cbody.join('\n')) + '</code></pre>');
+      continue;
+    }
+
+    // 留白节拍
+    if(beatDots(tr) >= 3){
+      chunks.push('<div class="beat">' + tr + '</div>');
+      i++; continue;
+    }
+
+    // 高能块
+    var pulseM = tr.match(PULSE);
+    if(pulseM){
+      chunks.push('<div class="pulse-beat">' + inl(pulseM[1]) + '</div>');
+      i++; continue;
+    }
+
+    // 图片：一整行只有一张图（裸链接、![说明](链接)，或者上面摘出来的 <img>）
+    var picP = tr.match(/^\u0001P(\d+)\u0002$/);
+    var picM = tr.match(/^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/);
+    if(picP || (picM && isPicUrl(picM[2])) || isPicUrl(tr)){
+      chunks.push(picP ? picHtml(pics[Number(picP[1])], '') : picM ? picHtml(picM[2], picM[1]) : picHtml(tr, ''));
+      i++; continue;
+    }
+
+    // 标题 h1-h3
+    var hm = tr.match(/^(#{1,3})\s+(.*)/);
+    if(hm){
+      var lv = hm[1].length;
+      var inner = inl(hm[2]);
+      if(lv===2) inner = '<span class="dot"></span>' + inner;
+      chunks.push('<h'+lv+'>' + inner + '</h'+lv+'>');
+      i++; continue;
+    }
+
+    // 分隔线
+    if(/^[-—─]{3,}$/.test(tr)){ chunks.push('<hr>'); i++; continue; }
+
+    // 表格
+    if(i+1<lines.length && isTblSep(lines[i+1].trim())){
+      var hdrs = tr.split('|').slice(1,-1).map(function(s){return s.trim();});
+      var aligns = lines[i+1].trim().split('|').slice(1,-1).map(function(s){
+        var a=s.trim();
+        if(a.charAt(0)===':' && a.charAt(a.length-1)===':') return 'center';
+        if(a.charAt(a.length-1)===':') return 'right'; return 'left';
+      });
+      var ri = i+2; var rows=[];
+      while(ri<lines.length && lines[ri].trim().charAt(0)==='|'){
+        rows.push(lines[ri].trim().split('|').slice(1,-1).map(function(s){return s.trim();})); ri++;
+      }
+      var th='<table><thead><tr>';
+      hdrs.forEach(function(h,idx){ th+='<th style="text-align:'+aligns[idx]+'">'+inl(h)+'</th>'; });
+      th+='</tr></thead><tbody>';
+      rows.forEach(function(r){
+        th+='<tr>'; r.forEach(function(c,idx){ th+='<td style="text-align:'+aligns[idx]+'">'+inl(c)+'</td>'; }); th+='</tr>';
+      });
+      th+='</tbody></table>';
+      chunks.push(th); i=ri; continue;
+    }
+
+    // 引用块 >
+    if(tr.charAt(0)==='>'){
+      var qlines=[];
+      while(i<lines.length && lines[i].trim().charAt(0)==='>'){
+        qlines.push(lines[i].trim().replace(/^>\s?/,'')); i++;
+      }
+      chunks.push('<div class="quote-block">' + qlines.map(function(l){return inl(l);}).join('<br>') + '</div>');
+      continue;
+    }
+
+    // 高亮块 ||
+    if(tr.charAt(0)==='|' && tr.charAt(1)==='|'){
+      var hlines=[];
+      while(i<lines.length && lines[i].trim().indexOf('||')===0){
+        hlines.push(lines[i].trim().replace(/^\|\|/,'').replace(/\|\|/g,'')); i++;
+      }
+      chunks.push('<div class="hl-block">' + hlines.map(function(l){return '<p>'+inl(l)+'</p>';}).join('') + '</div>');
+      continue;
+    }
+
+    // 无序列表
+    if(/^[-*]\s/.test(tr)){
+      var items=[];
+      while(i<lines.length && /^[-*]\s/.test(lines[i].trim())){
+        items.push(lines[i].trim().replace(/^[-*]\s/,'')); i++;
+      }
+      chunks.push('<ul>' + items.map(function(it){return '<li>'+inl(it)+'</li>';}).join('') + '</ul>');
+      continue;
+    }
+
+    // 有序列表
+    if(/^\d+\.\s/.test(tr)){
+      var items2=[];
+      while(i<lines.length && /^\d+\.\s/.test(lines[i].trim())){
+        items2.push(lines[i].trim().replace(/^\d+\.\s/,'')); i++;
+      }
+      chunks.push('<ol>' + items2.map(function(it){return '<li>'+inl(it)+'</li>';}).join('') + '</ol>');
+      continue;
+    }
+
+    // 普通段落
+    var plines = [];
+    while(i<lines.length && lines[i].trim()){
+      var lt = lines[i].trim();
+      if(plines.length && /^(#{1,3}\s|[-—─]{3,}$|>\s|\|\||[-*]\s|\d+\.\s)/.test(lt)) break;
+      if(plines.length && PULSE.test(lt)) break;
+      if(plines.length && FENCE.test(lt)) break;
+      if(beatDots(lt) >= 3) break;
+      plines.push(lt);
+      i++;
+    }
+    // 兜底：任何情况下都必须前进，否则死循环
+    if(!plines.length){ plines.push(tr); i++; }
+    var bare = plines.join('').replace(/\u0001E\d+\u0002/g,'').trim();
+    var solo = (bare === '' && emos.length > 0);
+    chunks.push('<p' + (solo ? ' class="emo-solo"' : '') + '>' +
+                plines.map(function(l){return inl(l);}).join('<br>') + '</p>');
+  }
+
+  // === 6. 渲染 + 动画 ===
+  var blocks = [];
+  for(var j=0;j<chunks.length;j++){
+    var wrap = document.createElement('div');
+    wrap.className = 'blk gh-pend';
+    wrap.innerHTML = chunks[j];
+    content.appendChild(wrap);
+    blocks.push(wrap);
+    (function(w, delay){
+      setTimeout(function(){ w.classList.remove('gh-pend'); w.classList.add('in'); }, delay);
+    })(wrap, Math.min(j*70, 1200));   // 封顶，长楼层不会越排越晚
+  }
+  // 兜底：无论定时器有没有被节流掉，1.8 秒后全部强制显形
+  setTimeout(function(){
+    for(var b=0;b<blocks.length;b++){
+      blocks[b].classList.remove('gh-pend');
+      blocks[b].classList.add('in');
+    }
+  }, 1800);
+
+  // === 7. 回到顶部 ===
+  var topBtn = document.getElementById('gh-top-btn');
+  if(topBtn){
+    topBtn.onclick = function(){
+      ctr.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<div class="modal" id="m-gal" role="dialog" aria-modal="true" aria-labelledby="m-gal-t">
+  <div class="box" style="width:min(760px,100%)">
+    <header><span id="m-gal-t">☁ 我传过的图</span><small id="gal-meta" style="margin-left:10px;font-weight:400;color:var(--ui-ink3)"></small><button class="btn sm ghost" data-close>✕</button></header>
+    <div class="bd"><div class="note info">这里是你用「一键转公链」存到蓝乐园的图，换电脑、换浏览器登录同一个 Discord 也能看到。点「贴成贴纸」直接用；要放进素材槽就「复制链接」再贴进去。蓝乐园是免费空间，原图自己也留一份。</div>
+      <div class="gal-grid" id="gal-grid"></div></div>
+    <footer><button class="btn" id="gal-reload">刷新</button><button class="btn pri" data-close>关闭</button></footer>
+  </div>
+</div>
+<div class="modal" id="m-paste" role="dialog" aria-modal="true" aria-labelledby="m-paste-t">
+  <div class="box">
+    <header><span id="m-paste-t">粘贴皮肤 JSON</span><button class="btn sm ghost" data-close>✕</button></header>
+    <div class="bd"><textarea class="in code" id="paste-ta" style="min-height:260px" placeholder='{ "kind": "blueprint-skin", ... }'></textarea>
+      <div class="note info">粘贴 <code>.bpskin.json</code> 的全部内容。会先按规范校验与清洗，再载入编辑器；原来的内容可以用「撤销」找回。</div></div>
+    <footer><button class="btn" data-close>取消</button><button class="btn pri" id="paste-ok">载入编辑器</button></footer>
+  </div>
+</div>

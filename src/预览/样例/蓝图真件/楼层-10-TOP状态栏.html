@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><style id="bp-bpx-hide">.bpx-head,.bpx-code,.bpx-fold,.bpx-pill{display:none}</style><style id="bp-skin-css"></style><style id="bp-tone-css"></style><style id="bpx-polish"></style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url("https://fontsapi.zeoseven.com/892/main/result.css");
+@import url("https://fontsapi.zeoseven.com/292/main/result.css");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,400&family=Cinzel:wght@500&family=Dancing+Script&display=swap");
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:transparent}
+body{padding:6px 2px;-webkit-font-smoothing:antialiased}
+.tb{--tb-ink:var(--SmartThemeBodyColor,#333);--tb-ink2:rgba(125,125,125,.9);--tb-line:rgba(125,125,125,.18);--tb-card:rgba(125,125,125,.04);--tb-hi:var(--SmartThemeHeaderColor,inherit);
+  position:relative;max-width:none;margin:0 auto;padding:34px 18px 22px;text-align:center;color:var(--tb-ink);
+  font-family:'Playfair Display','Noto Serif SC',serif;border-top:1px solid var(--tb-line);border-bottom:1px solid var(--tb-line);border-radius:4px;
+  background:linear-gradient(to bottom,transparent,rgba(125,125,125,.05),transparent);transition:background .5s ease,color .5s ease}
+html[data-bp-mode="night"] .tb{--tb-ink:#e0e5f0;--tb-ink2:rgba(224,229,240,.62);--tb-line:rgba(173,216,230,.22);--tb-card:rgba(255,255,255,.06);--tb-hi:#fff;
+  background:linear-gradient(to bottom,rgba(20,24,40,0),rgba(20,24,40,.82),rgba(20,24,40,0))}
+html:not([data-bp-mode="night"]) .tb{--tb-ink:#3a342c;--tb-ink2:rgba(90,78,64,.72);--tb-line:rgba(110,95,75,.22);--tb-card:rgba(110,95,75,.05);--tb-hi:#2e2820;background:rgba(250,246,238,.94)}
+.tb-mode{position:absolute;top:8px;right:10px;width:30px;height:30px;padding:0;border:1px solid var(--tb-line);border-radius:50%;background:transparent;color:var(--tb-ink);opacity:.55;font:14px/28px sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .2s}
+.tb-mode:hover{opacity:1;transform:rotate(15deg)}
+.tb-chap{display:block;margin-bottom:6px;font-family:'Cinzel','Noto Serif SC',serif;font-size:.92em;letter-spacing:2px;opacity:.6}
+.tb-title{margin:0 0 4px;font-size:1.65em;font-weight:700;line-height:1.3;letter-spacing:1px;color:var(--tb-hi)}
+html[data-bp-mode="night"] .tb-title{text-shadow:0 0 10px rgba(173,216,230,.45)}
+.tb-tr{display:block;margin:0 0 14px;font-family:'Noto Serif SC',serif;font-size:.8em;font-style:italic;opacity:.6}
+.tb-tr:empty{display:none}
+.tb-title+.tb-tr:empty+.tb-meta{margin-top:14px}
+.tb-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:0 0 14px}
+.tb-card{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--tb-line);border-radius:4px;background:var(--tb-card);font-size:.8em;font-style:italic}
+.tb-card:empty,.tb-card[data-empty]{display:none}
+.tb-k{font-size:.78em;font-style:normal;font-weight:600;letter-spacing:.06em;opacity:.55}
+.tb-rel{margin:0 3px;font-size:.85em;opacity:.55}
+.tb-cb{margin-left:4px;font-size:.78em;font-style:normal;opacity:.6}
+.tb-sep{margin:0 6px;opacity:.35}
+.tb-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 6px}
+.tb-tags:empty{display:none}
+.tb-tag{padding:2px 10px;border:1px solid var(--tb-line);border-radius:12px;font-size:.7em;letter-spacing:.3px;opacity:.75}
+/* 鸦的题记：首字放大，后面逐字浓淡、上下错落；一个随机的英文小字 */
+.tb-quote{display:flex;flex-direction:column;align-items:center;padding:32px 0 8px;font-family:"SiyinSong","Noto Serif SC",serif}
+.tb-quote:empty{display:none}
+.mq{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;max-width:90%;line-height:1.6}
+.mq::before{content:"";display:inline-block;flex-shrink:0;width:40px;height:1px;margin-right:15px;background:var(--tb-ink2);opacity:.5}
+.mq-eng{position:absolute;top:-18px;left:55px;font:.5em/1 sans-serif;letter-spacing:3px;opacity:.4;white-space:nowrap}
+.mq-huge{display:inline-block;margin-right:4px;font-size:2.8em;line-height:1;transform:translateY(6px)}
+.mq-c{display:inline-block;margin:0 1px;font-size:1.3em;letter-spacing:2px}
+.op-dark{opacity:.95}.op-mid{opacity:.7}.op-light{opacity:.45}
+html[data-bp-mode="night"] .op-dark{opacity:1}html[data-bp-mode="night"] .op-mid{opacity:.75}html[data-bp-mode="night"] .op-light{opacity:.5}
+.sh-up{transform:translateY(-3px)}.sh-down{transform:translateY(3px)}
+.mq-tr{margin-top:10px;font-family:"LXGW WenKai",sans-serif;font-size:.78em;letter-spacing:1px;opacity:.55}
+.mq-tr:empty{display:none}
+/* 心声：小字，一个字一个字从雾里显出来；点一下再来一遍 */
+.tb-voice{position:relative;max-width:30em;margin:14px auto 0;padding:12px 0 0;font-family:"LXGW WenKai",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tb-voice[hidden]{display:none}
+.tb-voice::before{content:"";position:absolute;top:0;left:50%;width:22px;height:1px;margin-left:-11px;background:var(--tb-ink2);opacity:.45}
+.vk{display:block;margin-bottom:6px;font:500 9px/1 sans-serif;letter-spacing:.42em;padding-left:.42em;opacity:.42}
+.vt{font-size:12.5px;line-height:1.95;letter-spacing:.12em;color:var(--tb-ink2)}
+.vt i{font-style:normal;display:inline-block;opacity:0;filter:blur(3px);transform:translateY(2px);animation:vin .9s ease forwards}
+@keyframes vin{to{opacity:1;filter:blur(0);transform:none}}
+.vt-end{display:inline-block;width:1.4em;text-align:left;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.2}50%{opacity:.75}}
+.tb-en{margin-top:16px;font-family:'Dancing Script',cursive;font-size:1em;letter-spacing:2px;opacity:.5}
+@media (max-width:420px){.tb{padding:32px 10px 18px}.tb-title{font-size:1.45em}.mq-huge{font-size:2.4em}.mq-c{font-size:1.18em}}
+@media (prefers-reduced-motion:reduce){.vt i{animation:none;opacity:1;filter:none;transform:none}.vt-end{animation:none;opacity:.5}}
+</style>
+<style id="bp-chapter-group">.tb-heading{padding:18px 0 8px}.tb .tb-chap{display:block!important;margin:0 0 8px;font:500 11px/1.5 var(--k-sans,sans-serif);letter-spacing:.13em;color:var(--k-ink3,var(--tb-ink2))}.tb .tb-title{font-size:clamp(19px,3vw,25px)!important;line-height:1.45!important;letter-spacing:.06em!important;margin:0 16px 3px!important}.tb .tb-tr{font-size:12px!important;line-height:1.6;margin-bottom:6px}.tb .tb-quote{font-size:14px!important;padding-top:22px}.tb .mq-huge{font-size:2.2em}.tb .mq-c{font-size:1.05em;letter-spacing:1px}.tb .mq-tr{font-size:12px;line-height:1.7}.tb .tb-card{min-width:0;max-width:100%;flex-wrap:wrap}.tb .mq-eng{left:0;max-width:100%;white-space:normal}</style><style id="bp-reading-flow">body{overflow-wrap:anywhere}img,video{max-width:100%;height:auto}table{max-width:100%;display:block;overflow-x:auto}th,td{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<div class="tb" id="tb">
+<div class="bpx-head" aria-hidden="true"><span class="bpx-pill">CHAPTER</span><span class="bpx-title">开篇</span><span class="bpx-meta"><span data-f="loc"></span></span><span class="bpx-right"><span data-f="weather"></span></span></div>
+<button type="button" class="tb-mode" aria-label="切换日夜" title="切换日夜">☾</button>
+<div class="tb-heading"><span class="tb-chap" data-f="chap"></span>
+<div class="tb-title" data-f="titleMain"></div>
+<span class="tb-tr" data-f="titleTr"></span></div>
+<div class="tb-meta"><span class="tb-card tb-cp"></span><span class="tb-card tb-at"><span class="tb-k">AT</span><span data-f="loc"></span></span><span class="tb-card tb-wx"><span class="tb-k">WX</span><span data-f="weather"></span></span></div>
+<div class="tb-tags"></div>
+<div class="tb-quote"></div>
+<div class="tb-voice" hidden title="点一下再看一遍"><span class="vk">OBSERVER</span><span class="vt"></span></div>
+<div class="tb-en">My heart found you, before my mind understood.</div>
+</div>
+<div class="tb-raw" hidden>
+章节号：No.002
+标题：开篇
+CP：渥×安
+地点：莫斯科·火车站月台
+天气：暴风雪
+TAGS：古典/名著/宿命
+题记：幸福的家庭都相似，不幸的家庭各有各的不幸。
+心声：月台上那一眼，后来谁也没能忘掉……
+</div>
+<script>
+(function () {
+    var R = document.documentElement, card = document.getElementById('tb');
+    if (!card) return;
+    // 日夜：和所有美化共用 mom-beautify-theme；主题脚本（bp-skin）负责写 <html data-bp-mode>
+    var btn = card.querySelector('.tb-mode');
+    function icon() { var n = R.getAttribute('data-bp-mode') === 'night'; btn.textContent = n ? '☀' : '☾'; btn.title = n ? '切换日间' : '切换夜间'; }
+    icon();
+    btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var next = R.getAttribute('data-bp-mode') === 'night' ? 'day' : 'night';
+        try { localStorage.setItem('mom-beautify-theme', next); } catch (er) { R.setAttribute('data-bp-mode', next); }
+        icon();
+    });
+    window.addEventListener('storage', function () { setTimeout(icon, 0); });
+
+    // 解析：一行一项「项目：内容」；项目名认中英文冒号，大小写不管；没项目名的行接在上一项后面
+    var KEYS = { '章节号': 'chap', '章节': 'chap', '标题': 'title', 'cp': 'cp', '地点': 'loc', '位置': 'loc', '天气': 'weather', 'tags': 'tags', '标签': 'tags', '题记': 'quote', '心声': 'voice' };
+    var raw = (card.parentNode.querySelector('.tb-raw') || {}).textContent || '';
+    var f = {}, last = null;
+    raw.replace(/\r/g, '').split('\n').forEach(function (line) {
+        var t = line.replace(/\*\*/g, '').trim();
+        if (!t) return;
+        var m = t.match(/^([^：:]{1,6}?)\s*[：:]\s*([\s\S]*)$/);
+        var k = m && KEYS[m[1].trim().toLowerCase()];
+        if (k) { f[k] = m[2].trim(); last = k; }
+        else if (last) f[last] += (f[last] ? ' ' : '') + t;
+    });
+    // 外语带（翻译）：拆成两行。只在括号前面有拉丁字母时拆
+    function split(v) {
+        var m = String(v || '').match(/^([\s\S]*?)\s*[（(]([^（()）]+)[)）]\s*$/);
+        if (m && /[A-Za-z]/.test(m[1])) return [m[1].trim(), m[2].trim()];
+        return [String(v || '').trim(), ''];
+    }
+    var tt = split(f.title); f.titleMain = tt[0]; f.titleTr = tt[1];
+    var isLatin = function (s) { s = String(s || '').replace(/\s/g, ''); var n = (s.match(/[A-Za-z\u00C0-\u024F]/g) || []).length; return !!s && n > s.length * 0.5; };
+    if (isLatin(f.titleMain)) card.querySelector('.tb-title').classList.add('is-latin');
+    card.querySelectorAll('[data-f]').forEach(function (n) { n.textContent = f[n.getAttribute('data-f')] || ''; });
+    if (!f.loc) card.querySelector('.tb-at').setAttribute('data-empty', '');
+    if (!f.weather) card.querySelector('.tb-wx').setAttribute('data-empty', '');
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    // CP：多组用 / 分开；组内 × x & 是关系符；cb 标小字
+    var cpBox = card.querySelector('.tb-cp');
+    var groups = String(f.cp || '').split(/\s*[\/／]\s*/).filter(Boolean);
+    if (groups.length) {
+        cpBox.innerHTML = '<span class="tb-k">CP</span>' + groups.map(function (g) {
+            var cb = /(^|\s)cb$/i.test(g); g = g.replace(/\s*cb$/i, '');
+            return g.split(/\s*([×xX&＆])\s*/).map(function (p, i) { return i % 2 ? '<span class="tb-rel">×</span>' : esc(p); }).join('') + (cb ? '<span class="tb-cb">cb</span>' : '');
+        }).join('<span class="tb-sep">/</span>');
+    } else cpBox.setAttribute('data-empty', '');
+
+    // TAGS
+    var tags = String(f.tags || '').split(/\s*[\/／,，、]\s*/).map(function (s) { return s.replace(/^#/, '').trim(); }).filter(Boolean);
+    card.querySelector('.tb-tags').innerHTML = tags.map(function (s) { return '<span class="tb-tag">' + esc(s) + '</span>'; }).join('');
+
+    // 题记（鸦）：首字放大，后面三个一轮：下 / 上 / 平，浓淡 中 / 淡 / 深
+    // V0.9.0：外文按「词」错落（原来逐字母错落，字母挤成一团，还会在词中间断行）；
+    // 空明 / 格子图纸用另一套排版（.mq2：首字放大 + 正常行文），原生皮肤仍用鸦的错落版
+    var q = split(f.quote), qbox = card.querySelector('.tb-quote');
+    if (q[0]) {
+        var html = '', first = true, n = 0;
+        var units = q[0].match(/[A-Za-z\u00C0-\u024F0-9'’\-]+[.,!?;:…"”')）]*|\s+|[\s\S]/g) || [];
+        var letters = (q[0].match(/[A-Za-z\u00C0-\u024F]/g) || []).length, latin = letters > q[0].replace(/\s/g, '').length * 0.5;
+        units.forEach(function (c) {
+            if (/^\s+$/.test(c)) { html += '<span class="mq-sp">&nbsp;</span>'; return; }
+            if (first && !latin) { html += '<span class="mq-huge">' + esc(c) + '</span>'; first = false; return; }
+            if (first && latin && c.length > 1) { html += '<span class="mq-huge">' + esc(c[0]) + '</span>'; c = c.slice(1); }
+            first = false; n++;
+            var sh = n % 3 === 0 ? 'sh-down' : n % 3 === 1 ? 'sh-up' : '', op = n % 3 === 0 ? 'op-mid' : n % 3 === 1 ? 'op-light' : 'op-dark';
+            html += '<span class="mq-c ' + sh + ' ' + op + (c.length > 1 ? ' mq-w' : '') + '">' + esc(c) + '</span>';
+        });
+        var deco = ['SCENE', 'MOMENT', 'SILENT', 'FLOWING', 'WHISPER', 'ECHO'][Math.floor(Math.random() * 6)];
+        var chars = Array.from(q[0].trim()), cap = chars.shift() || '';
+        qbox.innerHTML = '<div class="mq' + (latin ? ' is-latin' : '') + '"><span class="mq-eng">' + deco + '</span>' + html + '</div><div class="mq-tr">' + esc(q[1]) + '</div>'
+            + '<div class="mq2-box"><span class="mq2-k">' + deco + '</span><p class="mq2' + (latin ? ' is-latin' : '') + '" lang="' + (latin ? 'en' : 'zh') + '"><span class="mq2-cap">' + esc(cap) + '</span>' + esc(chars.join('')) + '</p>'
+            + (q[1] ? '<p class="mq2-tr">' + esc(q[1]) + '</p>' : '') + '</div>';
+    }
+
+    // 心声：逐字显出；结尾的省略号慢慢呼吸
+    var vbox = card.querySelector('.tb-voice'), vt = vbox.querySelector('.vt');
+    var voice = String(f.voice || '').trim();
+    if (voice) {
+        vbox.hidden = false;
+        var tail = '', m2 = voice.match(/(……|…|\.{3,})$/);
+        if (m2) { tail = m2[1]; voice = voice.slice(0, -tail.length); }
+        var paint = function () {
+            vt.innerHTML = Array.from(voice).map(function (c, i) { return '<i style="animation-delay:' + (i * 55) + 'ms">' + (c === ' ' ? '&nbsp;' : esc(c)) + '</i>'; }).join('')
+                + (tail ? '<span class="vt-end">' + esc(tail) + '</span>' : '');
+        };
+        paint();
+        vbox.addEventListener('click', function () { vt.innerHTML = ''; requestAnimationFrame(paint); });
+    }
+})();
+</script>
+<style id="bp-top-v3">
+/* V0.9.0 开篇重排（空明 / 格子图纸）：左对齐的扉页排版——编号一行、标题、译名、CP 与标签、题记、观测者批注，
+   一列对齐，不再居中堆叠；题记不逐字错落，外文按正常词句排。原生皮肤不动，只修外文按词错落。 */
+.mq-sp{display:inline-block;width:.32em}
+.mq.is-latin .mq-c{letter-spacing:0;margin:0 .04em}
+.mq2-box{display:none}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]){--tb-serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb{text-align:left!important;padding-bottom:18px!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-heading{display:block;padding:18px 16px 2px!important;text-align:left}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-chap{display:flex!important;align-items:center;gap:10px;margin:0 0 10px!important;font:500 10.5px/1.4 var(--k-mono)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--k-ink3)!important;opacity:1!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-chap::after{content:"";flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--k-line2),transparent)}
+html[data-bp-skin="blueprint"] .tb .tb-chap{color:var(--k-acc)!important}
+html[data-bp-skin="blueprint"] .tb .tb-chap::after{background:none;border-top:1px dashed var(--k-line2)}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-chap:empty{display:none!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-title{margin:0!important;font:600 clamp(20px,calc(12px + 2.2vw),26px)/1.4 var(--tb-serif)!important;letter-spacing:.05em!important;text-align:left;color:var(--k-ink);overflow-wrap:break-word}
+html[data-bp-skin="kongming"] .tb .tb-title{font-weight:500!important;letter-spacing:.1em!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-tr{display:block;margin:4px 0 0!important;font:italic 400 12.5px/1.6 Georgia,var(--tb-serif)!important;letter-spacing:.02em;color:var(--k-ink3);text-align:left}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-tr:empty{display:none}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-meta{display:block!important;margin:14px 16px 0!important;text-align:left}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-card.tb-cp{display:block;font:400 13px/1.8 var(--k-sans)!important;color:var(--k-ink2)}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-cp .tb-k{margin-right:8px}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-rel{margin:0 4px;color:var(--k-acc)!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-sep{margin:0 6px}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-tags{display:flex;flex-wrap:wrap;justify-content:flex-start!important;gap:6px!important;margin:8px 16px 0!important}
+html[data-bp-skin="kongming"] .tb .tb-tag{padding:0 9px!important;border:1px solid var(--k-line)!important;border-radius:999px!important;line-height:20px!important}
+html[data-bp-skin="blueprint"] .tb .tb-tag{padding:0 6px!important;border:1px solid var(--k-line)!important;border-radius:2px!important;background:var(--k-acc-soft);font-family:var(--k-mono)!important;font-size:11px!important;line-height:20px!important}
+/* 题记 */
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-quote{display:block!important;margin:18px 16px 0!important;padding:16px 0 0!important;text-align:left;font-size:15px!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-quote .mq,html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-quote .mq-tr{display:none!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2-box{display:block}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2-k{display:block;margin:0 0 8px;font:500 9px/1 var(--k-mono);letter-spacing:.24em;color:var(--k-ink3)}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2{margin:0;font:400 15px/1.95 var(--tb-serif);letter-spacing:.06em;color:var(--k-ink);overflow-wrap:break-word;text-wrap:pretty}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2-cap{display:inline-block;margin-right:.08em;font-size:1.9em;line-height:1;vertical-align:-.12em;font-weight:500;color:var(--k-acc)}
+html[data-bp-skin="kongming"] .tb .mq2-cap{color:var(--k-ink)}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2.is-latin{font-family:Georgia,"Times New Roman",var(--tb-serif);font-style:italic;font-size:15.5px;letter-spacing:.005em;word-spacing:.06em;line-height:1.8;hyphens:auto;-webkit-hyphens:auto}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2.is-latin .mq2-cap{font-style:normal;font-size:2.1em;vertical-align:-.16em;margin-right:.04em}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2-tr{margin:8px 0 0;font:400 12.5px/1.75 var(--k-sans);letter-spacing:.04em;color:var(--k-ink3)}
+html[data-bp-skin="blueprint"] .tb .tb-quote{padding:0!important;border-top:0!important}
+html[data-bp-skin="blueprint"] .tb .mq2-box{padding:12px 14px 13px;border:1px dashed var(--k-line2);background:linear-gradient(var(--k-grid) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,var(--k-grid) 1px,transparent 1px) 0 0/8px 8px,var(--k-sheet2)}
+html[data-bp-skin="blueprint"] .tb .mq2-k{color:var(--k-acc)}
+/* 观测者批注：跟题记左对齐，像脚注 */
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-voice{margin:18px 16px 0!important;padding:12px 0 0!important;max-width:none!important;text-align:left}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-voice::before{left:0!important;margin-left:0!important;width:24px!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-voice .vk{display:block;margin:0 0 6px;font:500 9px/1 var(--k-mono);letter-spacing:.24em;color:var(--k-ink3);text-align:left}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-voice .vt{display:block;text-align:left;font-size:13px;line-height:1.9;letter-spacing:.06em}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-voice:not(.bpx-voice-on)::after{text-align:left;letter-spacing:.16em}
+@media (max-width:420px){html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb :is(.tb-heading,.tb-meta,.tb-tags,.tb-quote,.tb-voice){margin-left:12px!important;margin-right:12px!important}html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-heading{padding-left:12px!important;padding-right:12px!important;margin:0!important}}
+/* V0.9.4：题记回到鸦的上下错落；外文按词错落、词距加大；外文标题与题记字体互换 */
+.mq.is-latin .mq-sp{width:.75em}
+.mq.is-latin .mq-c{letter-spacing:.02em;margin:0 .02em;font-family:"Noto Serif SC","Source Han Serif SC",Georgia,serif;font-style:normal}
+.mq.is-latin .mq-huge{font-family:"Noto Serif SC","Source Han Serif SC",Georgia,serif}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq2-box{display:none!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-quote .mq{display:flex!important;justify-content:flex-start;max-width:100%;padding-top:4px}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-quote .mq-tr{display:block!important;margin-top:10px;text-align:left}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-quote{padding-top:24px!important}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq-eng{top:-18px;left:0;font:500 9px/1 var(--k-mono);letter-spacing:.24em}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .mq::before{width:24px;margin-right:12px}
+html[data-bp-skin="blueprint"] .tb .tb-quote{padding:28px 14px 12px!important;border:1px dashed var(--k-line2)!important;background:linear-gradient(var(--k-grid) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,var(--k-grid) 1px,transparent 1px) 0 0/8px 8px,var(--k-sheet2)}
+html[data-bp-skin="blueprint"] .tb .mq-eng{color:var(--k-acc)}
+html:is([data-bp-skin="blueprint"],[data-bp-skin="kongming"]) .tb .tb-title.is-latin{font-family:Georgia,"Times New Roman",var(--tb-serif)!important;font-style:italic!important;font-weight:500!important;letter-spacing:.01em!important}
+html:not([data-bp-skin="blueprint"]):not([data-bp-skin="kongming"]) .tb-title.is-latin{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+</style>
+</body>
+</html>

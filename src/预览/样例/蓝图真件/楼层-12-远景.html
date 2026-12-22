@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><style id="bp-bpx-hide">.bpx-head,.bpx-code,.bpx-fold,.bpx-pill{display:none}</style><style id="bp-skin-css"></style><style id="bp-tone-css"></style><style id="bpx-polish"></style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网文远景</title>
+<style>
+/* 蓝图正则-07 网文远景·水雾·日夜 @阿青
+   远景剧透警告：默认折叠，只露一行；点开是一层雾，手指横着擦哪儿哪儿清楚，轻点一下全擦掉，右上「蒙上」盖回去。
+   字段不写死：「键：值」都认，推演的输出格式改了也照样显示。配色借成就「航行记录」：夜间近黑 + 青，日间蓝灰纸 + 海军蓝 */
+:root{
+  --bg:#0b1014;--line:#26333d;--line2:#354852;
+  --ink:#e0e7ec;--ink2:#b3c0c9;--ink3:#90a0ac;--acc:#71c4d4;--warm:#dfb879;--warm-soft:rgba(223,184,121,.12);--acc-soft:rgba(113,196,212,.10);
+  --fog:rgba(214,226,232,.10);--drop:rgba(220,236,242,.20);--drop2:rgba(255,255,255,.06);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Microsoft YaHei UI",monospace;
+}
+html[data-theme="day"]{
+  --bg:#f4f8fc;--line:#b7cddd;--line2:#91b3ca;
+  --ink:#18354b;--ink2:#36576f;--ink3:#516e84;--acc:#17658a;--warm:#96521a;--warm-soft:rgba(150,82,26,.08);--acc-soft:rgba(23,101,138,.07);
+  --fog:rgba(255,255,255,.30);--drop:rgba(255,255,255,.55);--drop2:rgba(23,101,138,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font:14px/1.6 var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;padding:2px 0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+
+.bv{position:relative;display:block;width:auto;max-width:none;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-left:2px solid var(--acc);border-radius:3px;overflow:hidden;overflow:clip}
+/* 头：点整行折叠 / 展开（日夜、蒙上两个按钮除外） */
+.bv-head{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 12px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.bv:not([data-fold]) .bv-head{border-bottom:1px solid var(--line)}
+.bv-ico{flex:none;width:18px;height:18px;color:var(--acc)}
+.bv-tt{flex:1 1 0%;min-width:0;display:block;padding:6px 0}
+.bv-t{display:block;font-size:15px;font-weight:600;letter-spacing:.04em;line-height:1.35}
+.bv-meta{display:block;font:12px/1.4 var(--mono);color:var(--ink3);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0;}
+.bv-meta:empty{display:none}
+.bv-warn{flex:none;display:inline-block;height:22px;line-height:22px;padding:0 8px;border-radius:2px;background:var(--warm-soft);color:var(--warm);font:12px/22px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.bv-btn{flex:none;min-width:40px;height:44px;display:inline-block;line-height:44px;text-align:center;color:var(--ink3);font-size:13px;border-radius:2px;white-space:nowrap}
+.bv-btn:hover{color:var(--ink)}
+.bv-cover{display:none;padding:0 8px}
+.bv[data-open] .bv-cover,.bv.bv-wiping .bv-cover{display:inline-block}
+.bv[data-fold] .bv-cover{display:none}
+.bv-mode{font-size:15px}
+.bv-fold-i{flex:none;width:24px;text-align:center;color:var(--ink3);font-size:12px;transition:transform .2s}
+.bv:not([data-fold]) .bv-fold-i{transform:rotate(180deg)}
+.bv-main{position:relative}
+.bv[data-fold] .bv-main{display:none}
+
+/* 正文：只用块和 flex，不用网格（有的窗口里网格的 1fr 会被算窄，字挤成一列） */
+/* 最矮也要放得下雾上那颗按钮：不然点按钮时整张卡会被浏览器往下卷，头被卷没了 */
+.bv-body{position:relative;min-height:112px;padding:4px 14px 14px}
+.bv-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bv-row:last-child{border-bottom:0}
+.bv-k{flex:0 0 5.4em;min-width:0;font:12px/1.7 var(--mono);color:var(--ink3);letter-spacing:.04em;overflow-wrap:break-word}
+.bv-v{flex:1 1 0%;min-width:0;font-size:14px;line-height:1.65;color:var(--ink2);overflow-wrap:break-word;word-break:normal;white-space:pre-line}
+.bv-v.bv-lead{color:var(--ink)}
+.bv-row.bv-nokey .bv-k{display:none}
+/* 航线（近 → 远）。航点是普通块，左边留 32px 放圆点；圆点和虚线绝对定位。字永远占满剩下的宽度，不会被挤进窄栏 */
+.bv-route{padding:10px 0 2px;border-bottom:1px solid var(--line)}
+.bv-route:last-child{border-bottom:0}
+.bv-route-h{display:flex;justify-content:space-between;gap:8px;font:12px/1.7 var(--mono);color:var(--ink3);letter-spacing:.04em}
+.bv-wp{position:relative;display:block;min-height:38px;padding:8px 0 8px 32px}
+.bv-wp::before{content:"";position:absolute;left:10px;top:34px;bottom:-4px;border-left:1px dashed var(--line2)}
+.bv-wp.bv-end::before{display:none}
+.bv-dot{position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:11px/20px var(--mono);text-align:center;background:var(--bg)}
+.bv-wp.bv-far .bv-dot{border-color:var(--warm);color:var(--warm)}
+.bv-wp-k{display:block;font:12px/1.6 var(--mono);color:var(--ink3);overflow-wrap:break-word}
+.bv-kind{display:inline-block;max-width:100%;margin-left:6px;padding:0 6px;border-radius:2px;background:var(--acc-soft);color:var(--acc);overflow-wrap:break-word;vertical-align:top}
+.bv-wp-k .bv-kind:first-child{margin-left:0}
+.bv-wp.bv-far .bv-kind{background:var(--warm-soft);color:var(--warm)}
+.bv-wp-v{display:block;margin-top:2px;font-size:14px;line-height:1.65;color:var(--ink2);overflow-wrap:break-word;word-break:normal;white-space:pre-line}
+.bv-tags{padding:12px 0 0;line-height:0}
+.bv-tag{display:inline-block;margin:0 6px 6px 0;min-height:24px;height:auto;line-height:22px;padding:0 9px;border:1px solid var(--line2);border-radius:2px;font-size:12.5px;color:var(--ink2);white-space:normal;max-width:100%;overflow:visible;text-overflow:clip;vertical-align:top;overflow-wrap:anywhere;min-width:0;}
+.bv-tag::before{content:"#";color:var(--ink3);margin-right:2px;font-family:var(--mono)}
+.bv-raw{white-space:pre-line;font-size:14px;line-height:1.65;color:var(--ink2);padding:10px 0;overflow-wrap:break-word}
+.hidden-data-container{display:none}
+
+/* 水雾：下面一层糊的；上面叠一份清楚的，只在擦过的地方露出来；最上面是雾和水珠 */
+.bv-blur{filter:blur(4.5px);transition:filter .5s ease}
+.bv-sharp{position:absolute;top:0;left:0;right:0;bottom:0;z-index:2;pointer-events:none;padding:inherit;background:var(--bg);-webkit-mask-image:var(--wipe,linear-gradient(transparent,transparent));mask-image:var(--wipe,linear-gradient(transparent,transparent))}
+.bv-veil{position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;overflow:hidden;touch-action:pan-y;cursor:pointer;transition:opacity .5s ease,visibility .5s;
+  background:
+    radial-gradient(circle at 12% 22%,var(--drop) 0 1.6px,transparent 2.4px) 0 0/37px 41px,
+    radial-gradient(circle at 64% 70%,var(--drop) 0 1.1px,transparent 1.9px) 0 0/23px 29px,
+    radial-gradient(circle at 40% 40%,var(--drop2) 0 3px,transparent 4.5px) 0 0/61px 53px,
+    linear-gradient(180deg,var(--fog),transparent 70%),var(--fog);
+  -webkit-mask-image:var(--wipe-hole,none);mask-image:var(--wipe-hole,none)}
+.bv[data-open] .bv-veil{opacity:0;visibility:hidden;pointer-events:none}
+.bv[data-open] .bv-blur{filter:none}
+.bv[data-open] .bv-sharp{display:none}
+.bv.bv-short .bv-sub,.bv.bv-short .bv-lock{display:none}
+.bv.bv-wiping .bv-say,.bv.bv-wiping .bv-sub,.bv.bv-wiping .bv-lock{opacity:0;transition:opacity .3s}
+.bv-lock{flex:none;width:20px;height:20px;color:var(--warm)}
+.bv-say{font-size:14px;color:var(--ink);text-align:center}
+.bv-sub{font:12px/1.5 var(--mono);color:var(--ink3);text-align:center}
+.bv-go{display:inline-block;min-height:44px;line-height:42px;padding:0 18px;border:1px solid var(--acc);border-radius:999px;color:var(--acc);font-size:14px;background:var(--bg)}
+.bv-go:hover{background:var(--acc-soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:420px){.bv-row{display:block}.bv-k{display:block}}
+</style>
+<style id="bp-vision-flow">html[data-bp-skin="original"] .bv-head{flex-wrap:wrap}html[data-bp-skin="original"] .bv-tt{flex:1 1 10em}html[data-bp-skin="original"] .bv-head>.bpx-sub{display:none}html:not([data-bp-skin="original"]) .bv-head{grid-template-columns:auto minmax(0,1fr) auto auto!important;grid-template-areas:"pill title mode fold" "sub sub sub sub" "warn cover cover cover"!important}html:not([data-bp-skin="original"]) .bv-cover{justify-self:end}</style><style id="bp-reading-flow">body{overflow-wrap:anywhere}img,video{max-width:100%;height:auto}table{max-width:100%;display:block;overflow-x:auto}th,td{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<div class="bv" id="bp-vision" data-fold="">
+  <div class="bv-head" id="bv-head" role="button" tabindex="0" aria-expanded="false" title="剧透警告：点开看推演的后续路线">
+    <svg class="bv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round"/></svg>
+    <span class="bpx-pill">VISION</span><span class="bv-tt"><span class="bv-t" id="bv-title">远景</span><span class="bv-meta" id="bv-meta"></span></span>
+    <span class="bv-warn">剧透警告</span>
+    <button type="button" class="bv-btn bv-cover" id="bv-cover" title="重新起雾">蒙上</button>
+    <button type="button" class="bv-btn bv-mode" id="bv-mode" aria-label="切换日夜">☾</button>
+    <span class="bv-fold-i" aria-hidden="true">▾</span>
+  </div>
+  <div class="bv-main">
+    <div class="bv-body" id="bv-body"></div>
+    <div class="bv-veil" id="bv-veil" role="button" tabindex="0" aria-label="剧透警告，点一下擦掉雾">
+      <svg class="bv-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4" stroke-linecap="round"/></svg>
+      <div class="bv-say">起雾了，后面的路线看不清</div>
+      <div class="bv-sub">这是模型推演的后续路线 · 手指横着擦一擦，或者点一下全擦掉</div>
+      <button type="button" class="bv-go" id="bv-go">剧透警告 · 点一下擦掉</button>
+    </div>
+  </div>
+</div>
+<div id="bv-raw" class="hidden-data-container">频道：女频｜题材：古典名著·宿命爱情
+套路：一见倾心；身不由己
+读者预期：她明知不该，还是一步步走向他。
+最爽的写法：车站、舞会、赛马，每个场面都埋一处伏笔。
+路线：
+① 近处：舞会上她穿了那条黑裙子
+② 中处：回彼得堡的夜车上他也在
+③ 远处：赛马场上她当众失态
+标签：#名著 #宿命 #虐恋</div>
+<style id="bv-when-css">html:not([data-bp-skin="original"]) .bv .bv-head{grid-template-columns:auto minmax(0,1fr) auto auto auto auto!important;grid-template-areas:"pill title warn cover mode fold" "sub sub sub sub sub sub"!important}html:not([data-bp-skin="original"]) .bv .bv-head>.bv-warn{justify-self:end}</style>
+<script>/* 出现时机并进标题下的摘要行（女频 · 古言 · N 处兑现点 · 开局与逢 10 回合更新）；N 读主脑篇幅设置 */
+(function(){function n(){try{var s=parent.BlueprintReading&&parent.BlueprintReading.state&&parent.BlueprintReading.state();return s&&s.length&&s.length.every||10;}catch(e){return 10;}}
+function put(){var m=document.getElementById('bv-meta');if(!m||m.querySelector('.bv-when-seg'))return;var s=document.createElement('span');s.className='bv-when-seg';s.title='远景卡只在开局和逢 N 回合出现；改点名、换类别或手动重推时也会出一次';s.textContent=(m.textContent.trim()?' · ':'')+'开局与逢 '+n()+' 回合更新';m.appendChild(s);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else setTimeout(put,0);setTimeout(put,400);})();</script>
+<script>
+(function () {
+    /* 日夜：和序言、状态栏、论坛等共用 mom-beautify-theme。点过就记住；别的楼的卡片靠 storage 事件跟着换；从没点过 → 看酒馆主题文字是深是浅 */
+    var KEY = 'mom-beautify-theme';
+    var root = document.documentElement, btn = document.getElementById('bv-mode');
+    function valid(v) { return v === 'day' || v === 'night'; }
+    function stored() { try { var v = localStorage.getItem(KEY); if (valid(v)) return v; } catch (e) {} return null; }
+    function fromTavern() {
+        try {
+            var c = parent.getComputedStyle(parent.document.body).getPropertyValue('--SmartThemeBodyColor');
+            var m = c && c.match(/[\d.]+/g);
+            if (m && m.length >= 3) return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > 0.5 ? 'night' : 'day';
+        } catch (e) {}
+        return 'night';
+    }
+    function apply(mode) {
+        var day = mode === 'day';
+        root.setAttribute('data-theme', day ? 'day' : 'night');
+        btn.textContent = day ? '☾' : '☀';
+        btn.title = day ? '切换为夜间' : '切换为日间';
+        btn.setAttribute('aria-label', btn.title);
+    }
+    apply(stored() || fromTavern());
+    btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var next = root.getAttribute('data-theme') === 'day' ? 'night' : 'day';
+        apply(next);
+        try { localStorage.setItem(KEY, next); } catch (er) {}
+    });
+    window.addEventListener('storage', function (e) { if (e.key === KEY && valid(e.newValue)) apply(e.newValue); });
+})();
+(function () {
+    'use strict';
+    var card = document.getElementById('bp-vision'), raw = document.getElementById('bv-raw'), body = document.getElementById('bv-body'), veil = document.getElementById('bv-veil'), head = document.getElementById('bv-head');
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    // 清单行：①…⑩、1. 1、 1) （1）、- * • · 开头
+    var NUM = /^(?:[①②③④⑤⑥⑦⑧⑨⑩]|[（(]?\d{1,2}\s*[.、)）]|第[一二三四五六七八九十\d]+[步站幕段]?[：:、.\s])\s*/;
+    var BUL = /^[-*•·]\s+/;
+    // 去掉模型爱加的 markdown：**加粗**、反引号代码、行首的 > 引用和 # 标题
+    function clean(l) { return l.replace(/^\s*>\s?/, '').replace(/^#{1,6}\s+/, '').replace(/\*\*|__|\x60/g, '').replace(/^\s+|\s+$/g, ''); }
+    function kvOf(l) { var m = /^([^:：#\n，。！？；、,!?;]{1,12}?)\s*[:：]\s*(.*)$/.exec(l); return m ? { k: m[1].trim(), v: m[2].trim() } : null; }
+    // 标签：06 已经把 # 换成了胶囊的话，按胶囊分（胶囊后面跟着的字也算同一个，英文 tag「Slow Burn」）；没换就按 # 分；都没有就按空格、逗号、顿号分
+    function tagsOf(textPart, htmlPart) {
+        var src = htmlPart && /<span/i.test(htmlPart) ? htmlPart : textPart, parts;
+        if (/<span/i.test(src)) parts = src.split(/<span[^>]*>/i).slice(1);
+        else if (/#/.test(src)) parts = src.split('#').slice(1);
+        else parts = src.split(/[\s,，、;；]+/);
+        return parts.map(function (t) { var x = document.createElement('div'); x.innerHTML = t; return (x.textContent || '').replace(/^#/, '').replace(/[\s,，、;；。]+$/, '').trim(); }).filter(Boolean);
+    }
+    function afterKey(h) { return (h || '').replace(/^[^:：<]*[:：]\s*/, ''); }
+    function isTagLine(k, v, hv) { return /标签|tag|关键词/i.test(k) || /^#\S/.test(v) || /^<span/i.test(hv || ''); }
+    function listItem(body) {
+        var r = /^(.{0,20}?)(?:\s*[（(]([^）)]{1,24})[）)])?\s*[:：]\s*([\s\S]+)$/.exec(body);
+        return r && (r[1] || r[2]) ? { k: r[1].trim(), kind: (r[2] || '').trim(), v: r[3].trim() } : { k: '', kind: '', v: body };
+    }
+    // 拆字段：不认死字段名。
+    // 「键：值」→ 一行；键后面空着 → 下面的 ①②③ / 1. / - 是它的清单（画成航线），或者下一行就是它的值；
+    // 值是一串 #… 或者 06 的胶囊 → 标签；第一行用「｜」并排好几个键值的 → 标题下面那行小字；没有键的行 → 接在上一条后面
+    function parse(text, html) {
+        var out = { head: [], items: [], tags: [] }, cur = null, list = null;
+        var hLines = (html || '').split('\n');
+        text.replace(/\r/g, '').split('\n').forEach(function (rawLine, i) {
+            var l = clean(rawLine), hl = hLines[i] || '';
+            if (!l) return;
+            var num = NUM.exec(l), bul = !num && BUL.exec(l);
+            if (num || (bul && list)) {
+                var it = listItem(l.slice((num || bul)[0].length));
+                if (!list) { list = { type: 'list', k: '', its: [] }; out.items.push(list); }
+                list.its.push(it); cur = it; return;
+            }
+            if (bul) l = l.slice(bul[0].length);
+            var pairs = l.split(/\s*[｜|]\s*/).map(kvOf);
+            if (pairs.length > 1 && pairs.every(Boolean) && !out.items.length && !out.head.length) { out.head = pairs; cur = null; list = null; return; }
+            var kv = kvOf(l);
+            if (kv && isTagLine(kv.k, kv.v, afterKey(hl))) { out.tags = out.tags.concat(tagsOf(kv.v, afterKey(hl))); cur = null; list = null; return; }
+            if (!kv && (/^#\S/.test(l) || /^<span/i.test(hl))) { out.tags = out.tags.concat(tagsOf(l, hl)); cur = null; list = null; return; }
+            if (kv) {
+                if (!kv.v) { list = { type: 'list', k: kv.k, its: [] }; out.items.push(list); cur = null; return; }
+                cur = { type: 'kv', k: kv.k, v: kv.v }; out.items.push(cur); list = null; return;
+            }
+            if (list && !list.its.length) { cur = { type: 'kv', k: list.k, v: l }; out.items[out.items.indexOf(list)] = cur; list = null; return; }
+            if (cur) { cur.v += '\n' + l; return; }
+            cur = { type: 'kv', k: '', v: l }; out.items.push(cur); list = null;
+        });
+        return out;
+    }
+    function titleOf(s) { return /AO3|同人|原作|CP/i.test(s) ? '同人远景' : /轻小说/.test(s) ? '轻小说远景' : /文学/.test(s) ? '文学远景' : /女频|男频|网文|频道/.test(s) ? '网文远景' : ''; }
+    var NEAR = ['近处', '中间', '远处'];
+    var wipes = [];
+    function render() {
+        var text = raw.textContent || '', d = parse(text, raw.innerHTML || '');
+        var vals = d.head.map(function (p) { return p.v; });
+        var kvs = d.items.filter(function (x) { return x.type === 'kv' && x.k; });
+        document.getElementById('bv-title').textContent = titleOf(d.head.map(function (p) { return p.k + p.v; }).join(' ')) || titleOf(kvs.slice(0, 2).map(function (x) { return x.k + x.v.slice(0, 12); }).join(' ')) || '网文远景';
+        document.getElementById('bv-meta').textContent = vals.filter(Boolean).join(' · ');
+        var h = '', firstKv = true;
+        d.items.forEach(function (x) {
+            if (x.type === 'kv') {
+                h += '<div class="bv-row' + (x.k ? '' : ' bv-nokey') + '"><div class="bv-k">' + esc(x.k) + '</div><div class="bv-v' + (firstKv ? ' bv-lead' : '') + '">' + esc(x.v) + '</div></div>';
+                firstKv = false; return;
+            }
+            if (!x.its.length) { h += '<div class="bv-row"><div class="bv-k">' + esc(x.k) + '</div><div class="bv-v">—</div></div>'; return; }
+            var n = x.its.length;
+            h += '<div class="bv-route"><div class="bv-route-h"><span>' + esc(x.k || '航线') + '</span><span>' + (n > 1 ? '近 → 远' : '') + '</span></div>';
+            x.its.forEach(function (r, i) {
+                var far = n > 1 && i === n - 1;
+                var label = r.k.replace(/的?(兑现点|名场面|转折|时刻|高潮)$/, '') || (n === 3 && !r.kind ? NEAR[i] : '');
+                h += '<div class="bv-wp' + (far ? ' bv-far' : '') + (i === n - 1 ? ' bv-end' : '') + '"><div class="bv-dot">' + (i + 1) + '</div><div class="bv-wpm">'
+                    + ((label || r.kind) ? '<div class="bv-wp-k">' + esc(label) + (r.kind ? '<span class="bv-kind">' + esc(r.kind) + '</span>' : '') + '</div>' : '')
+                    + '<div class="bv-wp-v">' + esc(r.v) + '</div></div></div>';
+            });
+            h += '</div>';
+        });
+        // 一个键都没有（模型没按格式写）→ 整段原样放进雾里
+        if (!d.head.length && !d.tags.length && d.items.every(function (x) { return x.type === 'kv' && !x.k; })) h = '';
+        if (d.tags.length) h += '<div class="bv-tags">' + d.tags.map(function (t) { return '<span class="bv-tag">' + esc(t) + '</span>'; }).join('') + '</div>';
+        if (!h) h = '<div class="bv-raw">' + esc(text.trim() || '（这一块是空的）') + '</div>';
+        body.innerHTML = '<div class="bv-blur">' + h + '</div><div class="bv-sharp" aria-hidden="true">' + h + '</div>';
+        if (wipes.length) paint();
+        measure();
+    }
+    // 内容太矮（只写了一两行）：雾上只留一句话和按钮
+    function measure() { if (!card.hasAttribute('data-fold')) card.classList.toggle('bv-short', body.offsetHeight < 220); }
+    // 折叠：默认收着，点标题那一行展开
+    function fold(on) { if (on) card.setAttribute('data-fold', ''); else card.removeAttribute('data-fold'); head.setAttribute('aria-expanded', on ? 'false' : 'true'); measure(); }
+    window.addEventListener('resize', measure);
+    // 卡片自己不许被卷动（overflow:hidden 的盒子，焦点一挪浏览器会偷偷卷它）
+    card.addEventListener('scroll', function () { card.scrollTop = 0; card.scrollLeft = 0; });
+    head.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.bv-btn')) return; fold(!card.hasAttribute('data-fold')); });
+    head.addEventListener('keydown', function (e) { if (e.target !== head) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fold(!card.hasAttribute('data-fold')); } });
+    // 擦雾：按住横着划 = 擦一道（竖着划照常滚聊天）；轻点一下 = 全擦掉
+    var down = null, moved = false;
+    var paintRaf = 0;
+    function paint() {   // V0.7.2：合并到下一帧再画，手指划得再快一帧也只重画一次
+        if (paintRaf) return;
+        paintRaf = requestAnimationFrame(function () {
+            paintRaf = 0;
+            if (!wipes.length) { card.style.removeProperty('--wipe'); card.style.removeProperty('--wipe-hole'); return; }
+            card.style.setProperty('--wipe', wipes.map(function (w) { return 'radial-gradient(circle 26px at ' + w[0] + 'px ' + w[1] + 'px,#000 55%,transparent 100%)'; }).join(','));
+            card.style.setProperty('--wipe-hole', wipes.map(function (w) { return 'radial-gradient(circle 26px at ' + w[0] + 'px ' + w[1] + 'px,transparent 55%,#000 100%)'; }).join(','));
+        });
+    }
+    function addWipe(x, y) {
+        var b = body.getBoundingClientRect(), p = [Math.round(x - b.left), Math.round(y - b.top)], last = wipes[wipes.length - 1];
+        if (last && Math.abs(last[0] - p[0]) + Math.abs(last[1] - p[1]) < 16) return;   // 离上一点太近：不多叠一层
+        if (wipes.length >= 36) { open(true); return; }   // 擦了这么多：直接整块打开，不再一层层叠遮罩
+        wipes.push(p);
+        card.classList.add('bv-wiping');
+        paint();
+    }
+    function open(on) {
+        if (on) { card.setAttribute('data-open', ''); return; }
+        card.removeAttribute('data-open'); card.classList.remove('bv-wiping');
+        card.style.removeProperty('--wipe'); card.style.removeProperty('--wipe-hole'); wipes = [];
+    }
+    veil.addEventListener('pointerdown', function (e) { if (e.button) return; down = [e.clientX, e.clientY]; moved = false; });
+    veil.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        if (!moved && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) return;
+        if (!moved) { try { veil.setPointerCapture(e.pointerId); } catch (er) {} }
+        moved = true; addWipe(e.clientX, e.clientY);
+    });
+    veil.addEventListener('pointerup', function () { if (down && !moved) open(true); down = null; });
+    veil.addEventListener('pointercancel', function () { down = null; });   // 竖着划：浏览器接手去滚动了
+    veil.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(true); } });
+    document.getElementById('bv-go').addEventListener('click', function (e) { e.stopPropagation(); open(true); });
+    document.getElementById('bv-cover').addEventListener('click', function (e) { e.stopPropagation(); open(false); });
+    // 擦出来的洞叠在一起要取并集：每层遮罩「洞外不透明」，几层取交集 = 洞的并集
+    veil.style.webkitMaskComposite = 'source-in'; veil.style.maskComposite = 'intersect';
+    render();
+    new MutationObserver(render).observe(raw, { childList: true, characterData: true, subtree: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+        <section class="pane" data-pane="e">
+          <div class="sec">
+            <h3><span class="tag">L2</span>大佬进阶 DIY CSS</h3>
+            <p class="hint">可选。写的每条规则都会先过「防串色沙箱」：自动锁进蓝图组件作用域，只在启用这套皮肤时生效；碰到酒馆原生界面的选择器会被直接挡下。皮肤包不能带脚本。</p>
+            <div class="slots" id="slots"></div>
+            <textarea class="in code" id="f-css" spellcheck="false" autocomplete="off"></textarea>
+            <div class="tb-row" id="snips"></div>
+            <div class="radar" id="radar">
+              <div class="radar-h"><span class="r-ic"><span>✓</span></span><span id="radar-t">防串色安检通过</span></div>
+              <ul id="radar-l"></ul>
+            </div>
+            <div class="out-h"><span class="lbl">编译结果预览</span>
+              <span class="seg" id="out-seg"><button data-ov="slot" class="on">本槽位</button><button data-ov="host">宿主全部</button><button data-ov="iframe">楼层 iframe</button></span>
+              <button class="btn sm ghost" id="b-copyout" style="margin-left:auto">复制</button></div>
+            <pre class="out" id="out"></pre>
+          </div>
+          <details class="cheat">
+            <summary>📒 常用蓝图类名与 --k-* 变量速查小抄</summary>
+            <div class="ct">
+              <div class="note info">正文里直接插的美化（摘要 11、强调 24、小剧场折叠条），酒馆会给类名加 <code>custom-</code> 前缀，写的时候两种都认：<code>:is(.bpx-log,.custom-bpx-log)</code>。夜间写法：<code>[data-bp-mode="night"] .fh-btn{…}</code>。</div>
+              <h4>主脑面板 panelCss（自动锁在 #fruit-heart-v6 里）</h4>
+              <table><tr><th>类名</th><th>是什么</th></tr>
+                <tr><td><code>.fh-shell</code></td><td>面板外壳</td></tr>
+                <tr><td><code>.fh-header</code> <code>.fh-brand</code></td><td>顶栏 / 品牌字</td></tr>
+                <tr><td><code>.fh-card</code> <code>.fh-cell</code></td><td>卡片 / 工具格</td></tr>
+                <tr><td><code>.fh-sw</code> <code>.fh-chip</code></td><td>开关 / 芯片</td></tr>
+                <tr><td><code>.fh-btn</code> <code>.fh-btn.primary</code></td><td>按钮 / 实心主按钮</td></tr>
+                <tr><td><code>.fh-sign</code></td><td>@署名徽章</td></tr>
+                <tr><td><code>.fh-nav-item</code> <code>.on</code></td><td>底部导航</td></tr></table>
+              <h4>聊天区 chatCss（必须指向蓝图组件）</h4>
+              <table><tr><th>类名</th><th>是什么</th></tr>
+                <tr><td><code>.bpx-log</code> <code>.bpx-log-serial</code> <code>.bpx-log-plot</code> <code>.bpx-log-am</code></td><td>11 摘要卡 / 序号 / 剧情 / AM 伏笔</td></tr>
+                <tr><td><code>.bp-em</code></td><td>24 强调【】荧光笔</td></tr>
+                <tr><td><code>.bpa-round</code> <code>.bpa-round-title</code> <code>.bpa-toast</code></td><td>成就楼层条 / 标题 / 解锁通知</td></tr>
+                <tr><td><code>.btl</code> <code>.btl-it</code> <code>.btl-dot</code></td><td>时间线 / 节点 / 圆点</td></tr>
+                <tr><td><code>.bpx-th-t</code></td><td>小剧场未闭合折叠条</td></tr>
+                <tr><td><code>.hc-</code>… <code>.skin-kongming</code> <code>.reader-kongming</code></td><td>段评气泡与阅读层</td></tr></table>
+              <h4>楼层 iframe（独立小窗，里面随便写）</h4>
+              <table><tr><th>编号</th><th>常用类名</th></tr>
+                <tr><td>10 TOP</td><td><code>.tb</code> <code>.tb-title</code> <code>.tb-chap</code> <code>.tb-card</code> <code>.tb-quote</code> <code>.tb-voice</code></td></tr>
+                <tr><td>12 远景</td><td><code>.bv</code> <code>.bv-row</code> <code>.bv-k</code> <code>.bv-v</code> <code>.bv-wp</code></td></tr>
+                <tr><td>15 选择器</td><td><code>#post-it-card</code> <code>.options-container</code> <code>.clickable-text</code></td></tr>
+                <tr><td>15b 悬浮窗</td><td>与 15 二选一，结构同系</td></tr>
+                <tr><td>17 温室</td><td><code>#gh-ctr .doc</code> <code>.greenhouse</code> <code>.top-bar</code> <code>.content</code></td></tr>
+                <tr><td>共用</td><td><code>.bpx-head</code> <code>.bpx-pill</code> <code>.bpx-title</code></td></tr></table>
+              <h4>常用变量（L1 自动生成，DIY 里直接 var() 取用）</h4>
+              <table><tr><th>变量</th><th>含义</th></tr>
+                <tr><td><code>--k-ink</code> <code>--k-ink2</code> <code>--k-ink3</code></td><td>主字 / 次字 / 弱字</td></tr>
+                <tr><td><code>--k-acc</code> <code>--k-acc-soft</code> <code>--k-on-acc</code></td><td>强调色 / 淡底 / 按钮字</td></tr>
+                <tr><td><code>--k-surface</code> <code>--k-solid</code> <code>--k-sheet2</code></td><td>卡片底（含透明度）/ 实色底 / 内衬</td></tr>
+                <tr><td><code>--k-line</code> <code>--k-line2</code> <code>--k-border</code></td><td>细线 / 强调线 / 边框</td></tr>
+                <tr><td><code>--k-gold</code> <code>--k-coral</code></td><td>印章色 / 荧光点缀</td></tr>
+                <tr><td><code>--k-btn</code> <code>--k-chip</code> <code>--k-hair</code> <code>--k-wash</code></td><td>按钮底 / 芯片底 / 发丝渐变 / 荧光刷</td></tr>
+                <tr><td><code>--k-serif</code> <code>--k-sans</code> <code>--k-mono</code></td><td>标题 / 正文 / 等宽字体栈</td></tr>
+                <tr><td><code>--bp-r</code> <code>--bp-r2</code></td><td>主圆角 / 次圆角</td></tr></table>
+              <div class="note warn">会被沙箱挡下：<code>body</code> <code>#chat</code> <code>.mes</code> <code>.mes_text</code> <code>#top-bar</code> <code>#send_form</code> 等酒馆选择器、<code>--SmartTheme*</code> / <code>--st-*</code> 变量、<code>@import</code>、聊天区的 <code>position:fixed</code>、脚本与 <code>javascript:</code>、选择器里的反斜杠转义、CSS 嵌套写法。</div>
+            </div>
+          </details>
+        </section>
+        <div class="foot">蓝图皮肤工坊 · 编译核心 <span id="core-ver"></span> · 与预设内「美化皮肤库」同一套公式与沙箱规则</div>
+      </div>
+    </aside>
+    <!-- ================= 右栏：预览舞台 ================= -->

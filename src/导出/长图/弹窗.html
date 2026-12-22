@@ -1,0 +1,36 @@
+<div class="modal" id="m-share" role="dialog" aria-modal="true" aria-labelledby="m-share-t">
+  <div class="box share-box">
+    <header><span id="m-share-t">🖼️ 导出皮肤分享长图</span><span class="share-meta" id="share-meta">准备就绪</span><button class="btn sm ghost" data-close>✕</button></header>
+    <div class="bd share-bd">
+      <div class="share-opts" id="share-opts">
+        <div class="share-row">
+          <div class="share-grp"><span class="lbl">排布</span><span class="seg" data-sh="layout"><button data-v="side" class="on">🌗 日夜并排</button><button data-v="stack">🌗 日夜上下</button><button data-v="day">☀️ 仅日间</button><button data-v="night">🌙 仅夜间</button></span></div>
+          <div class="share-grp"><span class="lbl">底景</span><span class="seg" data-sh="bgMode"><button data-v="auto" class="on" title="日间配暖浅纸底、夜间配深灰暗底，确保透明/无框卡片清晰好看">✨ 自动配景</button><button data-v="stage" title="使用右边预览舞台当前选中的酒馆背景">跟随舞台</button></span></div>
+          <div class="share-grp"><span class="lbl">单栏宽</span><span class="seg" data-sh="width"><button data-v="420">手机 420</button><button data-v="520" class="on">标准 520</button><button data-v="640">宽屏 640</button></span></div>
+          <div class="share-grp"><span class="lbl">清晰度</span><span class="seg" data-sh="scale"><button data-v="1">1×</button><button data-v="1.5">1.5×</button><button data-v="2" class="on">高清 2×</button></span></div>
+        </div>
+        <div class="share-checks">
+          <label class="chk"><input type="checkbox" data-shc="cover" checked> 封面名片与色卡</label>
+          <label class="chk"><input type="checkbox" data-shc="panel" checked> 主脑面板</label>
+          <label class="chk" id="shc-pp-lbl" title="附带展示主脑其余 4 个子页面（叙事注入 / QR / 条目修改 / 综合设置）"><input type="checkbox" data-shc="panelPages"> 附带主脑其余 4 页</label>
+          <label class="chk"><input type="checkbox" data-shc="chat" checked> 聊天楼层与美化卡</label>
+          <label class="chk"><input type="checkbox" data-shc="expand" checked> 自动展开折叠卡片</label>
+          <label class="chk"><input type="checkbox" data-shc="chrome"> 含模拟酒馆顶栏与输入框</label>
+          <label class="chk"><input type="checkbox" data-shc="lite"> 省电模式效果</label>
+        </div>
+      </div>
+      <div class="note warn" id="share-warn" hidden></div>
+      <div class="share-pv-wrap" id="share-pv-wrap">
+        <div class="share-busy" id="share-busy" hidden><span class="share-spin"></span><span id="share-step">正在渲染长图…</span></div>
+        <img id="share-img" alt="皮肤分享长图预览" hidden>
+      </div>
+      <div class="share-tip">💡 可直接保存或复制，也可右键 / 长按上方预览图保存；本机预览图也能直接出图。</div>
+    </div>
+    <footer class="share-foot">
+      <button class="btn" id="b-share-regen" title="按当前选项重新生成">↻ 重新生成</button>
+      <button class="btn" id="b-share-open" disabled>↗ 新窗口原图</button>
+      <button class="btn" id="b-share-copy" disabled>📋 复制图片</button>
+      <button class="btn pri" id="b-share-dl" disabled>⬇ 保存长图 (.png)</button>
+    </footer>
+  </div>
+</div>

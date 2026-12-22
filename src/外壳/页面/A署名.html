@@ -1,0 +1,82 @@
+        <section class="pane on" data-pane="a">
+          <div class="sec" id="part-sec">
+            <h3><span class="tag">PART</span>做整套，还是只做一块</h3>
+            <div class="cards two" id="part-seg">
+              <button class="pick" data-part="full"><b>整套皮肤</b><small>主脑面板 + 聊天楼层里所有卡片一起换装</small></button>
+              <button class="pick" data-part="module"><b>只做一块</b><small>只给某几张卡做样式，叠在别人正在用的皮肤上</small></button>
+            </div>
+            <div id="mod-fld" hidden>
+              <div class="modchips" id="mod-chips">
+                <button type="button" class="modchip" data-mod="top">TOP 卡</button>
+                <button type="button" class="modchip" data-mod="vision">远景</button>
+                <button type="button" class="modchip" data-mod="log">总结</button>
+                <button type="button" class="modchip" data-mod="branch">剧情分支</button>
+                <button type="button" class="modchip" data-mod="theatre">小剧场</button>
+                <button type="button" class="modchip" data-mod="ach">成就</button>
+                <button type="button" class="modchip" data-mod="timeline">时间线</button>
+              </div>
+              <p class="mod-note">右边预览只留选中的块。导出时只打包这几块的样式（颜色、字体、DIY 里对应的部分），主脑面板、贴纸和没选的卡片都不带。别人在主脑「外观 → 皮肤管理」导入后点「叠上」，这几块就换成你的，其余照旧。</p>
+            </div>
+          </div>
+          <div class="sec">
+            <h3><span class="tag">SIGN</span>署名 · 你的皮肤你的名字</h3>
+            <div class="fld">
+              <label for="f-name">皮肤名称 <span class="req">*</span><span class="count" id="c-name">0/24</span></label>
+              <input class="in" id="f-name" maxlength="24" placeholder="如：糖纸簿 / 素笺">
+            </div>
+            <div class="fld" id="author-fld">
+              <label for="f-author">创作者署名 <span class="req">*</span> <span style="color:var(--ui-ink3)">（必填，会以 @署名 显示在主脑外观页与皮肤选择器里）</span><span class="count" id="c-author">0/24</span></label>
+              <input class="in" id="f-author" maxlength="25" placeholder="你的名字或圈名（不用写 @）">
+              <div class="sign-preview">署名预览 <span class="badge empty" id="sign-badge">@（还没署名）</span></div>
+              <div class="lineage" id="f-lineage" hidden></div>
+            </div>
+            <div class="fld">
+              <label for="f-desc">简介 / 寄语 <span class="count" id="c-desc">0/80</span></label>
+              <textarea class="in" id="f-desc" maxlength="80" rows="2" placeholder="一句话写写这套皮肤的气质，或想对用它的人说的话。二改别人的皮肤不用写「二改自」，下面的传承会自动记上。"></textarea>
+            </div>
+            <div class="row3">
+              <div class="fld">
+                <label for="f-id">英文标识 id</label>
+                <div class="idrow"><span class="pre">u:</span><input class="in" id="f-id" maxlength="40" placeholder="sakura-snow"></div>
+                <label class="chk"><input type="checkbox" id="f-idauto" checked> 跟着名称自动生成</label>
+              </div>
+              <div class="fld">
+                <label for="f-ver">版本号</label>
+                <input class="in" id="f-ver" maxlength="16" placeholder="1.0.0">
+              </div>
+            </div>
+          </div>
+          <div class="sec">
+            <h3><span class="tag">BASE</span>底板骨架</h3>
+            <p class="hint">决定卡片的「质地」。颜色在 B 页调，骨架只管透不透、亮不亮、硬不硬。</p>
+            <div class="cards" id="tpl-cards">
+              <button class="pick" data-tpl="minimal"><div class="ill minimal"></div><b>空明极简</b><small>克制留白、细分割线、轻阴影；只换色板圆角字体</small></button>
+              <button class="pick" data-tpl="airy"><div class="ill airy"></div><b>汐光珠光</b><small>雾面渐变底、珠光内高光、胶囊芯片、弥散阴影</small></button>
+              <button class="pick" data-tpl="crisp"><div class="ill crisp"></div><b>利落纸卡</b><small>实色纸面、清晰实线、无模糊无光晕，干净利落</small></button>
+            </div>
+            <div class="fld">
+              <label>圆角 radius <span class="count" id="c-radius">14px</span></label>
+              <div class="slider"><input type="range" id="f-radius" min="0" max="24" step="1"><output id="o-radius">14px</output></div>
+            </div>
+            <div class="row2">
+              <div class="fld"><label for="f-fdisp">标题字体</label>
+                <select class="in" id="f-fdisp"><option value="serif">衬线 · 宋体系</option><option value="sans">无衬线 · 黑体系</option><option value="mono">等宽 · 代码感</option><option value="custom">自定义字体名…</option></select></div>
+              <div class="fld"><label for="f-fbody">正文字体</label>
+                <select class="in" id="f-fbody"><option value="sans">无衬线 · 黑体系</option><option value="serif">衬线 · 宋体系</option><option value="mono">等宽 · 代码感</option><option value="custom">自定义字体名…</option></select></div>
+            </div>
+            <div class="fld" id="cfont-fld" hidden>
+              <label for="f-cfont">自定义字体名 <span style="color:var(--ui-ink3)">（本机或系统已装的字体，多个用逗号隔开；只认中英文、数字、空格、连字符）</span></label>
+              <input class="in" id="f-cfont" maxlength="80" placeholder="如：LXGW WenKai, 霞鹜文楷">
+            </div>
+            <div class="fld">
+              <label>角标装饰</label>
+              <div class="cards c4" id="orn-cards">
+                <button class="pick" data-orn="none"><div class="orn-ill">—</div><b>无</b></button>
+                <button class="pick" data-orn="sparkle"><div class="orn-ill">✦</div><b>星芒</b></button>
+                <button class="pick" data-orn="dot"><div class="orn-ill">• • ·</div><b>圆点</b></button>
+                <button class="pick" data-orn="hairline"><div class="orn-ill" style="font-size:11px">───</div><b>发丝线</b></button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- ===== 模块 B ===== -->
