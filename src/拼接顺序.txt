@@ -72,6 +72,7 @@
 # 预览
 预览/简化舞台样式.js
 文本 REAL_HOST_CSS 预览/样例/蓝图真件/主脑宿主.css
+文本 REST_HOST_CSS 预览/样例/蓝图真件/其余模块.css
 文本 PANEL_INLINE_CSS 预览/样例/蓝图真件/面板摊平.css
 文本 REAL_PANEL_HTML 预览/样例/蓝图真件/主脑面板.html
 文本 REAL_ACH_HTML 预览/样例/蓝图真件/成就卡.html

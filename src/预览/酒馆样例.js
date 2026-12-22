@@ -15,7 +15,7 @@
   function sampleDoc() {
     return SAMPLE_PAGE
       .replace('<html', '<html data-bp-skin="kongming"')
-      .replace('</head>', '<style id="tavern"></style><style id="bp-base">' + REAL_HOST_CSS + '</style><style id="bp-custom-skin-host"></style></head>');
+      .replace('</head>', '<style id="tavern"></style><style id="bp-base">' + REAL_HOST_CSS + REST_HOST_CSS + '</style><style id="bp-custom-skin-host"></style></head>');
   }
   // 酒馆自己的主题变量和壁纸；其余样式都用官方的
   function sampleCss(bg) {

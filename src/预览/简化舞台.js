@@ -1,6 +1,6 @@
   var STG_CHAT_LAB = '② 聊天楼层（真机原装卡片：TOP / 段评 / 远景 / 摘要 / 分支 / 温室 / 成就 / 时间线）';
   function stageDoc(forShare) {
-    return '<!DOCTYPE html><html data-bp-skin="kongming"><head><meta charset="utf-8"><style id="tavern"></style><style id="bp-base">' + REAL_HOST_CSS + PANEL_INLINE_CSS + '</style><style id="bp-custom-skin-host"></style></head><body class="bp-studio-stage' + (forShare ? ' bp-studio-share' : '') + '">' +
+    return '<!DOCTYPE html><html data-bp-skin="kongming"><head><meta charset="utf-8"><style id="tavern"></style><style id="bp-base">' + REAL_HOST_CSS + REST_HOST_CSS + PANEL_INLINE_CSS + '</style><style id="bp-custom-skin-host"></style></head><body class="bp-studio-stage' + (forShare ? ' bp-studio-share' : '') + '">' +
       '<div id="top-bar"><span>☰</span><span>🎨</span><span>🧩</span><span>👤</span><b>SillyTavern</b><span class="sp">（模拟的酒馆原生界面：顶栏 / 正文 / 输入框都不该被皮肤改动）</span></div>' +
       '<div class="wrap">' +
       '<div class="stg-lab">① 蓝图主脑面板（真机原装组件）<b id="stg-skin-meta" style="font-weight:600;letter-spacing:.04em;opacity:.95"></b></div>' +
