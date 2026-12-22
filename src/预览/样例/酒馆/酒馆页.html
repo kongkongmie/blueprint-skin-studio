@@ -1,0 +1,192 @@
+<!-- 取自 SillyTavern 1.19.0（AGPL-3.0），https://github.com/SillyTavern/SillyTavern/tree/1.19.0 -->
+<body class="no-blur drop_target no_animation noShadows no-timer no-mesIDDisplay no-tokenCount translate caption sd tts">
+<div id="bg1"></div>
+<div id="top-bar">
+    </div>
+<div id="top-settings-holder">
+        <!-- background selection menu -->
+        <div id="ai-config-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div id="leftNavDrawerIcon" class="drawer-icon fa-solid fa-sliders fa-fw closedIcon" title="AI Response Configuration"></div>
+            </div>
+            <div id="left-nav-panel" class="drawer-content fillLeft closedDrawer"></div>
+        </div>
+        <div id="sys-settings-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div id="API-status-top" class="drawer-icon fa-solid fa-plug fa-fw closedIcon" title="API Connections" no_connection_text="No connection..."></div>
+            </div>
+            <div id="rm_api_block" class="drawer-content closedDrawer"></div>
+        </div>
+        <div id="advanced-formatting-button" class="drawer">
+            <div class="drawer-toggle">
+                <div class="drawer-icon fa-solid fa-font fa-fw closedIcon" title="AI Response Formatting"></div>
+            </div>
+            <div id="AdvancedFormatting" class="drawer-content closedDrawer"></div>
+        </div>
+        <div id="WI-SP-button" class="drawer">
+            <div class="drawer-toggle drawer-header">
+                <div id="WIDrawerIcon" class="drawer-icon fa-solid fa-book-atlas fa-fw closedIcon " title="World Info"></div>
+            </div>
+            <div id="WorldInfo" class="drawer-content closedDrawer"></div>
+        </div>
+        <div id="user-settings-button" class="drawer">
+            <div class="drawer-toggle">
+                <div class="drawer-icon fa-solid fa-user-cog fa-fw closedIcon" title="User Settings"></div>
+            </div>
+            <div id="user-settings-block" class="drawer-content closedDrawer"></div>
+        </div>
+        <div id="backgrounds-button" class="drawer">
+            <div id="backgrounds-drawer-toggle" class="drawer-toggle drawer-header" title="Change Background Image">
+                <div class="drawer-icon fa-solid fa-panorama fa-fw closedIcon"></div>
+            </div>
+            <div id="Backgrounds" class="drawer-content closedDrawer bg-drawer-layout"></div>
+        </div>
+        <div id="extensions-settings-button" class="drawer">
+            <div class="drawer-toggle">
+                <div class="drawer-icon fa-solid fa-cubes fa-fw closedIcon" title="Extensions"></div>
+            </div>
+            <div id="rm_extensions_block" class="drawer-content closedDrawer"></div>
+        </div>
+        <div id="persona-management-button" class="drawer">
+            <div class="drawer-toggle">
+                <div class="drawer-icon fa-solid fa-face-smile fa-fw closedIcon" title="Persona Management"></div>
+            </div>
+            <div id="PersonaManagement" class="drawer-content closedDrawer"></div>
+        </div>
+        <div id="rightNavHolder" class="drawer">
+            <div id="unimportantYes" class="drawer-toggle drawer-header">
+                <div id="rightNavDrawerIcon" class="drawer-icon fa-solid fa-address-card fa-fw closedIcon" title="Character Management">
+                </div>
+            </div>
+            <nav id="right-nav-panel" class="drawer-content closedDrawer fillRight"></nav>
+        </div>
+    </div>
+<div id="sheld">
+        <div id="sheldheader" class="fa-solid fa-grip drag-grabber"></div>
+        <div id="chat"></div>
+        <div id="form_sheld" class="drop_target">
+            <div id="dialogue_del_mes">
+                <div id="dialogue_del_mes_ok" class="menu_button">Delete</div>
+                <div id="dialogue_del_mes_cancel" class="menu_button">Cancel</div>
+            </div>
+            <div id="send_form" class="compact">
+                <form id="file_form" class="wide100p displayNone">
+                    <div class="file_attached">
+                        <input id="file_form_input" type="file" multiple="" hidden="">
+                        <input id="embed_file_input" type="file" multiple="" hidden="">
+                        <i class="fa-solid fa-file-alt"></i>
+                        <span class="file_name">File Name</span>
+                        <span class="file_size">File Size</span>
+                        <button id="file_form_reset" type="reset" class="menu_button" title="Remove the file">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                </form>
+                <div id="nonQRFormItems">
+                    <div id="leftSendForm" class="alignContentCenter">
+                        <div id="options_button" class="fa-solid fa-bars interactable"></div>
+                    <div id="extensionsMenuButton" style="display: flex;" class="fa-solid fa-magic-wand-sparkles interactable" title="Extensions"></div>
+</div>
+                    <textarea id="send_textarea" name="text" class="mdHotkeys" placeholder="Type a message, or /? for help" no_connection_text="Not connected to API!" connected_text="Type a message, or /? for help" autocomplete="off"></textarea>
+                    <div id="rightSendForm" class="alignContentCenter">
+                        <div id="stscript_continue" title="Continue script execution" class="stscript_btn stscript_continue">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <div id="stscript_pause" title="Pause script execution" class="stscript_btn stscript_pause">
+                            <i class="fa-solid fa-pause"></i>
+                        </div>
+                        <div id="stscript_stop" title="Abort script execution" class="stscript_btn stscript_stop">
+                            <i class="fa-solid fa-stop"></i>
+                        </div>
+                        <div id="mes_stop" title="Abort request" class="mes_stop">
+                            <i class="fa-solid fa-circle-stop"></i>
+                        </div>
+                        <div id="mes_impersonate" class="fa-solid fa-user-secret interactable displayNone" title="Ask AI to write your message for you" tabindex="0" style="display: none;"></div>
+                        <div id="mes_continue" class="fa-fw fa-solid fa-arrow-right interactable displayNone" title="Continue the last message" style="display: none;"></div>
+                        <div id="send_but" class="fa-solid fa-paper-plane interactable" title="Send a message"></div>
+                    </div>
+                </div>
+            </div>
+        <form id="img_form" hidden=""><input type="file" id="img_file" accept="image/*,video/*" hidden=""></form></div>
+    </div>
+<template id="sample-message"><div class="mes" mesid="" ch_name="" is_user="" is_system="" bookmark_link="">
+                <div class="for_checkbox"></div><input type="checkbox" class="del_checkbox">
+                <div class="mesAvatarWrapper">
+                    <div class="avatar">
+                        <img>
+                    </div>
+                    <div class="mesIDDisplay"></div>
+                    <div class="mes_timer"></div>
+                    <div class="tokenCounterDisplay"></div>
+                </div>
+                <div class="swipe_left fa-solid fa-chevron-left"></div>
+                <div class="mes_block">
+                    <div class="ch_name flex-container justifySpaceBetween">
+                        <div class="flex-container flex1 alignitemscenter">
+                            <div class="flex-container alignItemsBaseline">
+                                <span class="name_text">${characterName}</span>
+                                <i class="mes_ghost fa-solid fa-ghost" title="This message is invisible for the AI"></i>
+                                <small class="timestamp"></small>
+                            </div>
+                        </div>
+                        <div class="mes_buttons">
+                            <div title="Message Actions" class="mes_button extraMesButtonsHint fa-solid fa-ellipsis"></div>
+                            <div class="extraMesButtons">
+                                <div title="Translate message" class="mes_button mes_translate fa-solid fa-language"></div>
+                                <div title="Generate Image" class="mes_button sd_message_gen fa-solid fa-paintbrush"></div>
+                                <div title="Narrate" class="mes_button mes_narrate fa-solid fa-bullhorn"></div>
+                                <div title="Prompt" class="mes_button mes_prompt fa-solid fa-square-poll-horizontal " style="display: none;"></div>
+                                <div title="Exclude message from prompts" class="mes_button mes_hide fa-solid fa-eye"></div>
+                                <div title="Include message in prompts" class="mes_button mes_unhide fa-solid fa-eye-slash"></div>
+                                <div title="Toggle media display style" class="mes_button mes_media_gallery fa-solid fa-photo-film"></div>
+                                <div title="Toggle media display style" class="mes_button mes_media_list fa-solid fa-table-cells-large"></div>
+                                <div title="Embed file or image" class="mes_button mes_embed fa-solid fa-paperclip"></div>
+                                <div title="Jump to swipe history" class="mes_button mes_swipe_picker fa-solid fa-bookmark" style="display: none;"></div>
+                                <div title="Create checkpoint" class="mes_button mes_create_bookmark fa-regular fa-solid fa-flag-checkered"></div>
+                                <div title="Create branch" class="mes_button mes_create_branch fa-regular fa-code-branch"></div>
+                                <div title="Copy" class="mes_button mes_copy fa-solid fa-copy "></div>
+                            </div>
+                            <div data-tooltip="Click to open checkpoint chat
+Shift+Click to replace the existing checkpoint with a new one" class="mes_button mes_bookmark fa-solid fa-flag"></div>
+                            <div title="Edit" class="mes_button mes_edit fa-solid fa-pencil "></div>
+                        </div>
+                        <div class="mes_edit_buttons">
+                            <div class="mes_edit_done menu_button  fa-solid fa-check" title="Confirm"></div>
+                            <div class="mes_edit_copy menu_button  fa-solid fa-copy" title="Copy this message"></div>
+                            <div class="mes_edit_add_reasoning menu_button fa-solid fa-lightbulb" title="Add a reasoning block"></div>
+                            <div class="mes_edit_delete menu_button  fa-solid fa-trash-can" title="Delete this message"></div>
+                            <div class="mes_edit_up menu_button  fa-solid fa-chevron-up " title="Move message up"></div>
+                            <div class="mes_edit_down menu_button  fa-solid fa-chevron-down" title="Move message down"></div>
+                            <div class="mes_edit_cancel menu_button  fa-solid fa-xmark" title="Cancel"></div>
+                        </div>
+                    </div>
+                    <details class="mes_reasoning_details">
+                        <summary class="mes_reasoning_summary flex-container">
+                            <div class="mes_reasoning_header_block flex-container">
+                                <div class="mes_reasoning_header flex-container">
+                                    <span class="mes_reasoning_header_title">Thought for some time</span>
+                                    <div class="mes_reasoning_arrow fa-solid fa-chevron-up"></div>
+                                </div>
+                            </div>
+                            <div class="mes_reasoning_actions flex-container">
+                                <div class="mes_reasoning_edit_done menu_button edit_button fa-solid fa-check" title="Confirm"></div>
+                                <div class="mes_reasoning_delete menu_button edit_button fa-solid fa-trash-can" title="Remove reasoning"></div>
+                                <div class="mes_reasoning_edit_cancel menu_button edit_button fa-solid fa-xmark" title="Cancel edit"></div>
+                                <div class="mes_reasoning_close_all mes_button fa-solid fa-minimize" title="Collapse all reasoning blocks"></div>
+                                <div class="mes_reasoning_copy mes_button fa-solid fa-copy" title="Copy reasoning"></div>
+                                <div class="mes_reasoning_edit mes_button fa-solid fa-pencil" title="Edit reasoning"></div>
+                            </div>
+                        </summary>
+                        <div class="mes_reasoning"></div>
+                    </details>
+                    <div class="mes_text"></div>
+                    <div class="mes_media_wrapper"></div>
+                    <div class="mes_file_wrapper"></div>
+                    <div class="mes_bias"></div>
+                </div>
+                <div class="flex-container swipeRightBlock flexFlowColumn flexNoGap">
+                    <div class="swipe_right fa-solid fa-chevron-right"></div>
+                    <div class="swipes-counter"></div>
+                </div>
+            </div></template>
+</body>

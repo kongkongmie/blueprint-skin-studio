@@ -17,6 +17,7 @@
         timeline.setAttribute('aria-expanded', String(expanded));
         return;
       }
+      if (S.scene === 'tavern' && t.closest('.fh-close')) { setSceneView('chat'); return; }
       var hc = t.closest('[data-act="hc"]');
       if (hc) { e.preventDefault(); doc.querySelector('.hc-layer').classList.toggle('on'); return; }
       if (t.closest('[data-act="mode"],.fh-theme')) { setStageMode(S.stage === 'night' ? 'day' : S.stage === 'day' ? 'night' : 'both'); return; }
@@ -58,12 +59,13 @@
       if (toggle) toggle.setAttribute('aria-checked', String(toggle.classList.toggle('on')));
     });
     // 日夜同屏时两边同步滚动
-    doc.addEventListener('scroll', function () {
+    var scroller = function (d) { return S.scene === 'tavern' ? d.getElementById('chat') : d.scrollingElement; };
+    (S.scene === 'tavern' ? scroller(doc) : doc).addEventListener('scroll', function () {
       if (S.stage !== 'both' || st.syncing) return;
       var other = STAGES[st.mode === 'day' ? 'night' : 'day'];
       if (!other.ready) return;
       other.syncing = true;
-      other.fr.contentDocument.scrollingElement.scrollTop = doc.scrollingElement.scrollTop;
+      scroller(other.fr.contentDocument).scrollTop = scroller(doc).scrollTop;
       requestAnimationFrame(function () { other.syncing = false; });
     }, { passive: true });
     Array.prototype.forEach.call(doc.querySelectorAll('iframe[data-tid]'), function (f) {

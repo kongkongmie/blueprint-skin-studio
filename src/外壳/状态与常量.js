@@ -34,6 +34,6 @@
 
   var S = {
     pack: null, idAuto: true, tab: 'a', palMode: 'both', slot: 'panel', outView: 'slot',
-    stage: 'day', lite: false, bg: 'slate', compiled: null, history: [], editing: false, editTimer: 0
+    stage: 'day', scene: '', view: 'panel', size: 'phone', lite: false, bg: 'auto', compiled: null, history: [], editing: false, editTimer: 0
   };
 

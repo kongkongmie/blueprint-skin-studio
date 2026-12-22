@@ -1,5 +1,11 @@
   /* ---------------- 预览舞台 ---------------- */
   var STAGE_SCREEN_H = 780;   // 酒馆电脑端主脑面板大约这么高（手机略矮）
+  // 只做一块：两种舞台都只留选中的卡片
+  var MODULE_ONLY_CSS = [
+    'html[data-mod-only] :is(#fruit-heart-v6#fruit-heart-v6#fruit-heart-v6,.wrap>.stg-lab:first-of-type,.hc-bubble,.hc-layer){display:none!important}',
+    'html[data-mod-only]:not([data-mod-show~="top"]) iframe[data-tid="10"],html[data-mod-only]:not([data-mod-show~="vision"]) iframe[data-tid="12"],html[data-mod-only]:not([data-mod-show~="branch"]) iframe[data-tid="15"]{display:none!important}',
+    'html[data-mod-only]:not([data-mod-show~="theatre"]) :is(iframe[data-tid="17"],.mes_text>details:not(.mes_reasoning_details)),html[data-mod-only]:not([data-mod-show~="log"]) .custom-meow-fm-ghost,html[data-mod-only]:not([data-mod-show~="ach"]) .bpa-host,html[data-mod-only]:not([data-mod-show~="timeline"]) .btl{display:none!important}'
+  ].join('\n');
   function tavernCss(bg) {
     return [
       ':root{--SmartThemeBodyColor:' + bg.body + ';--SmartThemeEmColor:' + bg.em + ';--SmartThemeQuoteColor:' + bg.quote + ';--SmartThemeBlurTintColor:' + bg.tint + ';--SmartThemeChatTintColor:' + bg.chat + ';--SmartThemeBorderColor:' + bg.border + ';--mainFontFamily:"Noto Sans SC",-apple-system,"Microsoft YaHei UI",sans-serif}',
@@ -11,9 +17,7 @@
       '.wrap{padding:12px 12px 0;max-width:760px;margin:0 auto}',
       '.stg-lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:14px 2px 7px;font:600 10.5px/1 "SF Mono",Consolas,monospace;letter-spacing:.12em;color:var(--SmartThemeBodyColor);opacity:.55}',
       '.stg-lab::after{content:"";flex:1;height:1px;background:var(--SmartThemeBorderColor)}',
-      'html[data-mod-only] :is(#fruit-heart-v6#fruit-heart-v6#fruit-heart-v6,.wrap>.stg-lab:first-of-type,.hc-bubble,.hc-layer){display:none!important}',
-      'html[data-mod-only]:not([data-mod-show~="top"]) iframe[data-tid="10"],html[data-mod-only]:not([data-mod-show~="vision"]) iframe[data-tid="12"],html[data-mod-only]:not([data-mod-show~="branch"]) iframe[data-tid="15"]{display:none!important}',
-      'html[data-mod-only]:not([data-mod-show~="theatre"]) :is(iframe[data-tid="17"],.mes_text>details:not(.mes_reasoning_details)),html[data-mod-only]:not([data-mod-show~="log"]) .custom-meow-fm-ghost,html[data-mod-only]:not([data-mod-show~="ach"]) .bpa-host,html[data-mod-only]:not([data-mod-show~="timeline"]) .btl{display:none!important}',
+      MODULE_ONLY_CSS,
       '.stg-lab>b{order:3;flex:1 1 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}',
       '#chat{background:var(--SmartThemeChatTintColor);border:1px solid var(--SmartThemeBorderColor);border-radius:10px;padding:2px 10px}',
       '.mes{display:flex;gap:10px;padding:12px 2px;border-bottom:1px solid var(--SmartThemeBorderColor)}',

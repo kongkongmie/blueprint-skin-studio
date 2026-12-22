@@ -20,6 +20,7 @@
   function setTab(t) {
     S.tab = t;
     $$('#tabs .tab').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+    if (t === 'f') setSceneView('panel');   // 贴纸都贴在主脑上
     $$('.pane').forEach(function (p) { p.classList.toggle('on', p.dataset.pane === t); });
     ['day', 'night'].forEach(function (m) { var st = STAGES[m]; if (st && st.ready) { st.fr.contentDocument.documentElement.classList.toggle('stk-edit', t === 'f'); placeHandle(st); } });
   }

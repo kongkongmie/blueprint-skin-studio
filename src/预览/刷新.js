@@ -50,9 +50,9 @@
   function applyStage(st) {
     if (!st.ready || !S.compiled) return;
     var doc = st.fr.contentDocument, c = S.compiled, p = c.pack, h = doc.documentElement, opts = st.shareOpts || null;
-    var bg = (opts && opts.bg) || BGS.filter(function (b) { return b.key === S.bg; })[0];
+    var bg = (opts && opts.bg) || stageBg(st.mode);
     var lite = opts && opts.lite !== undefined ? !!opts.lite : S.lite;
-    doc.getElementById('tavern').textContent = tavernCss(bg);
+    doc.getElementById('tavern').textContent = S.scene === 'tavern' && !opts ? sampleCss(bg) : tavernCss(bg);
     h.setAttribute('data-bp-skin', 'kongming'); h.setAttribute('data-bp-tone', c.tone); h.setAttribute('data-bp-mode', st.mode);
     if (lite) h.setAttribute('data-bp-lite', '1'); else h.removeAttribute('data-bp-lite');
     var stMods = opts && opts.full ? null : packMods();
@@ -60,6 +60,7 @@
     else { h.removeAttribute('data-mod-only'); h.removeAttribute('data-mod-show'); }
     var chatLab = doc.getElementById('stg-chat-lab');
     if (chatLab) chatLab.textContent = stMods ? '只做一块 · 预览只留：' + modLabel(stMods) + '（主脑面板和其他卡片照旧，不受影响）' : STG_CHAT_LAB;
+    if (!opts) applySceneView(st);
     var hostStyle = doc.getElementById('bp-custom-skin-host');
     if (hostStyle.textContent !== c.hostCss) hostStyle.textContent = c.hostCss;
     var raw = S.pack;

@@ -1,0 +1,4 @@
+/* 只给简化预览和分享长图用：把悬浮的主脑面板摊进页面里 */
+#fruit-heart-v6{position:relative!important;inset:auto!important;width:100%!important;max-width:480px!important;height:auto!important;max-height:none!important;margin:0 auto!important;padding:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:block!important;opacity:1!important;pointer-events:auto!important;z-index:1!important}
+#fruit-heart-v6 .fh-shell{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;transform:none!important}
+#fruit-heart-v6 .fh-main{max-height:none!important;overflow:visible!important}

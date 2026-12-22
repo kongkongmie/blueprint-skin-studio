@@ -9,7 +9,7 @@
     ['正文段落', '.mes_text p.native', ['color', 'fontFamily', 'fontWeight']],
     ['对白引号 q', '.mes_text q', ['color']],
     ['斜体 em', '.mes_text em', ['color']],
-    ['用户楼层正文', '.mes.user .mes_text', ['color']],
+    ['用户楼层正文', ':is(.mes.user,.mes[is_user="true"]) .mes_text', ['color']],
     ['原生推理块', '.mes_reasoning_details', ['color', 'backgroundColor', 'borderTopColor']],
     ['输入框 #send_form', '#send_form', ['backgroundColor', 'color', 'position']],
     ['输入框 #send_textarea', '#send_textarea', ['backgroundColor', 'color']]

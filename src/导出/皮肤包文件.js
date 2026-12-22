@@ -55,7 +55,13 @@
       toast('「' + bad.map(function (a) { return a.label; }).join('」「') + '」还不是 https 公链：贴你自己的图床链接，或者点下面的「☁ 一键转公链」', 'err');
       return false;
     }
+    // 和主脑导入时同一道检查，免得导出去才发现装不上
+    var why = importProblem(exportPack());
+    if (why) { setTab('e'); toast('蓝图会拒收这套皮肤，改好再导出：' + why, 'err'); return false; }
     return true;
+  }
+  function importProblem(pack) {
+    try { Core.validateSkinImport(pack); return ''; } catch (e) { return e.message.replace(/^皮肤校验未通过：/, ''); }
   }
   function doExport() {
     if (!readyToShare()) return;
@@ -83,6 +89,8 @@
       if (S.guideAuto && $('#m-help').classList.contains('on')) closeGuideModal();
       S.idAuto = false; $('#f-idauto').checked = false; syncFormBits();
       var w = S.compiled.scoped ? S.compiled.warnings.filter(function (x) { return /^［/.test(x); }).length : 0;
+      var why = importProblem(exportPack());
+      if (why) { toast('已载入「' + S.pack.name + '」，但蓝图会拒收它，要改：' + why, 'err'); return true; }
       toast('已载入「' + S.pack.name + ' @' + S.pack.author + '」' + (warns.length ? '（规范化修正 ' + warns.length + ' 处）' : '') + (w ? '，DIY 里有 ' + w + ' 处会被沙箱过滤' : '') + (from ? ' · ' + from : ''), 'ok');
       return true;
     } catch (e) { toast('导入失败：' + e.message, 'err'); return false; }

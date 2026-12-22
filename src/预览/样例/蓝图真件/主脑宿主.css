@@ -4879,10 +4879,6 @@ html[data-bp-tone="pixel"] .bplk-line{border-radius:0}
 @media (prefers-reduced-motion:reduce){#bp-lk-pill,#bp-lk,.bplk-imgs .sk,.bplk-load i{animation:none!important}}
 html[data-bp-lite="1"] :is(#bp-lk-pill,#bp-lk){animation:none!important}
 
-/* Stage inline mount overrides for real #fruit-heart-v6 */
-#fruit-heart-v6{position:relative!important;inset:auto!important;width:100%!important;max-width:480px!important;height:auto!important;max-height:none!important;margin:0 auto!important;padding:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:block!important;opacity:1!important;pointer-events:auto!important;z-index:1!important}
-#fruit-heart-v6 .fh-shell{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;transform:none!important}
-#fruit-heart-v6 .fh-main{max-height:none!important;overflow:visible!important}
 .bp-studio-sign-card{padding:10px 12px!important;margin-bottom:8px!important}
 .bp-studio-sign-k{font:600 10px var(--k-mono,monospace);letter-spacing:.14em;color:var(--gold,#866b40)}
 .bp-studio-sign-n{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:3px}

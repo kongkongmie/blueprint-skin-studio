@@ -73,7 +73,7 @@
     }
   }
   async function captureStageMode(mode, colW, opts, scale, cache, stats, seq) {
-    var bg = opts.bgMode === 'auto' ? SHARE_AUTO_BG[mode] : BGS.filter(function (b) { return b.key === S.bg; })[0];
+    var bg = opts.bgMode === 'auto' ? SHARE_AUTO_BG[mode] : stageBg(mode);
     var transparentBody = !!(opts.panel && opts.panelPages);
     var fr = document.createElement('iframe');
     fr.style.cssText = OFFSCREEN_FR_CSS + 'width:' + colW + 'px;height:1400px';

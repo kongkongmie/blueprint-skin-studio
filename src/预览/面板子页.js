@@ -3,9 +3,15 @@
     ['day', 'night'].forEach(function (m) {
       var fr = $('#st-' + m);
       STAGES[m] = { fr: fr, ready: false, mode: m };
-      fr.addEventListener('load', function () { STAGES[m].ready = true; wireStage(STAGES[m]); wireStageStickers(STAGES[m]); applyStage(STAGES[m]); });
-      fr.srcdoc = stageDoc();
+      fr.addEventListener('load', function () {
+        var st = STAGES[m], doc = fr.contentDocument;
+        if (!doc.getElementById('tavern')) return;   // 还是空白页
+        if (S.scene === 'tavern') fillSample(doc);
+        st.ready = true; wireStage(st); wireStageStickers(st); applyStage(st);
+      });
     });
+    bindScene();
+    setScene('tavern');
   }
   // 主脑预览沿用酒馆组件的类名和层级，仅在当前预览文档里保存交互状态。
   function stagePanelPage(doc, name) {

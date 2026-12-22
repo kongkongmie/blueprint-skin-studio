@@ -78,6 +78,7 @@ export default {
     const full = url.pathname;
     if (url.origin === (env.STUDIO_ORIGIN || DEFAULT_STUDIO)) {
       if (full === '/' || full === '/index.html') return servePage(request, env, url, '/index.html');
+      if (full === '/sample/index.html') return servePage(request, env, url, full);   // 预览用的酒馆样例页
       return studioRedirect(url, request.method, env);
     }
     if (full !== PREFIX && !full.startsWith(PREFIX + '/')) return notFound();

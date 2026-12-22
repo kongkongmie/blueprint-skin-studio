@@ -56,6 +56,7 @@
   }
   global.BPSkinCore = Object.freeze({
     version: __hub.version,
+    validateSkinImport: __hub.validateSkinImport,
     COLOR_KEYS: COLOR_KEYS,
     cleanHex: cleanHex,
     autoId: autoId,
