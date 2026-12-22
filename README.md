@@ -32,4 +32,9 @@ node scripts/smoke.mjs            # 另开终端；脚本自己签身份头
 `.wrangler/` 与 `node_modules/` 已在 `.gitignore`。
 
 ### 日常更新
-改完 `public/index.html` 等推到 GitHub 即自动部署；`public/_headers` 让页面刷新即用最新版。新增迁移文件放 `migrations/`，再对 `--remote` 执行一次 apply（本次需要 `0002_owner.sql`）。工坊在 `127.0.0.1:8787`、蓝乐园侧在 `localhost:8787`，两个 hostname 即两个源，浏览器回归见 `docs/shots/v2-*.png`。
+改 `src/` 后跑 `node 工具/构建.mjs` 生成 `public/index.html`（先看 `功能树/功能树.md` 找文件），推到 GitHub `main` 即自动部署；`public/_headers` 让页面刷新即用最新版。新增迁移文件放 `migrations/`，再对 `--remote` 执行一次 apply（本次需要 `0002_owner.sql`）。工坊在 `127.0.0.1:8787`、蓝乐园侧在 `localhost:8787`，两个 hostname 即两个源，浏览器回归见 `docs/shots/v2-*.png`。
+
+## 署名与许可
+
+- 预览用的酒馆样例页取自 [SillyTavern](https://github.com/SillyTavern/SillyTavern/tree/1.19.0) 1.19.0，AGPL-3.0，见 `src/预览/样例/酒馆/LICENSE`。
+- 酒馆皮肤工作台（制作中）融合自 @芝士 的 [tavern-theme-studio](https://github.com/demilich1117/tavern-theme-studio)，MIT，已获授权。
