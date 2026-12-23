@@ -1,6 +1,7 @@
   /* ---------------- 酒馆主题文件（.json）：拼出来、导出、导入 ---------------- */
   // 左栏的选择也写进样式末尾的注释里，导回来能接着调。酒馆另存主题时会丢掉不认识的字段，注释不会丢。
   var THEME_MARK = '\n/* bss-theme ';
+  var EXTRA_MARK = '\n/* ---- 以下是图标和装饰，用蓝图皮肤工坊加的 ---- */\n';
   var HM_AUTHOR = '@honest_cc';
 
   function textHash(text) {
@@ -17,9 +18,18 @@
     return '/*\n' + commentSafe('原版：「' + HM_FIELDS.name + '」' + HM_AUTHOR + '（Discord）\n二改：' + steps.join(' → ')) +
       '\n用蓝图皮肤工坊制作，酒馆皮肤部分融合自 @芝士 的 tavern-theme-studio\n继续二改请保留这段和下面的原作者声明；非营利分享，禁止商用\n*/\n\n' + HM_NOTICE + '\n';
   }
-  // 预览只要样式，不带署名和记录，拖滑块时少拼一遍
-  function themeCss(t) {
-    return t.base === 'import' ? t.css : HM_BASE + '\n/* ---- 以下是二改 ---- */\n' + tuneCss(t) + (t.css ? '\n/* ---- 自己写的 ---- */\n' + t.css + '\n' : '');
+  // 分成底子和改动两段：预览里底子不变，拖东西时只换后面那段
+  function themeBase(t) { return t.base === 'import' ? '' : HM_BASE; }
+  function themeTune(t) {
+    var extra = extraCss(t);
+    if (t.base === 'import') return t.css + (extra && EXTRA_MARK + extra);
+    return '\n/* ---- 以下是二改 ---- */\n' + tuneCss(t) + extra + (t.css ? '\n/* ---- 自己写的 ---- */\n' + t.css + '\n' : '');
+  }
+  // 酒馆的主题字段；预览和导出都从这里拿
+  function themeFields(t) {
+    if (t.base === 'import') return t.fields;
+    var info = t.layout.info;
+    return Object.assign({}, HM_FIELDS, { avatar_style: THEME_AVATARS[t.avatar].style, chat_width: t.width, mesIDDisplay_enabled: info.id, message_token_count_enabled: info.token, timer_enabled: info.timer, timestamps_enabled: info.time });
   }
   function buildTheme(t) {
     var fields, css;
@@ -27,18 +37,22 @@
       css = t.css;
       // 导进来时带着的作者声明，删了也补回去
       t.notices.forEach(function (n) { if (css.indexOf(n) < 0) css = n + '\n' + css; });
-      if (t.author) css = themeHeader(t) + css;
+      var head = handle(t.author) ? themeHeader(t) : '', extra = extraCss(t);
+      if (extra) {
+        var note = Object.assign({}, t, { css: undefined, cut: [head.length, css.length] });   // 原来的样式就在前面，记个位置，不存第二份
+        css = head + css + EXTRA_MARK + extra;
+        css += THEME_MARK + textHash(css) + ' ' + JSON.stringify(note).replace(/\*\//g, '*\\/') + ' */\n';
+      } else css = head + css;
       fields = Object.assign({}, t.fields);
     } else {
       var day = t.look === 'night' ? 'night' : 'day', color = function (key) { return rgbaText(themeColor(t, day, key), 1); };
-      css = themeHeader(t) + '\n' + themeCss(t);
+      css = themeHeader(t) + '\n' + HM_BASE + themeTune(t);
       var keep = Object.assign({}, t, { wall: Object.assign({}, t.wall) });
       ['day', 'night'].forEach(function (m) { if (/^data:/.test(keep.wall[m])) keep.wall[m] = '样式里'; });   // 图已经在样式里，不存第二份
       css += THEME_MARK + textHash(css) + ' ' + JSON.stringify(keep).replace(/\*\//g, '*\\/') + ' */\n';
-      fields = Object.assign({}, HM_FIELDS, {
+      fields = Object.assign({}, themeFields(t), {
         main_text_color: color('text'), quote_text_color: color('accent'), blur_tint_color: color('surface'),
-        chat_tint_color: color('canvas'), user_mes_blur_tint_color: color('canvas'), bot_mes_blur_tint_color: color('canvas'),
-        avatar_style: THEME_AVATARS[t.avatar].style, chat_width: t.width
+        chat_tint_color: color('canvas'), user_mes_blur_tint_color: color('canvas'), bot_mes_blur_tint_color: color('canvas')
       });
     }
     return Object.assign(fields, { name: t.name.trim(), custom_css: css });
@@ -55,6 +69,8 @@
         ['day', 'night'].forEach(function (m) {
           if (saved.wall[m] === '样式里') saved.wall[m] = (new RegExp('--bss-wall-' + m + ': url\\("([^"]+)"\\)').exec(css) || ['', ''])[1];
         });
+        if (saved.cut) { saved.css = css.slice(saved.cut[0], saved.cut[0] + saved.cut[1]); delete saved.cut; }
+        css.replace(/--bss-img-(\w+): url\("([^"]+)"\)/g, function (_, id, url) { THEME_IMAGES[id] = url; });
         saved.parent = { name: saved.name, author: saved.author };
         return { theme: saved };
       }
@@ -81,6 +97,7 @@
     var t = S.theme, need = !t.name.trim() ? '#t-name' : t.base === 'huiming' && !handle(t.author) ? '#t-author' : '';
     if (!need && t.base === 'huiming' && /^晦明\s*v?[\d.]*$/i.test(t.name.trim())) need = '#t-name';
     if (need) {
+      setThemeTab('sign');
       $(need).scrollIntoView({ block: 'center' }); $(need).focus({ preventScroll: true }); $(need).classList.add('bad');
       toast(need === '#t-author' ? '写上你的署名再导出' : t.name.trim() ? '二改请起个自己的名字，别和原版「晦明」重名' : '给主题起个名字再导出', 'err');
       return;
@@ -97,6 +114,6 @@
     try {
       var got = parseTheme(text.replace(/^\uFEFF/, ''));
       loadTheme(got.theme);
-      toast('已载入「' + got.theme.name + '」' + (got.changed ? '。它在酒馆里又改过，这里按别人的主题打开，改动都留着' : got.theme.base === 'import' ? '，可以改基本颜色和 CSS' : '，接着调吧'), 'ok');
+      toast('已载入「' + got.theme.name + '」' + (got.changed ? '。它在酒馆里又改过，这里按别人的主题打开，改动都留着' : got.theme.base === 'import' ? '，可以换图标、加装饰、改颜色和 CSS' : '，接着调吧'), 'ok');
     } catch (e) { toast('导入失败：' + (e instanceof SyntaxError ? '文件内容不完整' : e.message), 'err'); }
   }

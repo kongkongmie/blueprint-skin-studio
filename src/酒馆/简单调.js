@@ -8,7 +8,9 @@
 
   function newTheme() {
     return { base: 'huiming', name: '', author: '', lineage: [], colors: { day: {}, night: {} }, look: 'auto', wall: { day: '', night: '', blur: 0 }, chatAlpha: 100, uiFont: '', readFont: '', fontUrl: '',
-      readSize: 100, lineHeight: 0, radius: 100, bubble: 'flat', avatar: 'tall', avatarSize: 100, width: HM_FIELDS.chat_width, css: '' };
+      readSize: 100, lineHeight: 0, radius: 100, bubble: 'flat', avatar: 'tall', avatarSize: 100, width: HM_FIELDS.chat_width, css: '',
+      layout: { mes: 'letter', top: 'bar', send: 'bar', sendFill: false, name: '', quote: '', info: { id: true, token: true, timer: true, time: true } }, banner: { bot: null, user: null },
+      icons: { style: '', chip: 'none', size: 100, labels: false, names: {}, slots: {} }, stickers: [], frames: { bot: null, user: null }, textures: {} };
   }
   function themeColor(t, mode, key) {
     return t.colors[mode][key] || THEME_COLORS.filter(function (c) { return c.key === key; })[0][mode];
@@ -78,10 +80,10 @@
         'body #chat .mes:not(.smallSysMes, [ch_name="SillyTavern System"]) :is(.mesAvatarWrapper, .ch_name) { min-block-size: var(--bss-head); }\n';
       if (avatar.radius) css += 'body #chat .mes .avatar, body #chat .mes .avatar img { border-radius: ' + avatar.radius + '; }\n';
     }
-    if (t.bubble === 'card') {
+    if (t.bubble === 'card' || t.layout.mes === 'chat') css += ':root {\n  --bss-bot: ' + bothModes(themeColor(t, 'day', 'botBubble'), themeColor(t, 'night', 'botBubble')) + ';\n  --bss-user: ' + bothModes(themeColor(t, 'day', 'userBubble'), themeColor(t, 'night', 'userBubble')) + ';\n}\n';
+    if (t.bubble === 'card' && t.layout.mes !== 'chat') {
       var mes = 'body.bubblechat #chat > .mes:not(.smallSysMes, [is_system="true"], [ch_name="SillyTavern System"])';
-      css += ':root {\n  --bss-bot: ' + bothModes(themeColor(t, 'day', 'botBubble'), themeColor(t, 'night', 'botBubble')) + ';\n  --bss-user: ' + bothModes(themeColor(t, 'day', 'userBubble'), themeColor(t, 'night', 'userBubble')) + ';\n}\n' +
-        mes + ' {\n  width: auto;\n  margin: 10px clamp(6px, 2cqi, 14px) 0;\n  border: 1px solid var(--hm-ui-border);\n  border-radius: calc(var(--hm-card-radius) * 1.4);\n  background-color: var(--bss-bot);\n}\n' +
+      css += mes + ' {\n  --bss-gap: clamp(6px, 2cqi, 14px);\n  width: calc(100% - 2 * var(--bss-gap));\n  margin: 10px var(--bss-gap) 0;\n  box-sizing: border-box;\n  border: 1px solid var(--hm-ui-border);\n  border-radius: calc(var(--hm-card-radius) * 1.4);\n  background-color: var(--bss-bot);\n}\n' +
         mes + '[is_user="true"] { background-color: var(--bss-user); }\n' +
         mes + '::before { display: none !important; }\n';
     }
@@ -93,13 +95,13 @@
     var day = t.look === 'day';
     return ':root:root {\n  color-scheme: only ' + (day ? 'light' : 'dark') + ' !important;\n  --hm-light-value: ' + (day ? 'initial' : '') + ';\n  --hm-dark-value: ' + (day ? '' : 'initial') + ';\n}\n';
   }
-  function tuneCss(t) { return lookCss(t) + colorCss(t) + wallCss(t) + fontCss(t) + shapeCss(t); }
+  function tuneCss(t) { return lookCss(t) + colorCss(t) + wallCss(t) + fontCss(t) + shapeCss(t) + layoutCss(t); }
 
   function themeContrast(t) {
     var out = [];
     [['day', '日间'], ['night', '夜间']].forEach(function (m) {
       if (t.look !== 'auto' && t.look !== m[0]) return;
-      var bubble = t.bubble === 'card';
+      var bubble = t.bubble === 'card' || t.layout.mes === 'chat';
       [['reading', bubble ? 'botBubble' : 'canvas'], ['dialogue', bubble ? 'botBubble' : 'canvas'], ['italic', bubble ? 'botBubble' : 'canvas'], ['reading', bubble ? 'userBubble' : ''], ['text', 'surface']].forEach(function (pair) {
         if (!pair[1]) return;
         var ratio = Core.contrast(themeColor(t, m[0], pair[0]), themeColor(t, m[0], pair[1]));

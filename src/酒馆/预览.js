@@ -1,6 +1,6 @@
   /* ---------------- 酒馆皮肤的预览：官方样例页，不放蓝图的东西 ---------------- */
   var THEME_DRAWERS = { settings: '#user-settings-button', world: '#WI-SP-button', characters: '#rightNavHolder' };
-  function themeDoc() { return SAMPLE_PAGE.replace('</head>', '<style id="tavern"></style><style id="custom-style"></style></head>'); }
+  function themeDoc() { return SAMPLE_PAGE.replace('</head>', '<style id="tavern"></style><style id="theme-base"></style><style id="custom-style"></style></head>'); }
 
   function fillThemeSample(st) {
     var doc = st.fr.contentDocument, chat = sampleChat(doc);
@@ -31,7 +31,9 @@
     doc.querySelectorAll('#world_popup_entries_list .killSwitch')[2].classList.replace('fa-toggle-on', 'fa-toggle-off');
     doc.getElementById('customCSS').value = '/* 这里会是主题自带的样式 */';
 
+    wireDecor(st);
     doc.addEventListener('click', function (e) {
+      if (pickIconAt(e.target)) { e.preventDefault(); return; }
       if (e.target.closest('a')) e.preventDefault();
       var toggle = e.target.closest('.drawer-toggle');
       if (toggle) {
@@ -45,13 +47,14 @@
         if (icon) { icon.classList.toggle('down'); icon.classList.toggle('up'); icon.classList.toggle('fa-circle-chevron-down'); icon.classList.toggle('fa-circle-chevron-up'); }
       }
     });
+    borrowIconFont();
     syncStageScroll(st);
   }
 
   // 照酒馆 power-user.js 的办法，把主题字段变成变量和 body 上的类名
   function applyTheme(st) {
     if (!st.ready) return;
-    var doc = st.fr.contentDocument, root = doc.documentElement, t = S.theme, f = t.base === 'import' ? t.fields : Object.assign({}, HM_FIELDS, { avatar_style: THEME_AVATARS[t.avatar].style, chat_width: t.width });
+    var doc = st.fr.contentDocument, root = doc.documentElement, t = S.theme, f = themeFields(t);
     var night = (t.base === 'huiming' && t.look !== 'auto' ? t.look : st.mode) === 'night';
     root.setAttribute('data-hm-scheme', night ? 'dark' : 'light');   // 晦明认这个属性，没有就跟系统走
     var set = function (name, value) { if (value !== undefined && value !== null) root.style.setProperty(name, value); };
@@ -68,8 +71,8 @@
     on('no-hotswap', f.hotswap_enabled === false); on('hideChatAvatars', f.hideChatAvatars_enabled); on('expandMessageActions', f.expand_message_actions);
     doc.getElementById('send_form').classList.toggle('compact', !!f.compact_input_area);
     doc.getElementById('tavern').textContent = '#bg1{background:' + (night ? 'linear-gradient(160deg,#2a2d33,#1b1d22)' : 'linear-gradient(160deg,#dfe3e6,#c9ced3)') + '}';
-    var style = doc.getElementById('custom-style'), css = themeCss(t);
-    if (style.textContent !== css) style.textContent = css;
+    [['theme-base', themeBase(t)], ['custom-style', themeTune(t)]].forEach(function (p) { var style = doc.getElementById(p[0]); if (style.textContent !== p[1]) style.textContent = p[1]; });
+    placePick(st);
     applyThemeView(st);
   }
 

@@ -37,6 +37,9 @@ async function openTheme() {
   await page.click('[data-kind=theme]'); await themeReady(page);
   return page;
 }
+const fillSign = async (page, field, text) => { await page.click('[data-ttab=sign]'); await page.fill(field, text); };
+const pickFile = async (page, button, file) => { const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click(button)]); await picker.setFiles(file); await page.waitForTimeout(400); };
+const DOT = { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
 async function exportTheme(page) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('#t-export')]);
   return JSON.parse(readFileSync(await file.path(), 'utf8'));
@@ -87,8 +90,7 @@ const tests = {
     const page = await open();
     await page.click('[data-view=chat]'); await page.click('[data-tab=f]');
     assert.equal(await page.locator('#view-seg .on').getAttribute('data-view'), 'panel');
-    const [picker] = await Promise.all([page.waitForEvent('filechooser'), page.click('#stk-local')]);
-    await picker.setFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+    await pickFile(page, '#stk-local', DOT);
     const sticker = page.frameLocator('#st-day').locator('.fh-stk');
     await sticker.waitFor();
     const from = await sticker.boundingBox();
@@ -147,7 +149,7 @@ const tests = {
       await page.click('[data-tview=chat]');
     }
     await page.fill('[data-th="day.canvas"]', '#dde4ee');
-    await page.fill('#t-name', '试 */ 一下'); await page.fill('#t-author', '@甲');
+    await fillSign(page, '#t-name', '试 */ 一下'); await fillSign(page, '#t-author', '@甲');
     const look = () => inStage(page, (doc) => ['#chat', '#chat .mes', '#send_form'].map((s) => doc.defaultView.getComputedStyle(doc.querySelector(s)).backgroundColor).join());
     await page.waitForTimeout(200);
     const before = await look();
@@ -158,27 +160,78 @@ const tests = {
 
     await page.click('#t-reset'); await importTheme(page, json);
     assert.equal(await look(), before);
-    await page.fill('#t-author', '乙');
+    await fillSign(page, '#t-author', '乙');
     assert.match((await exportTheme(page)).custom_css, /」@甲 → 「[^」]*」@乙/);
 
     // 在酒馆里手改过的，改动不能丢；删掉作者声明，导出时补回
     await importTheme(page, { ...json, custom_css: css.replace('以下是二改', '手改过') });
     assert.match(await page.textContent('#toast'), /在酒馆里又改过/);
-    await page.fill('#t-css', '#chat{color:red}');
+    await fillSign(page, '#t-css', '#chat{color:red}');
     assert.match((await exportTheme(page)).custom_css, /@honest_cc[^]*#chat\{color:red\}/);
     await importTheme(page, { kind: 'blueprint-skin', name: 'x' });
     assert.match(await page.textContent('#toast'), /切到「蓝图」/);
+    return page;
+  },
+  async 酒馆皮肤能换布局图标装饰() {
+    const page = await openTheme(), stage = page.frameLocator('#st-day');
+    const styles = () => inStage(page, (doc) => doc.getElementById('custom-style').textContent);
+    await page.click('[data-ttab=layout]');
+    for (const [kind, names] of [['mes', ['chat', 'banner', 'book', 'text', 'letter']], ['top', ['pill', 'side', 'bottom']], ['send', ['float', 'pill', 'line']]]) {
+      for (const name of names) {
+        await page.click(`[data-lay=${kind}] [data-v=${name}]`);
+        await shot(page, `布局-${kind}-${name}`);
+        // 顶栏挪到哪，都得看得见、点得到
+        const seen = await inStage(page, (doc) => { const box = doc.querySelector('#rightNavHolder .drawer-icon').getBoundingClientRect(); return doc.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('#rightNavHolder') !== null; });
+        assert.ok(seen, name);
+      }
+    }
+    await page.click('[data-tview=characters]');
+    assert.ok(await inStage(page, (doc) => doc.querySelector('#right-nav-panel').getBoundingClientRect().bottom <= doc.querySelector('#top-bar').getBoundingClientRect().top + 1), '面板盖住了底部的顶栏');
+    await page.click('[data-tview=chat]');
+
+    await page.click('[data-ttab=icons]'); await page.click('[data-istyle=duotone]');
+    await stage.locator('#send_but').click();
+    assert.match(await page.textContent('#theme-slot-edit b'), /发送/);
+    await pickFile(page, '[data-slotpic]', DOT);
+    assert.match(await styles(), /#send_but::before \{[^}]*var\(--bss-img-/);
+
+    await page.click('[data-ttab=decor]'); await page.click('[data-deco=stamp]');
+    const pick = stage.locator('#bss-pick'), from = await pick.boundingBox();
+    await page.mouse.move(from.x + 40, from.y + 30); await page.mouse.down();
+    await page.mouse.move(from.x + 10, from.y - 30, { steps: 4 }); await page.mouse.up();
+    await page.waitForTimeout(200);
+    const to = await pick.boundingBox();
+    assert.ok(Math.abs(to.x - from.x + 30) < 3 && Math.abs(to.y - from.y + 60) < 3, JSON.stringify({ from, to }));
+    await page.click('[data-shelf=own]'); await pickFile(page, '[data-ownpic]', DOT);
+    await page.click('[data-frame=bot] [data-v=wreath]'); await page.click('[data-tex=chat] [data-v=grid]');
+    await shot(page, '装饰');
+
+    const before = await styles();
+    await fillSign(page, '#t-name', '装饰试'); await fillSign(page, '#t-author', '甲');
+    const json = await exportTheme(page);
+    await page.waitForTimeout(400); await page.reload(); await themeReady(page);
+    assert.equal(await styles(), before);
+    await page.click('#t-reset'); await importTheme(page, json);
+    assert.equal(await styles(), before);
+
+    // 别人的主题上也能加，导回来不会重复叠
+    await importTheme(page, { name: '别人的', main_text_color: 'rgba(1, 2, 3, 1)', custom_css: '/* 作者：丙 */\n#chat{color:red}' });
+    await page.click('[data-ttab=icons]'); await page.click('[data-istyle=pixel]');
+    await page.click('[data-ttab=decor]'); await page.click('[data-shelf=edge]'); await page.click('[data-deco=lace]');
+    const theirs = await styles();
+    await importTheme(page, await exportTheme(page));
+    assert.equal(await styles(), theirs);
     return page;
   },
   async 蓝图和酒馆两边各存各的() {
     const page = await open();
     await page.fill('#f-name', '蓝图这边');
     await page.click('[data-kind=theme]'); await themeReady(page);
-    await page.fill('#t-name', '酒馆这边'); await page.waitForTimeout(400);
+    await fillSign(page, '#t-name', '酒馆这边'); await page.waitForTimeout(400);
     await page.click('#t-undo'); await page.click('#t-undo');
     assert.equal(await page.getAttribute('.app', 'data-kind'), 'skin');   // 再往前撤就是蓝图那边的改动
     await page.fill('#f-name', '蓝图又改'); await page.click('[data-kind=theme]'); await themeReady(page);
-    await page.fill('#t-name', '酒馆又改'); await page.waitForTimeout(400);
+    await fillSign(page, '#t-name', '酒馆又改'); await page.waitForTimeout(400);
     await page.reload(); await themeReady(page);
     assert.equal(await page.inputValue('#t-name'), '酒馆又改');
     await page.click('[data-kind=skin]');
