@@ -14,7 +14,9 @@
       '#top-bar{position:sticky;top:0;z-index:5;height:34px;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--SmartThemeBlurTintColor);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--SmartThemeBorderColor);color:var(--SmartThemeBodyColor);font-size:12px}',
       '#top-bar span{opacity:.8}#top-bar .sp{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
       '@media (max-width:560px){#top-bar .sp{display:none}}',
-      '.wrap{padding:12px 12px 0;max-width:760px;margin:0 auto}',
+      // 真酒馆全局就是 border-box；少了这句，总结卡（LOG）会比别的卡宽出 40px
+      '*{box-sizing:border-box}',
+      '.wrap{padding:12px 12px 0;max-width:784px;margin:0 auto}',
       '.stg-lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:14px 2px 7px;font:600 10.5px/1 "SF Mono",Consolas,monospace;letter-spacing:.12em;color:var(--SmartThemeBodyColor);opacity:.55}',
       '.stg-lab::after{content:"";flex:1;height:1px;background:var(--SmartThemeBorderColor)}',
       MODULE_ONLY_CSS,
