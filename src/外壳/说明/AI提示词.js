@@ -113,6 +113,7 @@
     '- iframe 卡片 `diy.iframes` 作用域：',
     '  - `"all"`：通用头部 `.bpx-head` / `.bpx-pill` / `.bpx-title` / `.bpx-meta` / `.bpx-sub` / `.bpx-right` / `.bpx-chev`',
     '  - `"10"`（Topbar）：`#tb` / `.tb` / `.tb-title` / `.tb-quote` / `.tb-voice`',
+    '    - `.tb-voice .vt` 是「偷看批注」：默认蒙一层雾，下方提示「轻点 · 偷看批注」，点开（父级出现 `.bpx-voice-on`）才变清楚。**必须保留这层雾和提示**：别给 `.tb-voice .vt` 直接写 `filter` 或 `opacity`，别隐藏 `.tb-voice::after`；想加发光、渐变，只写在 `.tb-voice.bpx-voice-on .vt` 上。',
     '  - `"12"`（远景）：`#bp-vision` / `.bv` / `#bv-head` / `.bv-veil` / `.bv-go` / `#bv-go`',
     '  - `"15"`（分支）：`#post-it-card` / `#options-container .clickable-text`',
     '  - `"15b"`（悬浮窗）：`.meowFM-container.open` / `.fab-icon` / `.clickable-text`',
