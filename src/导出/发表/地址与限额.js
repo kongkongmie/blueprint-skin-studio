@@ -7,7 +7,7 @@
   var BASE = HOME_ORIGIN + '/skins';
   var ONLINE = ONLINE_HOME + '/skins';       // 离线 file:// 打开时去这里
   var PUB_MAX_IMG = 8, PUB_MAX_BYTES = 5 * 1024 * 1024, PUB_MAX_H = 16000;
-  var PUB = { items: [], editId: '', epoch: 0, chain: Promise.resolve(), sig: '', busy: false, replaceIdx: -1, last: null, uid: 0 };
+  var PUB = { items: [], kind: '', script: null, editId: '', epoch: 0, chain: Promise.resolve(), sig: '', busy: false, replaceIdx: -1, last: null, uid: 0 };
 
   function fmtBytes(n) { return n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function pubTags(str) {

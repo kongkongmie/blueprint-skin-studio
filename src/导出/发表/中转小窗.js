@@ -14,6 +14,7 @@
     else { av.hidden = true; nm.textContent = u === null ? '未登录' : '连接中…'; }
     $('#pub-go').hidden = u === null;
     $('#pub-login').hidden = u !== null;
+    if (PUB.kind) pubKindUi();
     var er = $('#pub-err'); if (u && /登录 Discord/.test(er.textContent)) pubShowErr('');
   }
   function brWatch() {

@@ -48,7 +48,7 @@
     if (!opts) setTimeout(function () { fitFrame(f); }, 80);
   }
   function applyStage(st) {
-    if (S.kind === 'theme') { applyTheme(st); return; }
+    if (S.kind === 'theme' && !st.shareOpts) { applyTheme(st); return; }   // 出蓝图长图时，人可能正停在酒馆那边
     if (!st.ready || !S.compiled) return;
     var doc = st.fr.contentDocument, c = S.compiled, p = c.pack, h = doc.documentElement, opts = st.shareOpts || null;
     var bg = (opts && opts.bg) || stageBg(st.mode);

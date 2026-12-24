@@ -93,15 +93,26 @@
     return Object.assign({}, t, { parent: undefined, lineage: t.lineage.concat([p]) });
   }
 
+  // 名字和署名哪个没填好；上广场一定要署名，导出别人的主题可以不写
+  function themeProblem(sign) {
+    var t = S.theme;
+    if (!t.name.trim() || (t.base === 'huiming' && /^晦明\s*v?[\d.]*$/i.test(t.name.trim()))) return '#t-name';
+    return (sign || t.base === 'huiming') && !handle(t.author) ? '#t-author' : '';
+  }
+  function themeReady(sign) {
+    var need = themeProblem(sign), then = sign ? '发表' : '导出';
+    if (!need) return true;
+    setThemeTab('sign');
+    $(need).scrollIntoView({ block: 'center' }); $(need).focus({ preventScroll: true }); $(need).classList.add('bad');
+    toast(need === '#t-author' ? '给酒馆主题写上署名再' + then : S.theme.name.trim() ? '二改请起个自己的名字，别和原版「晦明」重名' : '给酒馆主题起个名字再' + then, 'err');
+    return false;
+  }
+  // 只有一套颜色，不分日夜
+  function themeOneLook() { return S.theme.base === 'import' ? S.theme.css.indexOf('data-hm-scheme') < 0 : S.theme.look !== 'auto'; }
+
   function exportTheme() {
-    var t = S.theme, need = !t.name.trim() ? '#t-name' : t.base === 'huiming' && !handle(t.author) ? '#t-author' : '';
-    if (!need && t.base === 'huiming' && /^晦明\s*v?[\d.]*$/i.test(t.name.trim())) need = '#t-name';
-    if (need) {
-      setThemeTab('sign');
-      $(need).scrollIntoView({ block: 'center' }); $(need).focus({ preventScroll: true }); $(need).classList.add('bad');
-      toast(need === '#t-author' ? '写上你的署名再导出' : t.name.trim() ? '二改请起个自己的名字，别和原版「晦明」重名' : '给主题起个名字再导出', 'err');
-      return;
-    }
+    if (!themeReady()) return;
+    var t = S.theme;
     var json = buildTheme(settleLineage(t));
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(json, null, 4)], { type: 'application/json' }));

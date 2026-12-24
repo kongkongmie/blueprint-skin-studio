@@ -140,14 +140,15 @@
       await Promise.race([doc.fonts.ready.catch(function () {}), waitMs(1500)]);
     }
   }
-  function loadSvgToCanvas(xhtml, w, h, scale) {
+  // screen：拍一整屏而不是长图，svg 按原尺寸写，页面里的 vw / vh 和手机适配才对得上
+  function loadSvgToCanvas(xhtml, w, h, scale, screen) {
     var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
     var maxBandPx = 7500;
     var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
     var ctx = cv.getContext('2d');
     var drawBand = async function (y, bandH) {
       var bhPx = Math.max(1, Math.round(bandH * scale));
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + cw + '" height="' + bhPx + '" viewBox="0 ' + y + ' ' + w + ' ' + bandH + '">' +
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + (screen ? w : cw) + '" height="' + (screen ? h : bhPx) + '" viewBox="0 ' + y + ' ' + w + ' ' + bandH + '">' +
         '<foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' + xhtml + '</foreignObject></svg>';
       var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       var im = new Image();
@@ -175,7 +176,7 @@
       return cv;
     })();
   }
-  async function renderDocToCanvas(doc, width, height, scale, cache, stats) {
+  async function renderDocToCanvas(doc, width, height, scale, cache, stats, screen) {
     var clone = doc.documentElement.cloneNode(true);
     clone.classList.remove('stk-edit', 'stk-drop', 'stk-drag');
     Array.prototype.forEach.call(clone.querySelectorAll('script,link,noscript,#stk-handle,#stk-box,#stk-edit-css'), function (n) { n.remove(); });
@@ -225,6 +226,10 @@
     });
     if (tasks.length) await Promise.all(tasks);
 
+    // 官方页面里有写错的属性（比如名字是一个逗号），网页能忍，SVG 不能
+    Array.prototype.forEach.call(clone.querySelectorAll('*'), function (el) {
+      Array.prototype.slice.call(el.attributes).forEach(function (at) { if (!/^[A-Za-z_][\w.:-]*$/.test(at.name)) el.removeAttribute(at.name); });
+    });
     var xhtml = new XMLSerializer().serializeToString(clone).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
-    return loadSvgToCanvas(xhtml, width, height, scale);
+    return loadSvgToCanvas(xhtml, width, height, scale, screen);
   }

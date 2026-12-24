@@ -1,29 +1,31 @@
-  function openPublish() {
+  function openPublish(kind) {
     var m = $('#m-publish');
     if (IS_FILE) {
       $('#pub-online').textContent = ONLINE + '/studio'; $('#pub-online').href = ONLINE + '/studio';
       $('#pub-online-btn').href = ONLINE + '/studio';
       pubState('off'); m.classList.add('on'); return;
     }
-    if (!readyToShare()) return;   // 与导出同一套拦截：署名、贴纸、本地图未换公链
+    // 新发表时跟着现在做的这边走；已经选过双配套的就还是双配套
+    var next = kind || (PUB.editId || PUB.kind === 'duo' ? PUB.kind : S.kind === 'theme' ? 'tavern' : 'blueprint');
+    if (!pubReady(next)) { if (!PUB.editId) PUB.kind = ''; return; }
+    PUB.kind = next;
     if (PUB.last && !PUB.editId) { PUB.last = null; }
     pubState('form'); pubShowErr('');
     if (!BR.win || BR.win.closed) {   // 必须在点击里同步打开，否则会被浏览器拦
       BR.user = undefined; brSetUser(undefined);
       if (!brOpen()) pubShowErr('浏览器拦截了登录小窗：请允许本页弹出窗口后，再点「发表」。');
     }
-    var sig = packJson();
-    if (!$('#pub-summary').value && !PUB.editId) $('#pub-summary').value = Array.from(S.pack.description || '').slice(0, 80).join('');
+    var sig = pubSig();
+    if (!$('#pub-summary').value && !PUB.editId && pubHas('blueprint')) $('#pub-summary').value = Array.from(S.pack.description || '').slice(0, 80).join('');
     pubFillHead(); pubCounters();
     var sigChanged = PUB.sig && PUB.sig !== sig;
     PUB.sig = sig;
     m.classList.add('on');
-    if (!PUB.editId && !PUB.items.length) { pubAddAuto('day'); pubAddAuto('night'); }
-    else {
-      PUB.items.forEach(function (it) {
-        if (it.auto && (it.state !== 'ready' || (sigChanged && it.kind === 'new'))) pubGen(it);
-      });
-    }
+    var before = PUB.items.slice();
+    if (!PUB.editId) pubSyncAuto();
+    PUB.items.forEach(function (it) {
+      if (it.auto && before.indexOf(it) >= 0 && (it.state !== 'ready' || (sigChanged && it.kind === 'new'))) pubGen(it);
+    });
     pubRenderList();
   }
   function closePublish() {
@@ -31,7 +33,7 @@
     if (PUB.items.some(function (i) { return i.state === 'loading'; })) { PUB.epoch++; shareSeq++; }
   }
   function pubResetAll() {
-    PUB.items.forEach(pubDropItem); PUB.items = []; PUB.editId = ''; PUB.sig = '';
+    PUB.items.forEach(pubDropItem); PUB.items = []; PUB.kind = ''; PUB.script = null; PUB.editId = ''; PUB.sig = '';
     $('#pub-summary').value = ''; $('#pub-tags').value = ''; $('#pub-intro').value = '';
   }
 
@@ -80,19 +82,23 @@
   async function pubSubmit() {
     if (PUB.busy) return;
     pubShowErr('');
-    if (!readyToShare()) { closePublish(); return; }
+    if (!pubReady(PUB.kind)) { closePublish(); return; }
     var m = pubMeta();
     if (m.err) { pubShowErr(m.err); return; }
-    var json = packJson();
+    var json = pubHas('blueprint') ? packJson() : '', themeJson = pubWithTheme() ? pubThemeJson() : '';
     if (new Blob([json]).size > 256 * 1024) { pubShowErr('皮肤 JSON 超过 256 KB，广场放不下，请精简内嵌素材'); return; }
-    var pack = Core.normalizeSkinPack(S.pack);
+    if (new Blob([themeJson]).size > 4 * 1048576) { pubShowErr('酒馆主题超过 4 MB，广场放不下，换小一点的壁纸再试'); return; }
+    var who = pubName();
     var meta = { summary: m.summary, intro: m.intro, tags: m.tags, captions: PUB.items.map(function (i) { return (i.caption || '').trim().slice(0, 40); }) };
+    if (PUB.kind === 'tavern') meta.author = who.author;
+    if (PUB.kind === 'duo') meta.imageParts = PUB.items.map(function (i) { return i.part; });
     var fileIdx = 0;
     if (PUB.editId) {
+      meta.parts = [].concat(json ? 'skin' : [], themeJson ? 'theme' : [], PUB.kind === 'duo' && PUB.script ? 'script' : []);
       meta.images = PUB.items.map(function (it) {
-        var cap = (it.caption || '').trim().slice(0, 40);
-        if (it.kind === 'keep') return { keep: it.key, caption: cap };
-        return { file: 'image' + (fileIdx++), caption: cap };
+        var cap = (it.caption || '').trim().slice(0, 40), part = PUB.kind === 'duo' ? it.part || 'blueprint' : '';
+        if (it.kind === 'keep') return { keep: it.key, caption: cap, part: part };
+        return { file: 'image' + (fileIdx++), caption: cap, part: part };
       });
       fileIdx = 0;
     }
@@ -103,12 +109,12 @@
     }
     PUB.busy = true; $('#pub-go').disabled = true; $('#pub-go').textContent = PUB.editId ? '更新中…' : '发表中…';
     try {
-      var res = await brRequest({ type: 'bss-publish', id: PUB.editId || '', meta: meta, skin: new Blob([json], { type: 'application/json' }), images: images });
+      var res = await brRequest({ type: 'bss-publish', id: PUB.editId || '', meta: meta, skin: json && new Blob([json], { type: 'application/json' }), theme: themeJson && new Blob([themeJson], { type: 'application/json' }), script: PUB.kind === 'duo' && PUB.script && PUB.script.blob || '', images: images });
       var data = res.data;
       if (!res.ok) { if (res.login || res.status === 401) brSetUser(null); throw new Error(res.error || ('服务器返回 ' + res.status)); }
       var id = PUB.editId || data.id;
       PUB.last = { id: id };
-      $('#pub-done-msg').textContent = (PUB.editId ? '已更新「' : '已发表「') + pack.name + '」';
+      $('#pub-done-msg').textContent = (PUB.editId ? '已更新「' : '已发表「') + who.name + '」';
       $('#pub-see').href = pubHref('?id=' + encodeURIComponent(id));
       var wasEdit = !!PUB.editId;
       pubResetAll(); pubRenderList();
@@ -121,12 +127,6 @@
     }
   }
 
-  async function pubLoadSkinFrom(url) {
-    var r = await fetch(url);                      // 跨源 GET（接口放开了 CORS，不带凭据）
-    if (!r.ok) { var d = null; try { d = await r.json(); } catch (_) {} throw new Error((d && d.error) || ('服务器返回 ' + r.status)); }
-    var text = (await r.text()).replace(/^\uFEFF/, '');
-    if (!loadPackQuiet(text)) throw new Error('皮肤文件载入失败');
-  }
   function loadPackQuiet(text) { return importText(text, '广场'); }
   // ?edit=<id>：必须点一下才能开登录小窗（浏览器拦截非点击弹窗），所以先停在「连接账号」页
   function pubConnErr(msg) { var e = $('#pub-conn-err'); e.textContent = msg || ''; e.hidden = !msg; }
@@ -139,12 +139,14 @@
       if (!res.ok) throw new Error(res.error || '没有找到这个皮肤');
       if (!res.mine) throw new Error('这套皮肤不是当前登录的 Discord 账号发表的，不能修改。');
       var detail = res.data;
-      await pubLoadSkinFrom(HOME_ORIGIN + detail.skinUrl);
+      await pubLoadParts(detail);
       pubResetAll();
-      PUB.editId = editId;
+      PUB.editId = editId; PUB.kind = detail.kind;
+      var script = detail.parts.filter(function (p) { return p.part === 'script'; })[0];
+      if (script) PUB.script = { keep: true, name: script.name };
       $('#pub-summary').value = detail.summary || ''; $('#pub-tags').value = (detail.tags || []).join('，'); $('#pub-intro').value = detail.intro || '';
       PUB.items = (detail.images || []).map(function (im) {
-        return pubNewItem({ kind: 'keep', key: im.key, url: HOME_ORIGIN + im.url, w: im.w, h: im.h, caption: im.caption || '' });
+        return pubNewItem({ kind: 'keep', key: im.key, url: HOME_ORIGIN + im.url, w: im.w, h: im.h, caption: im.caption || '', part: im.part || 'blueprint' });
       });
       openPublish();
     } catch (e) { pubConnErr('载入失败：' + (e && e.message || e)); }
@@ -159,9 +161,9 @@
         pubState('conn'); pubConnErr(''); $('#m-publish').classList.add('on');
         $('#pub-conn-btn').onclick = function () { pubEditConnect(editId); };
       } else if (skinId) {
-        await pubLoadSkinFrom(BASE + '/api/skins/' + encodeURIComponent(skinId) + '/skin.json');
-        var nm = S.pack.name;
-        toast('已载入广场皮肤「' + nm + '」，可以二改了', 'ok');
+        var found = JSON.parse(await pubFetchText(BASE + '/api/skins/' + encodeURIComponent(skinId)));
+        await pubLoadParts(found);
+        toast('已载入广场皮肤「' + found.name + '」，可以二改了' + (found.skinUrl && found.themeUrl ? '。酒馆那一半在顶上「酒馆」里' : ''), 'ok');
       }
     } catch (e) { toast('载入广场皮肤失败：' + (e && e.message || e), 'err'); }
   }

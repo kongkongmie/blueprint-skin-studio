@@ -173,6 +173,8 @@ function api(path, opt){
 }
 
 var FILTERS = [['all', '全部'], ['public', '公开'], ['hidden', '已隐藏'], ['deleted', '已删除'], ['reported', '只看被举报']];
+var KIND_TXT = { blueprint: '蓝图皮肤', tavern: '酒馆皮肤', duo: '双配套' };
+var PART_TXT = { skin: ['皮肤包', '蓝图皮肤-', '.bpskin.json'], theme: ['酒馆主题', '酒馆主题-', '.json'], script: ['脚本', '酒馆助手脚本-', '.json'] };
 var STATUS_TXT = { public: '公开', hidden: '已隐藏', deleted: '已删除' };
 var st = { filter: 'all', items: [], open: {} };
 
@@ -235,7 +237,7 @@ function row(s){
     (s.updatedAt - s.createdAt > 60000) ? h('span', { text: '更新 ' + fmt(s.updatedAt) }) : null);
   var info = h('div', { class: 'info' },
     h('div', { class: 'nm' }, h('b', { text: s.name, title: s.name }), h('span', { class: 'badge ' + s.status, text: STATUS_TXT[s.status] || s.status })),
-    h('div', { class: 'au', text: '@' + s.author }),
+    h('div', { class: 'au', text: '@' + s.author + ' · ' + (KIND_TXT[s.kind] || '') }),
     meta);
   var n = s.reportCount || 0;
   if (n){
@@ -256,7 +258,9 @@ function row(s){
     acts.appendChild(h('button', { class: 'btn sm', type: 'button', text: s.status === 'hidden' ? '恢复公开' : '隐藏', onclick: function(e){
       setStatus(s, s.status === 'hidden' ? 'public' : 'hidden', e.currentTarget);
     } }));
-    acts.appendChild(h('button', { class: 'btn sm', type: 'button', text: '下载皮肤包', onclick: function(e){ download(s, e.currentTarget); } }));
+    (s.parts || []).forEach(function(p){
+      acts.appendChild(h('button', { class: 'btn sm', type: 'button', text: '下载' + PART_TXT[p.part][0], onclick: function(e){ download(s, p.part, e.currentTarget); } }));
+    });
     acts.appendChild(h('button', { class: 'btn sm danger', type: 'button', text: '删除', onclick: function(e){ del(s, e.currentTarget); } }));
     el.appendChild(acts);
   }
@@ -282,15 +286,15 @@ function del(s, btn){
     .then(function(){ replaceItem(s, { status: 'deleted', cover: null, updatedAt: Date.now() }); toast('已删除'); })
     .catch(function(e){ btn.disabled = false; handleErr(e); });
 }
-function download(s, btn){
+function download(s, part, btn){
   btn.disabled = true;
-  fetch(BASE + '/api/skins/' + encodeURIComponent(s.id) + '/skin.json', { headers: authHdr() })
+  fetch(BASE + '/api/skins/' + encodeURIComponent(s.id) + '/download?again&part=' + part, { headers: authHdr() })
     .then(function(r){
       if (r.status === 401 || r.status === 403) throw new AuthError('口令不对，或没有管理权限。');
       if (!r.ok) throw new Error('下载失败（' + r.status + '）');
       return r.blob();
     }).then(function(b){
-      var a = h('a', { href: URL.createObjectURL(b), download: ('蓝图皮肤-' + s.name + ' @' + s.author + '.bpskin.json').replace(/[\\\/:*?"<>|\r\n]/g, '_') });
+      var a = h('a', { href: URL.createObjectURL(b), download: (PART_TXT[part][1] + s.name + ' @' + s.author + PART_TXT[part][2]).replace(/[\\\/:*?"<>|\r\n]/g, '_') });
       document.body.appendChild(a); a.click();
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       btn.disabled = false;

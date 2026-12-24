@@ -50,6 +50,13 @@ async function importTheme(page, json) {
 }
 
 const tests = {
+  async 在酒馆那边换过起点后蓝图这边照样能改() {
+    const page = await openTheme();
+    await page.click('[data-tstart=rouge]'); await page.click('[data-kind=skin]');
+    await page.click('[data-starter=sujian]');
+    assert.equal(await page.inputValue('#f-name'), '素笺');
+    return page;
+  },
   async 酒馆样例里四套示范都不串色() {
     const page = await open();
     assert.equal(await page.getAttribute('#stage', 'data-scene'), 'tavern');

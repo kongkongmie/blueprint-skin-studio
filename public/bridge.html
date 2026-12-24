@@ -100,6 +100,8 @@
       var fd = new FormData();
       fd.set('meta', JSON.stringify(d.meta || {}));
       if (d.skin) fd.set('skin', d.skin, 'skin.bpskin.json');
+      if (d.theme) fd.set('theme', d.theme, 'theme.json');
+      if (d.script) fd.set('script', d.script, 'script.json');
       (d.images || []).forEach(function (im) { if (im && /^image[0-7]$/.test(im.field) && im.blob) fd.set(im.field, im.blob, im.field); });
       var id2 = d.id ? String(d.id) : '';
       var upd = !!id2 && /^[a-z2-7]{10}$/.test(id2);

@@ -19,6 +19,22 @@
 - 图片 1–8 张，`image/webp|png|jpeg`，单张 ≤ 5 MB，合计 ≤ 20 MB；`caption` ≤ 40 字。第一张是封面。
 - 皮肤 JSON ≤ 256 KB，须 `kind === 'blueprint-skin'` 且 `name`、`author` 非空。
 
+## 三种皮肤：蓝图 / 酒馆 / 双配套（2026-12-24）
+一条皮肤里可以有最多三份文件，存在 `skin_extra` 表（`skin` 仍在 `skins.skin_key`；没有对应行就是老的纯蓝图皮肤，不用迁移）：
+| 份 | 上传字段 | 限制 |
+|---|---|---|
+| `skin` 蓝图皮肤 | `skin` | ≤ 256 KB，`kind: blueprint-skin` |
+| `theme` 酒馆主题 | `theme` | ≤ 4 MB，酒馆导出的 UI 主题，要有 `name`、`main_text_color`、`custom_css` |
+| `script` 配套脚本 | `script` | ≤ 4 MB，酒馆助手导出的脚本；**只收站主 / ADMIN_TOKEN**，别人 403 |
+
+- `Skin` 和 `SkinCard` 多了：`kind`（`blueprint` 只有蓝图；`tavern` 只有酒馆；`duo` 两边都有，脚本算酒馆那边）、`parts: [{ part, name, bytes }]`、`themeUrl`、`coverPart`、`cover2`（双配套时另一边的第一张图）。只有酒馆时 `skinUrl` 为 null。
+- 图片多了 `part: 'blueprint' | 'tavern' | ''`。POST 用 `meta.imageParts: []`（按序），PUT 写在 `meta.images[].part`，不写就保持原样。
+- 有蓝图时名字、署名取自蓝图皮肤包；只有酒馆时名字取自主题，署名用 `meta.author`（必填）。
+- PUT 的 `meta.parts: ['skin','theme']` 表示改完要有哪几份：没传文件的沿用旧的，没列出的删掉。不写 `parts` 就只替换传上来的。
+- `GET /api/skins?kind=blueprint|tavern|duo`：前两种都包含双配套。
+- `GET /api/skins/:id/download?part=skin|theme|script`：不写 `part` 依次取蓝图、脚本、主题。带 `&again` 不计下载数（同一套接着下另一份）。
+- `GET /api/skins/:id/theme.json`：不计数，给工坊载入用。
+
 ## 接口（JSON 错误统一 `{ error: "中文说明" }` + 4xx/5xx）
 | 方法 | 路径 | 说明 |
 |---|---|---|

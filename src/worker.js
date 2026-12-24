@@ -20,6 +20,8 @@ function store(env) {
 
 const LIM = {
   skinBytes: 256 * 1024,
+  themeBytes: 4 * 1024 * 1024,     // 酒馆主题：壁纸和图标会直接存进文件里
+  scriptBytes: 4 * 1024 * 1024,    // 配套脚本：只有站主能放
   imgBytes: 5 * 1024 * 1024,
   imgTotal: 20 * 1024 * 1024,
   bodyMax: 28 * 1024 * 1024,
@@ -146,7 +148,7 @@ async function route(request, env, url, p) {
   if (p === '/api/admin/skins' && m === 'GET') return adminList(request, env, url);
   let r;
   if ((r = p.match(/^\/api\/admin\/skins\/([a-z2-7]{10})\/status$/)) && m === 'POST') return adminStatus(request, env, r[1]);
-  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|report))?$/))) {
+  if ((r = p.match(/^\/api\/skins\/([a-z2-7]{10})(?:\/(download|skin\.json|theme\.json|report))?$/))) {
     const id = r[1], sub = r[2];
     if (!sub) {
       if (m === 'GET') return getSkin(request, env, id);
@@ -155,7 +157,8 @@ async function route(request, env, url, p) {
     } else if (sub === 'report') {
       if (m === 'POST') return reportSkin(request, env, id);
     } else if (m === 'GET') {
-      return downloadSkin(request, env, id, sub === 'download');
+      const part = sub === 'download' ? url.searchParams.get('part') || '' : sub === 'theme.json' ? 'theme' : 'skin';
+      return downloadSkin(request, env, id, part, sub === 'download' && !url.searchParams.has('again'), sub === 'download');
     }
     throw new HttpError(405, '不支持的请求方法');
   }
@@ -254,7 +257,8 @@ async function requireUser(request, env) {
 }
 async function mySkins(request, env) {
   const u = await requireUser(request, env);
-  const { results } = await env.DB.prepare("SELECT * FROM skins WHERE owner_id=? AND status!='deleted' ORDER BY created_at DESC, id DESC LIMIT 200").bind(u.id).all();
+  await ensureExtra(env);
+  const { results } = await env.DB.prepare(SKINS + " WHERE owner_id=? AND status!='deleted' ORDER BY created_at DESC, id DESC LIMIT 200").bind(u.id).all();
   return json({ items: results.map((r) => toSkin(r, true)) });
 }
 
@@ -285,13 +289,17 @@ async function authOf(request, env, row) {
 /* ---------------- 序列化 ---------------- */
 function parseJson(s, d) { try { return JSON.parse(s); } catch { return d; } }
 function toSkin(row, card) {
-  const imgs = parseJson(row.images, []).map((i) => ({ key: i.key, url: PREFIX + '/f/' + i.key, w: i.w || 0, h: i.h || 0, caption: i.caption || '' }));
+  const imgs = parseJson(row.images, []).map((i) => ({ key: i.key, url: PREFIX + '/f/' + i.key, w: i.w || 0, h: i.h || 0, caption: i.caption || '', part: i.part || '' }));
+  const parts = partsOf(row), kind = kindOf(parts);
+  // 双配套的卡片两边各露一张
+  const other = kind === 'duo' && imgs[0] && imgs.find((i) => i.part && i.part !== (imgs[0].part || 'blueprint'));
   const o = {
     id: row.id, name: row.name, author: row.author, summary: row.summary, intro: row.intro,
     tags: parseJson(row.tags, []),
-    cover: imgs[0] ? imgs[0].url : null,
+    kind, parts: Object.keys(parts).map((k) => ({ part: k, name: parts[k].name || '', bytes: parts[k].bytes })),
+    cover: imgs[0] ? imgs[0].url : null, coverPart: imgs[0] ? imgs[0].part : '', cover2: other ? other.url : null,
     images: imgs,
-    skinUrl: PREFIX + '/f/' + row.skin_key, skinBytes: row.skin_bytes, skinVersion: row.skin_version,
+    skinUrl: row.skin_key ? PREFIX + '/f/' + row.skin_key : null, themeUrl: parts.theme ? PREFIX + '/f/' + parts.theme.key : null, skinBytes: row.skin_bytes, skinVersion: row.skin_version,
     downloads: row.downloads, status: row.status, createdAt: row.created_at, updatedAt: row.updated_at,
     publisher: row.owner_id ? { name: row.owner_name || row.owner_username || '', avatarUrl: avatarUrl(row.owner_id, row.owner_avatar) } : null,
   };
@@ -299,6 +307,26 @@ function toSkin(row, card) {
   if (row.report_count !== undefined) o.reportCount = row.report_count;
   return o;
 }
+
+/* ---------------- 一套里有哪几份：蓝图皮肤、酒馆主题、配套脚本 ---------------- */
+// 蓝图皮肤仍在 skins 表的 skin_key；另外两份记在 skin_extra，没有这一行就是老的纯蓝图皮肤。
+// 表第一次用到时自己建，不用手动跑迁移。kind 存一份只为了筛选，以 kindOf 算出来的为准。
+const SKINS = 'SELECT s.*, x.parts AS extra_parts FROM skins s LEFT JOIN skin_extra x ON x.skin_id = s.id';
+let extraTableReady = null;
+function ensureExtra(env) {
+  if (!extraTableReady) extraTableReady = env.DB.prepare("CREATE TABLE IF NOT EXISTS skin_extra (skin_id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'blueprint', parts TEXT NOT NULL DEFAULT '{}')").run()
+    .catch((e) => { extraTableReady = null; throw e; });
+  return extraTableReady;
+}
+function saveExtra(env, id, parts) {
+  const { skin, ...extra } = parts;
+  return env.DB.prepare('INSERT OR REPLACE INTO skin_extra (skin_id, kind, parts) VALUES (?,?,?)').bind(id, kindOf(parts), JSON.stringify(extra));
+}
+// { skin?, theme?, script? }，每份 { key, bytes, name }
+function partsOf(row) {
+  return { ...(row.skin_key ? { skin: { key: row.skin_key, bytes: row.skin_bytes, name: row.name } } : {}), ...parseJson(row.extra_parts || '{}', {}) };
+}
+function kindOf(parts) { return !(parts.theme || parts.script) ? 'blueprint' : parts.skin ? 'duo' : 'tavern'; }
 
 /* ---------------- 图片头解析 ---------------- */
 function sniffImage(u8) {
@@ -346,7 +374,7 @@ function sniffImage(u8) {
 /* ---------------- 请求体解析 / 校验 ---------------- */
 async function readForm(request) {
   const cl = Number(request.headers.get('Content-Length') || 0);
-  if (cl > LIM.bodyMax) throw new HttpError(413, '上传内容太大了（合计需 ≤ 20 MB 图片 + 256 KB 皮肤包）');
+  if (cl > LIM.bodyMax) throw new HttpError(413, '上传内容太大了（图片合计需 ≤ 20 MB）');
   const ct = request.headers.get('Content-Type') || '';
   if (!/multipart\/form-data/i.test(ct)) throw bad('请求格式不对，需要 multipart/form-data');
   let fd;
@@ -381,6 +409,45 @@ async function readSkinPack(fd) {
     description: str(pack.description).trim(),
   };
 }
+
+async function readJsonFile(fd, field, max, label) {
+  const f = fd.get(field);
+  if (f == null) return null;
+  if (typeof f === 'string') throw bad(label + '要用文件上传');
+  if (f.size > max) throw new HttpError(413, label + '太大了（需 ≤ ' + max / 1048576 + ' MB）');
+  const text = (await f.text()).replace(/^\uFEFF/, '');
+  let data;
+  try { data = JSON.parse(text); } catch { throw bad(label + '不是合法的 JSON'); }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw bad(label + '格式不对');
+  const name = str(data.name).trim();
+  if (!name) throw bad(label + '里没有名字（name）');
+  if (len(name) > LIM.nameLen) throw bad(label + '的名字太长了（≤ ' + LIM.nameLen + ' 字）');
+  return { text, bytes: f.size, name, data };
+}
+// 酒馆「用户设置 → UI 主题 → 导出」的那种文件
+async function readTheme(fd) {
+  const f = await readJsonFile(fd, 'theme', LIM.themeBytes, '酒馆主题');
+  if (!f) return null;
+  const t = f.data;
+  if (t.kind || typeof t.custom_css !== 'string' || typeof t.main_text_color !== 'string' || Object.values(t).some((v) => v && typeof v === 'object')) throw bad('这不是酒馆的 UI 主题文件');
+  return f;
+}
+// 酒馆助手的脚本能做任何事，所以只收站主自己放的
+async function readScript(fd, request, env) {
+  if (fd.get('script') == null) return null;
+  if (!(await isAdmin(request, env))) throw new HttpError(403, '配套脚本只有站主能放，皮肤请用主题文件发表');
+  const f = await readJsonFile(fd, 'script', LIM.scriptBytes, '配套脚本');
+  if (f.data.type !== 'script' || typeof f.data.content !== 'string') throw bad('这不是酒馆助手导出的脚本文件');
+  return f;
+}
+function checkAuthor(meta) {
+  const a = str(meta.author).trim().replace(/^[@＠\s]+/, '').trim();
+  if (len(a) > LIM.authorLen) throw bad('作者名太长了（≤ ' + LIM.authorLen + ' 字）');
+  return a;
+}
+function checkPart(p) { return p === 'blueprint' || p === 'tavern' ? p : undefined; }
+// 图注明是哪一部分的；只有一部分的皮肤不用标
+function imageRow(key, im, caption, part) { return { key, w: im.w || 0, h: im.h || 0, caption, ...(part ? { part } : {}) }; }
 
 function checkText(meta, key, max, label) {
   if (meta[key] === undefined) return undefined;
@@ -429,6 +496,7 @@ async function listSkins(env, url) {
   if (!(limit > 0)) limit = 24;
   limit = Math.min(limit, 50);
   const cursor = url.searchParams.get('cursor') || '';
+  const kind = url.searchParams.get('kind') || '';
 
   const where = ["status='public'"]; const args = [];
   if (q) {
@@ -436,6 +504,10 @@ async function listSkins(env, url) {
     where.push("(name LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\' OR summary LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')");
     args.push(l, l, l, l);
   }
+  // 找蓝图或酒馆皮肤时，双配套也算
+  if (kind === 'duo') where.push("x.kind='duo'");
+  else if (kind === 'tavern') where.push("x.kind IN ('tavern','duo')");
+  else if (kind === 'blueprint') where.push("(x.kind IS NULL OR x.kind!='tavern')");
   if (tag) { where.push("tags LIKE ? ESCAPE '\\'"); args.push('%' + escLike(JSON.stringify(tag)) + '%'); }
   if (cursor) {
     let c;
@@ -449,7 +521,8 @@ async function listSkins(env, url) {
     }
   }
   const order = sort === 'hot' ? 'downloads DESC, created_at DESC, id DESC' : 'created_at DESC, id DESC';
-  const { results } = await env.DB.prepare(`SELECT * FROM skins WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ?`).bind(...args, limit + 1).all();
+  await ensureExtra(env);
+  const { results } = await env.DB.prepare(`${SKINS} WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ?`).bind(...args, limit + 1).all();
   let next = null;
   const rows = results.slice(0, limit);
   if (results.length > limit) {
@@ -461,7 +534,8 @@ async function listSkins(env, url) {
 }
 
 async function loadRow(env, id) {
-  return env.DB.prepare('SELECT * FROM skins WHERE id=?').bind(id).first();
+  await ensureExtra(env);
+  return env.DB.prepare(SKINS + ' WHERE id=?').bind(id).first();
 }
 
 async function getSkin(request, env, id) {
@@ -471,19 +545,28 @@ async function getSkin(request, env, id) {
   return json(toSkin(row, false));
 }
 
-async function downloadSkin(request, env, id, count) {
+const PART_FILE = {
+  skin: (n, a) => `蓝图皮肤-${n} @${a}.bpskin.json`,
+  theme: (n, a) => `酒馆主题-${n} @${a}.json`,
+  script: (n, a) => `酒馆助手脚本-${n} @${a}.json`,
+};
+// part 不写就给最主要的一份；count 时下载数 +1，attach 时按文件名下载
+async function downloadSkin(request, env, id, part, count, attach) {
   const row = await loadRow(env, id);
   if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
   if (row.status !== 'public' && !(await authOf(request, env, row))) throw new HttpError(404, '没有找到这个皮肤');
-  const obj = await store(env).get(row.skin_key);
+  const parts = partsOf(row);
+  if (!part) part = ['skin', 'script', 'theme'].find((k) => parts[k]);
+  if (!Object.prototype.hasOwnProperty.call(parts, part)) throw new HttpError(404, '这套皮肤里没有这一份');
+  const obj = await store(env).get(parts[part].key);
   if (!obj) throw new HttpError(404, '皮肤文件丢失了');
   const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS };
-  if (count) {
+  if (attach) {
     const clean = (s) => s.replace(/[\\/:*?"<>|\r\n\t]+/g, ' ').trim();
-    const fname = `蓝图皮肤-${clean(row.name)} @${clean(row.author)}.bpskin.json`;
-    headers['Content-Disposition'] = `attachment; filename="skin.bpskin.json"; filename*=UTF-8''${encodeURIComponent(fname).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`;
-    await env.DB.prepare('UPDATE skins SET downloads = downloads + 1 WHERE id=?').bind(id).run();
+    const fname = PART_FILE[part](clean(row.name), clean(row.author));
+    headers['Content-Disposition'] = `attachment; filename="${part === 'skin' ? 'skin.bpskin' : part}.json"; filename*=UTF-8''${encodeURIComponent(fname).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`;
   }
+  if (count) await env.DB.prepare('UPDATE skins SET downloads = downloads + 1 WHERE id=?').bind(id).run();
   return new Response(obj.body, { headers });
 }
 
@@ -494,12 +577,16 @@ async function createSkin(request, env) {
   await rateCheck(env, ip, 'post', LIM.postPerDay);
   const { fd, meta } = await readForm(request);
   const pack = await readSkinPack(fd);
-  if (!pack) throw bad('缺少皮肤包文件（skin）');
+  const theme = await readTheme(fd), script = await readScript(fd, request, env);
+  if (!pack && !theme && !script) throw bad('缺少皮肤文件');
+  const name = pack ? pack.name : (theme || script).name, author = pack ? pack.author : checkAuthor(meta);
+  if (!author) throw bad('请写上皮肤的署名');
 
-  const summary = checkText(meta, 'summary', LIM.summary, '简介') ?? clip(pack.description, LIM.summary);
+  const summary = checkText(meta, 'summary', LIM.summary, '简介') ?? clip(pack ? pack.description : '', LIM.summary);
   const intro = checkText(meta, 'intro', LIM.intro, '详细介绍') ?? '';
   const tags = checkTags(meta) ?? [];
   const captions = Array.isArray(meta.captions) ? meta.captions : [];
+  const imageParts = Array.isArray(meta.imageParts) ? meta.imageParts : [];
 
   const files = [];
   let total = 0;
@@ -508,6 +595,7 @@ async function createSkin(request, env) {
     const im = await readImageFile(fd, 'image' + i, i);
     total += im.buf.length;
     im.caption = checkCaption(captions[i]);
+    im.part = checkPart(imageParts[i]);
     files.push(im);
   }
   if (fd.get('image' + LIM.maxImgs)) throw bad('图片最多 ' + LIM.maxImgs + ' 张');
@@ -515,27 +603,40 @@ async function createSkin(request, env) {
   if (total > LIM.imgTotal) throw new HttpError(413, '图片合计太大了（≤ 20 MB）');
 
   const id = randId(10);
-  const skinKey = `skins/${id}/${randHex8()}.json`;
-  const images = files.map((f) => ({ key: `img/${id}/${randHex8()}.${f.ext}`, w: f.w, h: f.h, caption: f.caption }));
+  const images = files.map((f) => imageRow(`img/${id}/${randHex8()}.${f.ext}`, f, f.caption, f.part));
   const written = [];
   try {
-    await store(env).put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
-    written.push(skinKey);
+    const parts = await putParts(env, id, { skin: pack, theme, script }, written);
     for (let i = 0; i < files.length; i++) {
       await store(env).put(images[i].key, files[i].buf, { httpMetadata: { contentType: files[i].type } });
       written.push(images[i].key);
     }
     const now = Date.now();
-    await env.DB.prepare(
+    const row = env.DB.prepare(
       `INSERT INTO skins (id,name,author,summary,intro,tags,images,skin_key,skin_bytes,skin_version,edit_hash,downloads,status,ip_hash,created_at,updated_at,owner_id,owner_name,owner_username,owner_avatar)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,0,'public',?,?,?,?,?,?,?)`
-    ).bind(id, pack.name, pack.author, summary, intro, JSON.stringify(tags), JSON.stringify(images), skinKey, pack.bytes, pack.version, '', ip, now, now, user.id, user.name, user.username, user.avatar).run();
+    ).bind(id, name, author, summary, intro, JSON.stringify(tags), JSON.stringify(images), pack ? parts.skin.key : '', pack ? pack.bytes : 0, pack ? pack.version : '', '', ip, now, now, user.id, user.name, user.username, user.avatar);
+    await ensureExtra(env);
+    await env.DB.batch([row, saveExtra(env, id, parts)]);
   } catch (e) {
     await Promise.allSettled(written.map((k) => store(env).delete(k)));
     throw e;
   }
   await rateAdd(env, ip, 'post');
   return json({ id, url: PREFIX + '?id=' + id }, 201);
+}
+
+// 把这次上传的几份存起来，返回 { 部分: { key, bytes, name } }
+async function putParts(env, id, files, written) {
+  const parts = {};
+  for (const k of ['skin', 'theme', 'script']) {
+    if (!files[k]) continue;
+    const key = `skins/${id}/${randHex8()}.json`;
+    await store(env).put(key, files[k].text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
+    written.push(key);
+    parts[k] = { key, bytes: files[k].bytes, name: files[k].name };
+  }
+  return parts;
 }
 
 /* ---------------- 更新 / 删除 ---------------- */
@@ -548,7 +649,14 @@ async function updateSkin(request, env, id) {
   if (who !== 'admin') await rateCheck(env, ip, 'put', LIM.putPerDay);
 
   const { fd, meta } = await readForm(request);
-  const pack = await readSkinPack(fd);
+  const pack = await readSkinPack(fd), theme = await readTheme(fd), script = await readScript(fd, request, env);
+  // meta.parts 是改完之后要有哪几份；不写就只替换传上来的，别的不动
+  const oldParts = partsOf(row), sent = { skin: pack, theme, script };
+  const want = Array.isArray(meta.parts) ? ['skin', 'theme', 'script'].filter((k) => meta.parts.includes(k)) : ['skin', 'theme', 'script'].filter((k) => sent[k] || oldParts[k]);
+  if (!want.length) throw bad('至少要留一份皮肤文件');
+  const missing = want.find((k) => !sent[k] && !oldParts[k]);
+  if (missing) throw bad('缺少' + { skin: '蓝图皮肤', theme: '酒馆主题', script: '配套脚本' }[missing] + '文件');
+  const metaAuthor = checkAuthor(meta);
   const old = parseJson(row.images, []);
   const oldByKey = new Map(old.map((i) => [i.key, i]));
 
@@ -559,7 +667,7 @@ async function updateSkin(request, env, id) {
   // 最终图片顺序
   let plan; // [{keep:oldImg, caption} | {file:im, caption}]
   if (meta.images === undefined) {
-    plan = old.map((i) => ({ keep: i, caption: i.caption || '' }));
+    plan = old.map((i) => ({ keep: i, caption: i.caption || '', part: i.part }));
   } else {
     if (!Array.isArray(meta.images)) throw bad('images 格式不对');
     plan = [];
@@ -567,17 +675,17 @@ async function updateSkin(request, env, id) {
     for (let i = 0; i < meta.images.length; i++) {
       const it = meta.images[i];
       if (!it || typeof it !== 'object') throw bad('images 格式不对');
-      const cap = it.caption === undefined ? undefined : checkCaption(it.caption);
+      const cap = it.caption === undefined ? undefined : checkCaption(it.caption), part = checkPart(it.part);
       if (typeof it.keep === 'string') {
         const o = oldByKey.get(it.keep);
         if (!o) throw bad('要保留的图片不属于这个皮肤');
         if (usedKeep.has(it.keep)) throw bad('同一张图片重复了');
         usedKeep.add(it.keep);
-        plan.push({ keep: o, caption: cap === undefined ? (o.caption || '') : cap });
+        plan.push({ keep: o, caption: cap === undefined ? (o.caption || '') : cap, part: it.part === undefined ? o.part : part });
       } else if (typeof it.file === 'string' && /^image[0-7]$/.test(it.file)) {
         if (usedFile.has(it.file)) throw bad('同一张图片重复了');
         usedFile.add(it.file);
-        plan.push({ file: it.file, caption: cap || '' });
+        plan.push({ file: it.file, caption: cap || '', part });
       } else throw bad('images 里每项需要 keep 或 file');
     }
   }
@@ -586,37 +694,38 @@ async function updateSkin(request, env, id) {
   let total = 0;
   const written = [];
   const finalImgs = [];
+  let parts;
   try {
     for (let i = 0; i < plan.length; i++) {
       const it = plan[i];
-      if (it.keep) { finalImgs.push({ key: it.keep.key, w: it.keep.w || 0, h: it.keep.h || 0, caption: it.caption }); continue; }
+      if (it.keep) { finalImgs.push(imageRow(it.keep.key, it.keep, it.caption, it.part)); continue; }
       const im = await readImageFile(fd, it.file, i);
       total += im.buf.length;
       if (total > LIM.imgTotal) throw new HttpError(413, '图片合计太大了（≤ 20 MB）');
       const key = `img/${id}/${randHex8()}.${im.ext}`;
       await store(env).put(key, im.buf, { httpMetadata: { contentType: im.type } });
       written.push(key);
-      finalImgs.push({ key, w: im.w, h: im.h, caption: it.caption });
+      finalImgs.push(imageRow(key, im, it.caption, it.part));
     }
-    let skinKey = row.skin_key, skinBytes = row.skin_bytes, skinVersion = row.skin_version, name = row.name, author = row.author;
-    if (pack) {
-      skinKey = `skins/${id}/${randHex8()}.json`;
-      await store(env).put(skinKey, pack.text, { httpMetadata: { contentType: 'application/json; charset=utf-8' } });
-      written.push(skinKey);
-      skinBytes = pack.bytes; skinVersion = pack.version; name = pack.name; author = pack.author;
-    }
+    const put = await putParts(env, id, Object.fromEntries(want.map((k) => [k, sent[k]])), written);
+    parts = Object.fromEntries(want.map((k) => [k, put[k] || oldParts[k]]));
+    // 有蓝图皮肤就跟它叫；只有酒馆的，名字取自主题文件，署名另填
+    let skinVersion = row.skin_version, name = row.name, author = row.author;
+    if (!parts.skin) { skinVersion = ''; name = (theme || script || parts.theme || parts.script).name; author = metaAuthor || author; }
+    else if (pack) { skinVersion = pack.version; name = pack.name; author = pack.author; }
     const me = await currentUser(request, env);
     const isOwnerUser = !!(me && row.owner_id && me.id === row.owner_id);
-    await env.DB.prepare(
+    const save = env.DB.prepare(
       `UPDATE skins SET name=?,author=?,summary=?,intro=?,tags=?,images=?,skin_key=?,skin_bytes=?,skin_version=?,updated_at=?,owner_name=?,owner_username=?,owner_avatar=? WHERE id=?`
     ).bind(
       name, author,
       summary !== undefined ? summary : row.summary,
       intro !== undefined ? intro : row.intro,
       tags !== undefined ? JSON.stringify(tags) : row.tags,
-      JSON.stringify(finalImgs), skinKey, skinBytes, skinVersion, Date.now(),
+      JSON.stringify(finalImgs), parts.skin ? parts.skin.key : '', parts.skin ? parts.skin.bytes : 0, skinVersion, Date.now(),
       isOwnerUser ? me.name : row.owner_name, isOwnerUser ? me.username : row.owner_username, isOwnerUser ? me.avatar : row.owner_avatar, id
-    ).run();
+    );
+    await env.DB.batch([save, saveExtra(env, id, parts)]);
   } catch (e) {
     await Promise.allSettled(written.map((k) => store(env).delete(k)));
     throw e;
@@ -624,7 +733,7 @@ async function updateSkin(request, env, id) {
   // 清理不再使用的旧对象
   const keepKeys = new Set(finalImgs.map((i) => i.key));
   const trash = old.map((i) => i.key).filter((k) => !keepKeys.has(k));
-  if (pack) trash.push(row.skin_key);
+  for (const k in oldParts) if (!parts[k] || parts[k].key !== oldParts[k].key) trash.push(oldParts[k].key);
   await Promise.allSettled(trash.map((k) => store(env).delete(k)));
   if (who !== 'admin') await rateAdd(env, ip, 'put');
   return json(toSkin(await loadRow(env, id), false));
@@ -635,7 +744,7 @@ async function deleteSkin(request, env, id) {
   if (!row || row.status === 'deleted') throw new HttpError(404, '没有找到这个皮肤');
   if (!(await authOf(request, env, row))) throw new HttpError(403, '只能删除自己发表的皮肤（请登录发表时用的 Discord 账号）');
   await env.DB.prepare("UPDATE skins SET status='deleted', updated_at=?, owner_name=NULL, owner_username=NULL, owner_avatar=NULL WHERE id=?").bind(Date.now(), id).run();
-  const keys = [row.skin_key, ...parseJson(row.images, []).map((i) => i.key)];
+  const keys = [...Object.values(partsOf(row)).map((p) => p.key), ...parseJson(row.images, []).map((i) => i.key)];
   await Promise.allSettled(keys.map((k) => store(env).delete(k)));
   return json({ ok: true });
 }
@@ -665,9 +774,10 @@ async function adminList(request, env, url) {
   const st = url.searchParams.get('status') || '';
   const where = ['1=1']; const args = [];
   if (['public', 'hidden', 'deleted'].includes(st)) { where.push('status=?'); args.push(st); }
+  await ensureExtra(env);
   const { results } = await env.DB.prepare(
-    `SELECT s.*, (SELECT COUNT(*) FROM reports r WHERE r.skin_id = s.id) AS report_count
-     FROM skins s WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 200`
+    `SELECT s.*, x.parts AS extra_parts, (SELECT COUNT(*) FROM reports r WHERE r.skin_id = s.id) AS report_count
+     FROM skins s LEFT JOIN skin_extra x ON x.skin_id = s.id WHERE ${where.join(' AND ')} ORDER BY created_at DESC LIMIT 200`
   ).bind(...args).all();
   const { results: reps } = await env.DB.prepare(
     'SELECT skin_id, reason, created_at FROM reports ORDER BY created_at DESC LIMIT 300'

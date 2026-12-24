@@ -233,6 +233,68 @@ try {
 } catch (e) { ok(false, '删除后发布者信息清空（查本地 D1 失败：' + String(e.message).slice(0, 80) + '）'); }
 await call('DELETE', '/api/skins/' + bid, { user: B });
 
+console.log('酒馆皮肤 / 双配套 / 配套脚本');
+{
+  const THEME = { name: '测试酒馆', main_text_color: 'rgba(0,0,0,1)', custom_css: '/* t */', blur_strength: 3 };
+  const SCRIPT = { type: 'script', enabled: true, name: '测试脚本', id: 'x', content: 'void 0', info: '', button: { enabled: false, buttons: [] }, data: {} };
+  const file = (o) => new Blob([JSON.stringify(o)], { type: 'application/json' });
+  const pic = (w, h) => blob(png(w, h, [7, 7, 7]));
+  const name = (x) => decodeURIComponent(x.headers.get('content-disposition') || '');
+
+  r = await call('POST', '/api/skins', { body: form({ captions: ['蓝', '酒'], imageParts: ['blueprint', 'tavern'] }, { skin: packBlob({ ...PACK, name: '成对的' }), theme: file(THEME), image0: pic(4, 6), image1: pic(9, 6) }) });
+  ok(r.status === 201, '发表双配套 ' + (r.j?.error || ''));
+  const duo = r.j.id;
+  let s = (await call('GET', '/api/skins/' + duo)).j;
+  ok(s.kind === 'duo' && s.name === '成对的' && s.parts.map((p) => p.part).join() === 'skin,theme' && s.images[1].part === 'tavern' && s.themeUrl.startsWith('/skins/f/'), '详情：kind=duo，两份都列出，图标明是哪一部分');
+  const oldTheme = s.themeUrl, oldSkin = s.skinUrl;
+  r = await call('GET', '/api/skins/' + duo + '/download');
+  ok(r.j.kind === 'blueprint-skin', '不写 part 下到蓝图皮肤');
+  r = await call('GET', '/api/skins/' + duo + '/download?part=theme&again');
+  ok(r.j.custom_css === '/* t */' && name(r).includes('酒馆主题-成对的 @某人.json'), 'part=theme 下到酒馆主题 ' + name(r));
+  ok((await call('GET', '/api/skins/' + duo)).j.downloads === 1, '接着下另一份（again）不重复计数');
+  ok((await call('GET', '/api/skins/' + duo + '/theme.json')).j.name === '测试酒馆', 'theme.json 给工坊载入用');
+  ok((await call('GET', '/api/skins/' + duo + '/download?part=script')).status === 404 && (await call('GET', '/api/skins/' + duo + '/download?part=constructor')).status === 404, '没有的那一份 404');
+
+  r = await call('POST', '/api/skins', { user: B, body: form({}, { theme: file(THEME), image0: pic(9, 6) }) });
+  ok(r.status === 400 && /署名/.test(r.j.error), '只发酒馆皮肤要写署名：' + r.j?.error);
+  r = await call('POST', '/api/skins', { user: B, body: form({ author: '@酒馆作者' }, { theme: file(THEME), image0: pic(9, 6) }) });
+  const tav = r.j.id;
+  s = (await call('GET', '/api/skins/' + tav)).j;
+  ok(r.status === 201 && s.kind === 'tavern' && s.name === '测试酒馆' && s.author === '酒馆作者' && s.skinUrl === null, '只发酒馆皮肤：名字取自主题');
+  ok((await call('GET', '/api/skins/' + tav + '/download')).j.custom_css === '/* t */' && (await call('GET', '/api/skins/' + tav + '/skin.json')).status === 404, '只有酒馆时 download 给主题，skin.json 404');
+
+  const ids = async (k) => (await call('GET', '/api/skins?limit=50&kind=' + k)).j.items.map((x) => x.id);
+  const [fb, ft, fd2, fa] = [await ids('blueprint'), await ids('tavern'), await ids('duo'), await ids('')];
+  ok(fb.includes(duo) && !fb.includes(tav) && ft.includes(duo) && ft.includes(tav) && fd2.includes(duo) && !fd2.includes(tav) && fa.includes(duo) && fa.includes(tav), '按种类筛选，双配套两边都算');
+  const cardOf = (await call('GET', '/api/skins?kind=duo')).j.items.find((x) => x.id === duo);
+  ok(cardOf.cover && cardOf.cover2 && cardOf.cover !== cardOf.cover2 && cardOf.coverPart === 'blueprint', '卡片两边各给一张封面');
+
+  for (const [label, o] of [['蓝图皮肤', PACK], ['缺字段', { name: 'x' }], ['带嵌套', { ...THEME, x: {} }]]) {
+    r = await call('POST', '/api/skins', { body: form({ author: 'a' }, { theme: file(o), image0: pic(2, 2) }) });
+    ok(r.status === 400, '拿' + label + '当主题 400：' + r.j?.error);
+  }
+  r = await call('POST', '/api/skins', { body: form({ author: 'a' }, { script: file(SCRIPT), image0: pic(2, 2) }) });
+  ok(r.status === 403, '普通用户放脚本 403：' + r.j?.error);
+  r = await call('PUT', '/api/skins/' + duo, { body: form({}, { script: file(SCRIPT) }) });
+  ok(r.status === 403, '普通用户更新时塞脚本也 403');
+
+  r = await call('PUT', '/api/skins/' + duo, { body: form({ parts: ['skin', 'theme'], images: s.images.length ? undefined : [] }, { theme: file({ ...THEME, custom_css: '/* t2 */' }) }) });
+  ok(r.status === 200 && r.j.kind === 'duo' && r.j.skinUrl === oldSkin && r.j.themeUrl !== oldTheme && r.j.images.map((i) => i.part).join() === 'blueprint,tavern', '只换主题，蓝图那份和图不动');
+  ok((await fetch(HOST + oldTheme)).status === 404, '换下来的旧主题已清掉');
+  r = await call('PUT', '/api/skins/' + duo, { user: SITE, body: form({ parts: ['skin', 'script'] }, { script: file(SCRIPT) }) });
+  ok(r.status === 200 && r.j.kind === 'duo' && r.j.parts.map((p) => p.part).join() === 'skin,script' && r.j.themeUrl === null, '站主能放配套脚本');
+  r = await call('GET', '/api/skins/' + duo + '/download?part=script');
+  ok(r.j.type === 'script' && name(r).includes('酒馆助手脚本-成对的 @某人.json'), '下到脚本');
+  r = await call('PUT', '/api/skins/' + duo, { body: form({ parts: ['theme'] }) });
+  ok(r.status === 400, '要留的那份不存在 400：' + r.j?.error);
+  r = await call('PUT', '/api/skins/' + duo, { body: form({ parts: ['skin'] }) });
+  ok(r.status === 200 && r.j.kind === 'blueprint', '去掉配套就变回纯蓝图');
+  ok(!(await ids('duo')).includes(duo), '筛选里也跟着变');
+  const tUrl = (await call('GET', '/api/skins/' + tav)).j.themeUrl;
+  await call('DELETE', '/api/skins/' + duo); await call('DELETE', '/api/skins/' + tav, { user: B });
+  ok((await fetch(HOST + tUrl)).status === 404, '删除后主题文件已清');
+}
+
 console.log('路径前缀 / 页面 / 旧域名');
 const raw = async (path, init) => fetch(HOST + path, { redirect: 'manual', ...init });
 ok((await raw('/api/health')).status === 404, '不带前缀 /api/health → 404');

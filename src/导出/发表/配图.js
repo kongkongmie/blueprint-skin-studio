@@ -30,6 +30,7 @@
 
   function pubSetItemImage(it, res) {
     if (it.url && it.kind === 'new') URL.revokeObjectURL(it.url);
+    if (!it.part) it.part = PUB.kind === 'duo' && res.w > res.h ? 'tavern' : 'blueprint';   // 横图多半是酒馆整屏，不对可以点一下换
     it.kind = 'new'; it.blob = res.blob; it.w = res.w; it.h = res.h; it.key = '';
     it.url = URL.createObjectURL(res.blob); it.state = 'ready'; it.err = '';
   }
@@ -45,7 +46,8 @@
     PUB.chain = PUB.chain.then(async function () {
       if (epoch !== PUB.epoch) { it.state = 'err'; it.err = '已取消，点「重新生成」'; return; }
       try {
-        var r = await generateShareImage({ opts: pubGenOpts(it.auto), onStep: function (t) { it.step = t; pubUpdateStep(it); } });
+        var onStep = function (t) { it.step = t; pubUpdateStep(it); }, tavern = /^tavern-(.+)$/.exec(it.auto);
+        var r = tavern ? await pubShotTheme(tavern[1], onStep) : await generateShareImage({ opts: pubGenOpts(it.auto), onStep: onStep });
         if (epoch !== PUB.epoch) { it.state = 'err'; it.err = '已取消，点「重新生成」'; return; }
         if (!r) throw new Error('生成被中断');
         it.step = '压缩为 WebP…'; pubUpdateStep(it);
@@ -57,10 +59,10 @@
     });
     return PUB.chain;
   }
-  function pubNewItem(o) { return Object.assign({ id: ++PUB.uid, kind: 'new', auto: '', caption: '', state: 'ready', url: '', blob: null, key: '', w: 0, h: 0, err: '', step: '' }, o); }
+  function pubNewItem(o) { return Object.assign({ id: ++PUB.uid, kind: 'new', auto: '', part: '', caption: '', state: 'ready', url: '', blob: null, key: '', w: 0, h: 0, err: '', step: '' }, o); }
   function pubAddAuto(which) {
     if (PUB.items.length >= PUB_MAX_IMG) { toast('最多 ' + PUB_MAX_IMG + ' 张图', 'err'); return null; }
-    var it = pubNewItem({ auto: which, caption: which === 'day' ? '日间' : '夜间', state: 'loading' });
+    var it = pubNewItem({ auto: which, caption: which === 'tavern-day' && themeOneLook() ? '酒馆界面' : /day$/.test(which) ? '日间' : '夜间', part: pubPartOf(which), state: 'loading' });
     PUB.items.push(it); pubGen(it); return it;
   }
 
@@ -84,6 +86,7 @@
         '<div class="pub-th"' + (i === 0 ? '' : ' data-pa="cover" title="点一下设为封面"') + '>' + tag + setCov + th + '</div>' +
         '<input class="in" data-cap="' + it.id + '" maxlength="40" placeholder="图片说明（≤40 字，可空）" value="' + esc(it.caption) + '">' +
         '<div class="pub-acts">' +
+        (PUB.kind === 'duo' ? '<button class="btn sm part" data-pa="part" title="这张图展示的是哪一边，点一下换"' + (it.auto ? ' disabled' : '') + '>' + (it.part === 'tavern' ? '🍺 酒馆那边的图' : '📘 蓝图那边的图') + '</button>' : '') +
         '<button class="btn sm" data-pa="up" title="上移"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
         '<button class="btn sm" data-pa="down" title="下移"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
         (it.auto ? '<button class="btn sm" data-pa="regen" title="按当前皮肤重新生成"' + (it.state === 'loading' ? ' disabled' : '') + '>↻ 重生成</button>' : '') +
@@ -101,7 +104,7 @@
   function pubTotalBytes() { return PUB.items.reduce(function (s, it) { return s + (it.kind === 'new' && it.blob ? it.blob.size : 0); }, 0); }
   function pubUpdateSum() {
     var keep = PUB.items.filter(function (i) { return i.kind === 'keep'; }).length;
-    var skinB = 0; try { skinB = new Blob([packJson()]).size; } catch (_) {}
+    var skinB = 0; try { skinB = (pubHas('blueprint') ? new Blob([packJson()]).size : 0) + (pubWithTheme() ? new Blob([pubThemeJson()]).size : 0) + (PUB.script && PUB.script.blob ? PUB.script.blob.size : 0); } catch (_) {}
     var t = pubTotalBytes();
     $('#pub-sum').textContent = '皮肤 ' + fmtBytes(skinB) + ' · 新图 ' + fmtBytes(t) + (keep ? ' · 保留已发表图 ' + keep + ' 张' : '') + '（上限 20 MB）';
     var loading = PUB.items.some(function (i) { return i.state === 'loading'; });
@@ -111,10 +114,11 @@
   function pubState(st) { $('#pub-box').dataset.st = st; }
 
   function pubFillHead() {
-    var p = previewPack();
+    var p = pubName();
     $('#pub-name').textContent = p.name;
-    $('#pub-author').textContent = '@' + String(p.author).replace(/^@+/, '');
-    $('#pub-ver').textContent = '· v' + (p.version || '1.0.0');
+    $('#pub-author').textContent = p.author;
+    $('#pub-ver').textContent = pubHas('blueprint') ? '· v' + (S.pack.version || '1.0.0') : '';
+    pubKindUi();
     $('#pub-mode').textContent = PUB.editId ? ' 当前为「更新已发表」模式。' : '';
     $('#pub-go').textContent = PUB.editId ? '💾 更新' : '🚀 发表';
     $('#m-pub-t').textContent = PUB.editId ? '🚀 更新已发表的皮肤' : '🚀 发表到皮肤广场';

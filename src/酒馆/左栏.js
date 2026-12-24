@@ -20,7 +20,7 @@
   function getAt(o, path) { return path.split('.').reduce(function (x, k) { return x[k]; }, o); }
   function setAt(o, path, v) { var ks = path.split('.'), last = ks.pop(); ks.reduce(function (x, k) { return x[k]; }, o)[last] = v; }
 
-  function loadTheme(t) { snapshot(); S.theme = t; S.pick = -1; S.slot = ''; fillThemeForm(); updateTheme(); }
+  function loadTheme(t) { snapshot(); S.theme = t; S.pick = -1; S.iconSlot = ''; fillThemeForm(); updateTheme(); }
   function updateTheme() {
     applyAllStages();
     syncThemeForm();
@@ -87,7 +87,7 @@
   }
   // 只有一套颜色的主题，不用分日夜看
   function syncThemeStage() {
-    var one = S.theme.base === 'import' ? S.theme.css.indexOf('data-hm-scheme') < 0 : S.theme.look !== 'auto';
+    var one = themeOneLook();
     $('#stage-seg').hidden = one;
     if (one && S.stage === 'both') setStageMode('day');
   }

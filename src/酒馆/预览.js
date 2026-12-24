@@ -85,7 +85,7 @@
     if (!st.ready) return;
     var doc = st.fr.contentDocument;
     Object.keys(THEME_DRAWERS).forEach(function (k) {
-      var drawer = doc.querySelector(THEME_DRAWERS[k]), open = S.themeView === k, content = drawer.querySelector('.drawer-content'), icon = drawer.querySelector('.drawer-icon');
+      var drawer = doc.querySelector(THEME_DRAWERS[k]), open = !st.shot && S.themeView === k, content = drawer.querySelector('.drawer-content'), icon = drawer.querySelector('.drawer-icon');
       content.classList.toggle('openDrawer', open); content.classList.toggle('closedDrawer', !open);
       icon.classList.toggle('openIcon', open); icon.classList.toggle('closedIcon', !open);
     });

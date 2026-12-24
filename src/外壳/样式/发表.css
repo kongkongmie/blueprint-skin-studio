@@ -6,6 +6,13 @@
 .pub-ident b{font:700 15px var(--ui-serif)}
 .pub-ident i{font-style:normal;color:var(--ui-ink2);font-size:12.5px}
 .pub-ident small{flex-basis:100%;color:var(--ui-ink3);font-size:11.5px}
+.pub-kinds{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}
+.pub-kinds small{color:var(--ui-ink3);font-size:11.5px}
+.pub-other{flex-basis:100%;font-size:12.5px;color:var(--ui-ink2);border-top:1px solid var(--ui-line);padding-top:6px}
+.pub-script{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 12px;border-radius:10px;border:1px dashed var(--ui-line2);font-size:12.5px}
+.pub-script span{margin-right:auto;color:var(--ui-ink2)}
+.pub-script small{flex-basis:100%;color:var(--ui-ink3);font-size:11.5px}
+.pub-acts .part{flex-basis:100%}
 .pub-f{display:grid;gap:4px}
 .pub-f>label{font-size:12px;color:var(--ui-ink2);display:flex;justify-content:space-between;gap:8px}
 .pub-f textarea.in{height:auto;min-height:110px;padding:8px 10px;resize:vertical;line-height:1.55}

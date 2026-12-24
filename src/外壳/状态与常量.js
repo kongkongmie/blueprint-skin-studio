@@ -34,7 +34,7 @@
 
   // kind：skin = 蓝图皮肤，theme = 酒馆皮肤
   var S = {
-    kind: 'skin', theme: null, themeView: 'chat', themeTab: 'color', pick: -1, slot: '', shelf: 'deco',
+    kind: 'skin', theme: null, themeView: 'chat', themeTab: 'color', pick: -1, iconSlot: '', shelf: 'deco',
     pack: null, idAuto: true, tab: 'a', palMode: 'both', slot: 'panel', outView: 'slot',
     stage: 'day', scene: '', view: 'panel', size: 'phone', lite: false, bg: 'auto', compiled: null, history: [], editing: false, editTimer: 0
   };
