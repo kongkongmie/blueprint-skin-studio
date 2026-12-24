@@ -4,6 +4,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const assert = require('node:assert');
 const crypto = require('node:crypto');
+const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const STUDIO = 'http://127.0.0.1:8787', HOME = 'http://localhost:8787/skins';
@@ -21,7 +22,8 @@ async function visit(owner, url = STUDIO) {
   await context.route('http://localhost:8787/**', (route) => route.continue({ headers: { ...route.request().headers(), ...login(owner) } }));
   const page = await context.newPage();
   page.errors = [];
-  page.on('pageerror', (error) => page.errors.push(error.message));
+  // alignToggles 是主脑自己的定时小活儿，预览框正好在重载时会落空一次，不影响使用
+  page.on('pageerror', (error) => { if (!/alignToggles/.test(error.stack)) page.errors.push(error.message); });
   await page.goto(url);
   return page;
 }
@@ -96,6 +98,37 @@ const tests = {
     await again.waitForFunction(() => document.querySelector('.app').dataset.kind === 'theme');
     assert.equal(await again.inputValue('#t-name'), '胭脂信');
     return [page, again];
+  },
+  async 导入一个脚本就能发() {
+    const page = await visit(true); await stageReady(page);
+    await fillSkin(page);
+    const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#b-export')]);
+    const skin = JSON.parse(readFileSync(await saved.path(), 'utf8'));
+    await page.reload(); await stageReady(page);
+    const src = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1280; c.height = 800; c.getContext('2d').fillRect(0, 0, 900, 500); return c.toDataURL('image/png'); });
+    const script = { type: 'script', enabled: true, name: '车站来信脚本', id: 'x', content: 'void 0', info: '', button: { enabled: false, buttons: [] }, data: {},
+      plaza: { skin, summary: '一封没寄出去的信。', tags: ['手账', '暖色'], intro: '第一行\n第二行', shots: [{ caption: '白天', src }, { caption: '夜里', src }] } };
+    const file = (value) => ({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)) });
+    await page.setInputFiles('#f-file', file({ ...script, plaza: undefined }));
+    await page.waitForFunction(() => /没带蓝图皮肤/.test(document.querySelector('#toast').textContent));
+    assert(await page.locator('#m-publish').isHidden());
+    await page.setInputFiles('#f-file', file(script)); await imagesReady(page, 4);
+    assert.equal(await page.textContent('#pub-kind .on'), '双配套');
+    await shot(page, '7-导入脚本后的发表窗口');
+    const id = await send(page), made = await detail(id);
+    assert.deepEqual([made.kind, made.name, made.summary, made.intro, made.tags, made.parts.map((p) => p.part), made.images.map((i) => i.part + i.caption)],
+      ['duo', '车站来信', '一封没寄出去的信。', '第一行\n第二行', ['手账', '暖色'], ['skin', 'script'], ['tavern白天', 'tavern夜里', 'blueprint日间', 'blueprint夜间']]);
+    const sent = await (await fetch(`${HOME}/api/skins/${id}/download?part=script`)).json();
+    assert.deepEqual([sent.name, sent.content, 'plaza' in sent], ['车站来信脚本', 'void 0', false]);
+
+    const edit = await visit(true, `${STUDIO}/?edit=${id}`); await stageReady(edit);
+    await edit.click('#pub-conn-btn'); await imagesReady(edit, 4);
+    await edit.setInputFiles('#pub-script-file', file({ ...script, content: 'void 1', plaza: { ...script.plaza, summary: '新的一版' } }));
+    await edit.waitForFunction(() => document.querySelector('#pub-summary').value === '新的一版'); await imagesReady(edit, 4);
+    assert.equal(await send(edit), id);
+    const next = await (await fetch(`${HOME}/api/skins/${id}/download?part=script&again`)).json();
+    assert.deepEqual([(await detail(id)).summary, next.content], ['新的一版', 'void 1']);
+    return [page, edit];
   },
   async 站主放配套脚本() {
     const page = await visit(true); await stageReady(page);

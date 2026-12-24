@@ -51,9 +51,10 @@
   }
   function pubPickScript(file) {
     file.text().then(function (text) {
-      var j = null; try { j = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) {}
-      if (!j || j.type !== 'script' || typeof j.content !== 'string' || !j.name) throw new Error('这不是酒馆助手导出的脚本文件');
-      pubSetScript({ blob: new Blob([text], { type: 'application/json' }), name: j.name });
+      var script = readScriptFile(text);
+      if (!script) throw new Error('这不是酒馆助手导出的脚本文件');
+      if (script.plaza && script.plaza.skin) return pubFromScript(script);
+      pubSetScript(pubScriptOf(script));
     }).catch(function (e) { pubShowErr(e.message); });
   }
   function pubSetScript(script) {

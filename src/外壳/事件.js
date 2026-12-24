@@ -161,7 +161,7 @@
     $('#f-file').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
       var rd = new FileReader();
-      rd.onload = function () { importText(String(rd.result).replace(/^\uFEFF/, ''), f.name); };
+      rd.onload = function () { var text = String(rd.result).replace(/^\uFEFF/, ''); if (!importScript(text)) importText(text, f.name); };
       rd.onerror = function () { toast('读不了这个文件', 'err'); };
       rd.readAsText(f, 'utf-8'); e.target.value = '';
     });
@@ -182,7 +182,7 @@
     $('#paste-ok').addEventListener('click', function () {
       var v = $('#paste-ta').value.trim();
       if (!v) { toast('先粘贴 JSON 内容', 'err'); return; }
-      if (importText(v, '粘贴')) { $('#m-paste').classList.remove('on'); $('#paste-ta').value = ''; }
+      if (importScript(v) || importText(v, '粘贴')) { $('#m-paste').classList.remove('on'); $('#paste-ta').value = ''; }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); $('#m-gal').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); if ($('#m-publish').classList.contains('on')) closePublish(); }

@@ -123,7 +123,7 @@
     $('#t-undo').addEventListener('click', undo);
     $('#t-export').addEventListener('click', exportTheme);
     $('#t-import').addEventListener('click', function () { $('#t-file').click(); });
-    $('#t-file').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(importTheme); });
+    $('#t-file').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(function (text) { if (!importScript(text)) importTheme(text); }); });
     $('#t-reset').addEventListener('click', function () { loadTheme(Object.assign(newTheme(), { author: t().author })); toast('已回到晦明原样，点撤销可找回'); });
     left.addEventListener('input', function (e) {
       var el = e.target, d = el.dataset;

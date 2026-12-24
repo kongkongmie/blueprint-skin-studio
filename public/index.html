@@ -511,7 +511,7 @@ details.cheat .ct{padding:0 12px 12px;display:grid;gap:10px;font-size:12px}
       <div class="toolbar">
         <div class="starters" id="starters"></div>
         <div class="tb-acts">
-          <button class="btn" id="b-import" title="导入 .bpskin.json / .json，在别人的皮肤上二改">📂 导入二改</button>
+          <button class="btn" id="b-import" title="导入 .bpskin.json / .json，在别人的皮肤上二改；配套脚本也从这里导入，会直接打开发表窗口">📂 导入二改</button>
           <button class="btn" id="b-paste" title="粘贴皮肤 JSON 载入编辑器">📋 粘贴</button>
           <button class="btn" id="b-copy" title="复制当前皮肤 JSON（需已署名）">⧉ 复制</button>
           <button class="btn" id="b-reset" title="回到「空明起点」">⟲ 重置</button>
@@ -4910,7 +4910,7 @@ window.BP_STARTERS = [
     $('#t-undo').addEventListener('click', undo);
     $('#t-export').addEventListener('click', exportTheme);
     $('#t-import').addEventListener('click', function () { $('#t-file').click(); });
-    $('#t-file').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(importTheme); });
+    $('#t-file').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(function (text) { if (!importScript(text)) importTheme(text); }); });
     $('#t-reset').addEventListener('click', function () { loadTheme(Object.assign(newTheme(), { author: t().author })); toast('已回到晦明原样，点撤销可找回'); });
     left.addEventListener('input', function (e) {
       var el = e.target, d = el.dataset;
@@ -6045,9 +6045,10 @@ var fresh = newTheme(), look = clone(s);
   }
   function pubPickScript(file) {
     file.text().then(function (text) {
-      var j = null; try { j = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) {}
-      if (!j || j.type !== 'script' || typeof j.content !== 'string' || !j.name) throw new Error('这不是酒馆助手导出的脚本文件');
-      pubSetScript({ blob: new Blob([text], { type: 'application/json' }), name: j.name });
+      var script = readScriptFile(text);
+      if (!script) throw new Error('这不是酒馆助手导出的脚本文件');
+      if (script.plaza && script.plaza.skin) return pubFromScript(script);
+      pubSetScript(pubScriptOf(script));
     }).catch(function (e) { pubShowErr(e.message); });
   }
   function pubSetScript(script) {
@@ -6095,6 +6096,46 @@ var fresh = newTheme(), look = clone(s);
     }
     if (detail.skinUrl && !loadPackQuiet(await pubFetchText(HOME_ORIGIN + detail.skinUrl))) throw new Error('皮肤文件载入失败');
     setKind(detail.skinUrl ? 'skin' : 'theme');
+  }
+  /* ---- 导入一个配套脚本就能发表：蓝图皮肤、展示图、简介都在脚本文件的 plaza 里 ----
+     酒馆助手导入时不认 plaza，会直接丢掉；发到广场的那份脚本里也不带它。
+     plaza: { skin: 蓝图皮肤包, summary, tags: [], intro, shots: [{ caption, src: 'data:image/…;base64,…' }] } */
+  function readScriptFile(text) {
+    var j = null; try { j = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) {}
+    return j && j.type === 'script' && typeof j.content === 'string' && j.name ? j : null;
+  }
+  function pubScriptOf(script) {
+    var own = Object.assign({}, script); delete own.plaza;
+    return { blob: new Blob([JSON.stringify(own, null, 2)], { type: 'application/json' }), name: script.name };
+  }
+  async function pubShotOf(shot) {
+    if (!/^data:image\/(png|jpeg|webp);base64,/.test(shot && shot.src)) throw new Error('脚本里带的展示图读不了');
+    var it = pubNewItem({ caption: String(shot.caption || '').slice(0, 40), part: 'tavern' });
+    pubSetItemImage(it, await pubEncode(await (await fetch(shot.src)).blob()));
+    return it;
+  }
+  async function pubFromScript(script) {
+    var kit = script.plaza, items = [];
+    for (var i = 0; i < Math.min((kit.shots || []).length, 6); i++) items.push(await pubShotOf(kit.shots[i]));   // 给蓝图的日夜两张留位置
+    if (!importText(JSON.stringify(kit.skin), script.name)) { items.forEach(pubDropItem); return; }
+    setKind('skin');
+    PUB.items.forEach(pubDropItem); PUB.items = items;
+    PUB.kind = 'duo'; PUB.script = pubScriptOf(script);
+    $('#pub-summary').value = String(kit.summary || ''); $('#pub-intro').value = String(kit.intro || '');
+    $('#pub-tags').value = (kit.tags || []).join(', ');
+    openPublish('duo');
+    if (!PUB.editId) return;
+    pubSyncAuto(); pubRenderList();
+  }
+  // 两边的「导入」都先问一声：是配套脚本就在这儿办完，返回 true
+  function importScript(text) {
+    var script = readScriptFile(text);
+    if (!script) return false;
+    if (PUB.busy) toast('正在发表，等它发完再导入', 'err');
+    else if (!script.plaza || !script.plaza.skin) toast('「' + script.name + '」是酒馆助手脚本，里面没带蓝图皮肤，工坊改不了它', 'err');
+    else if (IS_FILE) toast('离线版不能发表，请到线上工坊导入这个脚本', 'err');
+    else pubFromScript(script).catch(function (e) { toast('导入失败：' + (e && e.message || e), 'err'); });
+    return true;
   }
   function openPublish(kind) {
     var m = $('#m-publish');
@@ -6782,7 +6823,7 @@ var fresh = newTheme(), look = clone(s);
     $('#f-file').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
       var rd = new FileReader();
-      rd.onload = function () { importText(String(rd.result).replace(/^\uFEFF/, ''), f.name); };
+      rd.onload = function () { var text = String(rd.result).replace(/^\uFEFF/, ''); if (!importScript(text)) importText(text, f.name); };
       rd.onerror = function () { toast('读不了这个文件', 'err'); };
       rd.readAsText(f, 'utf-8'); e.target.value = '';
     });
@@ -6803,7 +6844,7 @@ var fresh = newTheme(), look = clone(s);
     $('#paste-ok').addEventListener('click', function () {
       var v = $('#paste-ta').value.trim();
       if (!v) { toast('先粘贴 JSON 内容', 'err'); return; }
-      if (importText(v, '粘贴')) { $('#m-paste').classList.remove('on'); $('#paste-ta').value = ''; }
+      if (importScript(v) || importText(v, '粘贴')) { $('#m-paste').classList.remove('on'); $('#paste-ta').value = ''; }
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { $('#m-paste').classList.remove('on'); $('#m-gal').classList.remove('on'); if ($('#m-help').classList.contains('on')) closeGuideModal(); if ($('#m-share').classList.contains('on')) closeShareModal(); if ($('#m-publish').classList.contains('on')) closePublish(); }
